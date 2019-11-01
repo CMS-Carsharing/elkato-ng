@@ -1,0 +1,28 @@
+#! /bin/sh
+
+#
+# This script takes a gzipped and uuencoded SQL script -- containing
+# a database backup created with send_db_backup -- as input and restores
+# it into the booking database. The current database contents is discarded!
+#
+
+. "`dirname $0`/db.conf"
+
+# get list of DB tables, ignoring views
+DBTABLES="`mysqlshow -u $DBUSER --password="$DBUSERPWD" --show-table-type \
+		     $DBNAME | \
+	   tail -n +4 | fgrep 'BASE TABLE' | sed 's/^| *\([^ ]*\).*$/\1/'`"
+
+# drop table contents and insert import entries from stdin
+# 09.01.2015: uuencode ist wieder verfügbar
+( for t in $DBTABLES; do echo "DELETE FROM \`$t\`;"; done
+  uudecode -o - | gunzip ) | \
+ mysql -u $DBUSER --password="$DBUSERPWD" $DBNAME
+
+# seit dem Debian-Upgrade am 13.04.2014 ist uuencode nicht mehr verfügbar
+# (wird das so bleiben?), daher b.a.w. stattdessen base64;
+# WICHTIG: in mutt dann auf jeden Fall den Mail-Body in dieses Skript
+# pipen, nicht mehr die Mail als Ganzes
+#( for t in $DBTABLES; do echo "DELETE FROM \`$t\`;"; done
+#  base64 -d | gunzip ) | \
+# mysql -u $DBUSER --password="$DBUSERPWD" $DBNAME

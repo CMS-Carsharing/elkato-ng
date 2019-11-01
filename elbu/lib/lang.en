@@ -1,0 +1,523 @@
+<?php
+# This file contains PHP code that specifies language specific strings
+# The default strings come from lang.en, and anything in a locale
+# specific file will overwrite the default. This is a UK English file.
+#
+# This file is PHP code. Treat it as such.
+
+# common stuff
+$lang['returnprev']         = 'Return to previous page';
+$lang['returncal']          = 'Return to calendar view';
+
+# Used in style.inc.php
+$lang['charset']            = 'iso-8859-1';
+
+# Used in logging.inc.php
+$lang['prog_err']           = 'VAT Program Error';
+$lang['prog_err_notice']
+  = 'Program&nbsp;execution&nbsp;error:&nbsp;Click&nbsp;here&nbsp;to' .
+    '&nbsp;notify&nbsp;system&nbsp;administrator!';
+
+# used in auth_sql.inc.php
+$lang['auth_realm_short']
+  = strtoupper($club) . ' Booking System';
+$lang['auth_realm_long']
+  = 'Enter your ' . strtoupper($club) . ' member name and password.';
+
+# Used in functions.inc.php (and, partially, help.php)
+$lang['mrbs']               = 'elkato-Buchung';
+$lang['goto']               = 'Goto';
+$lang['help']                 = 'Help';
+$lang['search']               = 'Search';
+$lang['logout']             = 'Logout';
+$lang['settings']           = 'Personal settings';
+$lang['admin']              = 'Administration';
+$lang['mybookings']         = 'My bookings';
+$lang['adv_search']         = 'Advanced Search';
+$lang['test_phase']
+  = 'System in test phase! Bookings do not yet allow to use the resources!';
+$lang['prod_phase_1']
+  = 'Production operation has started. All bookings are effective now!';
+$lang['seconds']            = 'second(s)';
+$lang['minutes']            = 'minute(s)';
+$lang['hours']              = 'hour(s)';
+$lang['days']               = 'day(s)';
+$lang['weeks']              = 'week(s)';
+$lang['years']              = 'year(s)';
+$lang['seconds_abbr']       = 's';
+$lang['minutes_abbr']       = 'm';
+$lang['hours_abbr']         = 'h';
+$lang['days_abbr']          = 'd';
+
+# Used in trailer.inc.php
+$lang['viewday']            = 'View day';
+$lang['viewweekfrom']       = 'View week from';
+
+# Used in show_booking.inc.php, edit_entry.php, edit_entry_handler.php,
+# partially in admin.php, edit_area_room.php, search.php
+$lang['created_hd']         = 'Created / last update';
+$lang['description']        = 'Description';
+$lang['booking_no']         = 'Booking no.';
+$lang['room']               = 'Resource';
+$lang['area']               = 'Area';
+$lang['name']               = 'Name';
+$lang['namebooker']         = 'Booking for';
+$lang['start_date']         = 'Start time';
+$lang['end_date']           = 'End time';
+$lang['charge_to']          = 'Charging until';
+$lang['duration']           = 'Duration';
+$lang['createdby']          = 'By';
+$lang['lastupdate']         = 'When';
+$lang['booking_cancelled']  = 'Booking has been cancelled';
+$lang['booking_replaced']   = 'Booking has been replaced';
+$lang['display_order']      = 'Sort order';
+$lang['bg_color']           = 'Background color';
+$lang['fg_color']           = 'Font color';
+$lang['hover_color']        = 'Font color when highlighted';
+$lang['color_explanation']  =
+   '(HTML color specifications, e.g.&nbsp;"ff0000" for red,<br>'.
+   'for displaying the name in the calendar view;<br>'.
+   'no value = standard colors)';
+$lang['area_font_spacing']  = 'Font type for resource names';
+$lang['font_spacing_p']     = 'proportional';
+$lang['font_spacing_m']     = 'fixed width';
+$lang['area_resname_align'] = 'Resource name alignment';
+$lang['align_l']            = 'left justified';
+$lang['align_c']            = 'centered';
+$lang['align_r']            = 'right justified';
+$lang['not_available']      = '&mdash;not available&mdash;';
+$lang['i_accept']           = 'I accept';
+$lang['usage_hints_link']   = 'What to pay attention to for external usage?';
+$lang['err_use_acc']        =
+    'You have not yet confirmed your acceptance of the usage conditions! ' .
+    'Please choose "Correct your input" below ' .
+    'and check the corresponding checkbox.';
+
+# Used in mrbs_auth.inc.php
+$lang['accessdenied']       = 'Access Denied';
+$lang['norights']
+  = 'You do not have access rights to modify this item.';
+
+# Used in mrbs_sql.inc.php
+#$lang['storno_title']       = 'Overview about changed/deleted entries';
+#$lang['processed']          = 'processed entries';
+#$lang['stornoed']           = 'stornoed entries';
+#$lang['tolate']             = 'backlog entries';
+
+# Used in week_day.inc.php
+$lang['ext_access']         = 'External access';
+$lang['own_club']           = 'Own club';
+$lang['other_clubs']        = 'Other providers';
+$lang['areas']              = 'Areas';
+$lang['day_view']           = 'Day view';
+$lang['week_view']          = 'Week view (text)';
+$lang['week_gr_view']       = 'Week view (graphic)';
+$lang['your_logo_here']     = 'Your club logo could be shown here!';
+$lang['bookmsg_book']       = 'Booking';
+$lang['bookmsg_for']        = ' for ';
+$lang['bookmsg_from']       = ' from ';
+$lang['bookmsg_to']         = ' to ';
+$lang['bookmsg_del']        = 'deleted';
+$lang['chg_save_msg1']      = 'Changed booking ';
+$lang['chg_save_msg2']
+  = ' saved ' .
+    '(see <font color=brown>brown booking entry</font> below)';
+$lang['chg_save_msg3']      = 'cancellation fee</a> for old booking';
+$lang['save_msg1']          = 'Booking ';
+$lang['save_msg2']          = $lang['chg_save_msg2'];
+$lang['bookmsg_canc']       = 'cancelled';
+$lang['bookmsg_cancfee']    = 'cancellation fee';
+
+switch ( basename($_SERVER['PHP_SELF']) ) {
+  case 'day.php':
+    $lang['time']               = 'Time';
+    $lang['daybefore']          = 'Go to previous day';
+    $lang['dayafter']           = 'Go to following day';
+    $lang['gototoday']          = 'Go to today';
+    $lang['no_rooms_defined']
+      = 'An diesem Standort steht <i>noch</i> kein Auto';
+    break;
+    
+  case 'week.php':
+  case 'week_gr.php':
+  case 'week_mob.php':
+    $lang['weekbefore']           = 'Go to previous week';
+    $lang['weekafter']            = 'Go to following week';
+    $lang['gotothisweek']         = 'Go to this week';
+    $lang['no_rooms_defined']
+      = 'An diesem Standort steht <i>noch</i> kein Auto';
+    $lang['free_msg']             = 'Still free! Click to insert booking';
+    break;
+    
+  case 'edit_entry.php':
+    $lang['addentry']             = 'Add Booking';
+    $lang['editentry']            = 'Edit Booking';
+    $lang['o_clock']              = '';
+    $lang['to_confirmation']      = 'Proceed to Booking Confirmation';
+    $lang['save']                 = 'Save';
+    $lang['cancel_booking']       = 'Cancel editing your booking.';
+    $lang['cancelled_hd']         = 'Booking Cancelled';
+    $lang['cancelled_msg']        = 'The chosen booking is already cancelled '.
+				  'and can no longer be edited.';
+    $lang['not_found_hd']         = 'Booking not found';
+    $lang['not_found_msg']
+      = 'The chosen booking has not been found in the database. ' .
+	'Probably somebody has deleted it in the meantime.';
+    $lang['not_found_msg']
+      = 'The chosen booking has not been found in the database. ' .
+	'Possible reasons are:\n' .
+	'<ul><li>The booking has been cancelled or replaced without ' .
+		'cancellation fee.\n' .
+	'    <li>The booking lies far in the past so that it has been ' .
+		'removed during the regular deletion of old data.\n' .
+	'    <li>The booking number is not yet used.\n' .
+	'</ul>';
+    break;
+
+  case 'view_entry.php':
+    $lang['cancelinfo_hd']      = 'Booking Cancellation Info';
+    $lang['changeinfo_hd']      = 'Cancellation Fee Due to Booking Change';
+    $lang['view_detail']        = 'Booking Detail View';
+    $lang['editentry']          = 'Edit booking';
+    $lang['deleteentry']        = 'Delete (cancel) booking';
+    $lang['confirmdel']
+      = 'Are you sure you want \\nto cancel this booking?\\n\\n';
+    $lang['not_found_hd']       = 'Booking not found';
+    $lang['not_found_msg']
+      = 'The chosen booking has not been found in the database. ' .
+	'Possible reasons are:\n' .
+	'<ul><li>The booking has been cancelled or replaced without ' .
+		'cancellation fee.\n' .
+	'    <li>The booking lies far in the past so that it has been ' .
+		'removed during the regular deletion of old data.\n' .
+	'    <li>The booking number is not yet used.\n' .
+	'</ul>';
+    $lang['cancel_info_can1']
+      = 'This booking has been cancelled within';
+    $lang['cancel_info_rep1']
+      = 'This booking has been replaced by a new one within';
+    $lang['cancel_info_can2'] =
+    $lang['cancel_info_rep2'] = 'before it started';
+    $lang['cancel_info']
+      = '; therefore, a cancellation fee will possibly be due.';
+    break;
+
+  case 'edit_entry_handler.php':
+    $lang['locking_failed']
+      = 'The resource could not be locked for booking (internal error). ' .
+	'Please try again shortly.';
+    $lang['conflict']
+      = 'The new booking will conflict with the following entry(s):';
+    $lang['room_invalid']         = 'Please choose a valid resource';
+    $lang['start_invalid']        = 'Start date is invalid';
+    $lang['end_invalid']          = 'End date is invalid';
+    $lang['start_end_equal']      = 'Start and end time are equal';
+    $lang['start_time_1']         = 'Start time';
+    $lang['later_than_end_time']  = 'is later than end time';
+    $lang['booking_duration']     = 'Booking duration';
+    $lang['exceeds_dur_limit']    = 'exceeds booking duration limit';
+    $lang['booking_past_compl']   = 'Booking is completely in the past!';
+    $lang['booking_past_part']    = 'Booking is partially in the past!';
+    $lang['booking_starts_after'] = 'Booking starts after more than';
+    $lang['start_after_days']     = 'days.';
+    $lang['problem']              = 'Problem!';
+    $lang['warning']              = 'Warning!';
+    $lang['are_you_sure']         = 'Are you sure?';
+    $lang['confirm_booking_hd']   = 'Please confirm booking';
+    $lang['confirm_booking']      = 'Save booking';
+    $lang['booking_not_yet_saved']= 'Booking is not saved yet!';
+    $lang['how_to_proceed']       = 'Choose how to proceed:';
+    $lang['correct_input']        = 'Correct your input';
+    $lang['use_browser_back']
+      = 'For this, use your browser\'s "Back" function ' .
+	'to step into the editing form again.';
+    $lang['cancel_booking']       = 'Cancel editing your booking.';
+    $lang['confirm_booking_past'] = 'Yes, I\'m sure. Submit booking in the past';
+    $lang['confirm_booking_fut']  = 'Yes, I\'m sure. ' .
+				  'Submit booking in the far future';
+    $lang['confirm_booking_long']
+      = 'Yes, I\'m sure. Submit too-long booking';
+    $lang['number_assignment_failed']
+      = 'Reservation of a booking number failed (internal error). ' .
+	'Please try again shortly.';
+   /*
+    * obsolet
+    *
+    $lang['concur_booking_msg']
+      = 'Somebody else tried to book the resource for the same period ' .
+	'at the same time you did. Return to calendar view; check whether '.
+	'the resource is still free at the desired period, then book it again.';
+    *
+    *
+    */
+    $lang['booking_is_being_saved']
+      = 'Okay. Booking is being saved, please wait&nbsp;...';
+    break;
+
+  case 'admin_index.php':
+    $lang['administration']       = 'Administration';
+    $lang['user_settings_for']    = 'Maintain user settings for';
+    $lang['admin_area_room']      = 'Areas and resources';
+    $lang['admin_users']          = 'Users';
+    $lang['admin_acc_rep']        = 'Accounting reports and logfiles';
+    $lang['admin_infolink']       = 'Activate info page link';
+    $lang['edit_user_prefs']      = 'Edit user preferences';
+    $lang['change_pwd']           = 'Change password';
+    $lang['system_settings']    = 'System settings';
+    $lang['club_abbr']          =
+			      'Abbreviated name of carsharing organization';
+    $lang['time_grid']          = 'Time grid';
+    $lang['max_booking_period'] = 'Max. booking duration';
+    $lang['free_cancel']        = 'Charge-free cancellation';
+    $lang['cancel_calcrule']    = 'Cancellation fee calculation';
+    $lang['cancel_endofbooking']= 'Whole booking duration';
+    $lang['cancel_stornoperiod']= 'At most charge-free duration after cancellation time';
+    $lang['allow_create']       = 'Creating bookings allowed';
+    $lang['allow_change']       = 'Changing bookings allowed';
+    $lang['allow_delete']       = 'Deleting bookings allowed';
+    $lang['create_own_only']    = 'For oneself only';
+    $lang['create_for_all']     = 'For all users';
+    $lang['own_book_only']      = 'Own bookings only';
+    $lang['own_and_created']    = 'Bookings owned or created by oneself';
+    $lang['all_bookings']       = 'Bookings of all users';
+    $lang['conf_book_required']
+      = 'Confirmation request for booking without warning';
+    $lang['yes']                = 'Yes';
+    $lang['no']                 = 'No';
+    $lang['warn_future']        = 'Warning for booking too far in advance';
+    $lang['admins']             = 'Administrator(s)';
+    $lang['priv_bookers']       = 'Privileged booker(s)';
+    $lang['cross_booking_allowed']
+      = 'Cross-bookings allowed for other CSO(s)';
+    $lang['change_req_subj']    = 'Change request';
+    $lang['change_req']         = 'Change request';
+    $lang['cs_communication']   = 'Communication data';
+    $lang['username']           = 'User name';
+    $lang['your_browser']       = 'Your browser';
+    $lang['browser_lang']       = 'Browser language choice';
+    $lang['none']               = '(none)';
+    $lang['sys_lang']           = 'System language';
+    $lang['ip_addr']            = 'IP address';
+    $lang['srv_proto']          = 'Protocol';
+    $lang['system_data']        = 'System data';
+    $lang['php_version']        = 'PHP version';
+    $lang['elbu_version']       = 'Elkato version';
+    $lang['hostname']           = 'Server name';
+    $lang['db_name']            = 'Database name';
+    $lang['current_time']       = 'Clock time of this page call';
+    break;
+
+  case 'admin.php':
+    $lang['administration']       = 'Administration';
+    $lang['admin_area_room']      = 'Areas and resources';
+    $lang['areas']              = 'Areas';
+    $lang['rooms']              = 'Resources';
+    $lang['no_areas']             = 'No areas';
+    $lang['no_rooms']             = 'No rooms';
+    $lang['no_area_selected']     = 'No area selected';
+    $lang['edit']                 = 'Edit';
+    $lang['delete']               = 'Delete';
+    $lang['add_area']             = 'Add Area';
+    $lang['add_room']             = 'Add Resource';
+    break;
+
+  case 'edit_area_room.php':
+    $lang['edit_area_room_hd']    = 'Edit Area or Room Description';
+    $lang['info_url']             = 'Info URL';
+    $lang['edit_area']            = 'Edit Area';
+    $lang['edit_room']            = 'Edit Room';
+    $lang['id_number']            = 'ID number';
+    $lang['change']               = 'Change';
+    $lang['back_to_admin']        = 'Back to Admin';
+    break;
+
+  case 'del.php':
+    $lang['del_booking_info']     = 'This will delete the following bookings:';
+    $lang['are_you_sure']         = 'Are you sure?';
+    $lang['YES']                  = 'YES!';
+    $lang['NO']                   = 'NO!';
+    $lang['del_rooms_first']
+      = 'You must delete all rooms in this area before you can delete it!';
+    break;
+
+  case 'user_admin.php':
+    $lang['administration']       = 'Administration';
+    $lang['admin_users']          = 'Users';
+    $lang['users']                = 'Users';
+    $lang['no_users']             = 'No users';
+    $lang['edit']                 = 'Edit';
+    $lang['delete']               = 'Delete';
+    $lang['add_user']             = 'Add User';
+    $lang['user_id']              = 'User ID:';
+    break;
+
+  case 'admin_infolink.php':
+    $lang['admin_infolink_hd']    = 'Activate Info Page Link';
+    break;
+
+  case 'edit_user.php':
+    $lang['edit_user']            = 'Edit User';
+    $lang['pwd_changed']          = 'Password changed';
+    $lang['pwd_change_fail']
+      = 'Password confirmation failed! Password unchanged.';
+    $lang['new_password']         = 'New password:';
+    $lang['confirm_password']     = 'Confirm password:';
+    $lang['user_id']              = 'User ID:';
+    $lang['description']          = 'Description:';
+    $lang['account']              = 'Member number:';
+    $lang['change']               = 'Change';
+    $lang['back_to_admin']        = 'Back to Admin';
+    break;
+
+  case 'del_user.php':
+    $lang['del_booking_info']     = 'This will delete the following bookings:';
+    $lang['cancelled']            = 'cancelled';
+    $lang['are_you_sure']         = 'Are you sure?';
+    $lang['YES']                  = 'YES!';
+    $lang['NO']                   = 'NO!';
+    break;
+
+  case 'reporting.php':
+    $lang['administration']       = 'Administration';
+    $lang['acct_rep_hd']          = 'Accounting Reports';
+    $lang['logfile_hd']           = 'Logfiles';
+    $lang['all_rooms']	        = 'All resources';
+    $lang['all_users']	        = 'All users';
+    $lang['user_selection']       = 'User selection';
+    $lang['period_selection']     = 'Period selection';
+    $lang['period_from']          = 'From:';
+    $lang['period_to']            = 'To:';
+    $lang['create_report']        = 'Create Report';
+    $lang['display_log']          = 'Display Log';
+    break;
+
+  case 'help.php':
+    $lang['please_contact']       = 'Please contact';
+    $lang['for_any_qst']
+      = 'for any questions that aren\'t answered here.';
+    break;
+
+  case 'search.php':
+    # TO BE REVISED LATER
+    $lang['invalid_search']     = 'Empty or invalid search string.';
+    $lang['search_results']     = 'Search Results for:';
+    $lang['search_res_adv']     = 'Search Results: Bookings';
+    $lang['qd_in_area']         = 'in area';
+    $lang['qd_for']             = 'for';
+    $lang['qd_forallbutme']
+      = 'for <font color="blue">all but me</font>';
+    $lang['members']            = ' members';
+    $lang['qd_s_from']          = 'start from';
+    $lang['qd_s_to']            = 'start till';
+    $lang['qd_e_from']          = 'end from';
+    $lang['qd_e_to']            = 'end till';
+    $lang['qd_descr_cont']      = 'description contains';
+    $lang['qd_inact_only']
+      = '<font color="blue">cancelled/replaced</font> only';
+    $lang['qd_act_only']        = '<font color="blue">active</font> only';
+    $lang['qd_chg_not_me']
+      = 'last changed <font color="blue">not by me</font>';
+    $lang['qd_chg_by']          = 'last changed by';
+    $lang['qd_d_from']          = 'last changed from';
+    $lang['qd_d_to']            = 'last changed till';
+    $lang['nothing_found']      = 'No matching entries found.';
+    $lang['records']            = 'Records ';
+    $lang['through']            = ' through ';
+    $lang['of']                 = ' of ';
+    $lang['previous']           = 'Previous';
+    $lang['next']               = 'Next';
+    $lang['showdet_hint1']      = '(Click magnifying glass ';
+    $lang['showdet_hint2']      = ' to view booking details)';
+    $lang['entry']              = 'Entry';
+    $lang['view']               = 'View';
+    $lang['booking_no']         = 'No.';
+    $lang['booking_for']        = 'For';
+    $lang['show_details']       = 'Show booking details';
+    $lang['status']             = 'Status';
+    $lang['done']               = 'Last change';
+    $lang['active']             = 'active';
+    $lang['cancelled']          = 'cancelled';
+    $lang['replaced']           = 'replaced';
+    break;
+
+  case 'logout.php':
+    $lang['logout_now']         = 'Log out Now';
+    $lang['end_user']           = 'END';
+    $lang['logout_success_hd']  = 'Logout Successful';
+    $lang['logout_success']
+      = 'You are now logged out from the booking system.';
+    $lang['logout_failed_hd']   = 'Logout Failed';
+    $lang['logout_failed']
+      = '<b>You are stille logged in to the booking system!</b>
+	 Possible causes are:
+	 <ul>
+	   <li>You have entered your own logon data instead of "end/end".
+	   <li>You have cancelled the logon dialog instead of
+	       confirming it with "OK".
+	 </ul>
+	 <p>
+	 Please try logging out again!\n';
+    $lang['logout_howto']
+      = '<p>
+	 <b>How to log out:</b> After clicking the "Log out Now" button
+	 below, you will be prompted for your logon data (user name and
+	 password) again. Do <b>not</b> enter your personal logon data
+	 then; instead, enter the following:
+	 </p>
+	 <table cellpadding=0 cellspacing=0>
+	   <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	       <td>User name:&nbsp;</td> <td><b>end</b></td></tr>
+	   <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	       <td>Password:&nbsp;</td>  <td><b>end</b></td></tr>
+	 </table>' . "\n";
+    $lang['logout_intro']
+      = '<b>Logging out is necessary only if some other person will use
+	 the computer before it will be switched off</b>
+	 (in an Internet cafe, for example).\n';
+    $lang['logout_realm'] = 'Log out with \'end\'';
+    break;
+
+  case 'advanced_search.php':
+    $lang['adv_search_hd']      = 'Advanced Search for Bookings';
+    $lang['search_default']
+      = '<strong>Hint:</strong> The default values of the search settings
+	 yield a search for all of your bookings that start today or later.';
+    # &hellip doesn't work on all browsers,
+    # and obviously doesn't make any difference anyway.
+    #$lang['search_for']           = 'Search for bookings &hellip;';
+    $lang['search_for']           = 'Search for bookings ...';
+    $lang['display_options']      = 'Display';
+    $lang['order_by']             = 'Order by';
+    $lang['then_by']              = 'then by';
+    $lang['book_for']             = 'Booked for';
+    $lang['members']            = ' members';
+    $lang['status']             = 'Status';
+    $lang['active']             = 'Active';
+    $lang['inactive']           = 'Cancelled or replaced';
+    $lang['done']                 = 'Created/changed/cancelled';
+    $lang['done_by']              = 'By';
+    $lang['book_start_from']      = 'Start from';
+    $lang['book_start_to']        = 'Start till';
+    $lang['book_end_from']        = 'End from';
+    $lang['book_end_to']          = 'End till';
+    $lang['done_from']            = 'From';
+    $lang['done_to']              = 'Till';
+    $lang['search_descr']         = 'Part of description';
+    $lang['does_not_matter']      = 'Does not matter';
+    $lang['all_but_me']           = 'All but me';
+    $lang['all_in_area']          = 'All in this area';
+    $lang['order_start']          = 'Start time';
+    $lang['order_end']            = 'End time';
+    $lang['order_name']           = 'User'; 
+    $lang['order_room']           = 'Resource';
+    $lang['order_descr']          = 'Description';
+    $lang['order_status']         = 'Status';
+    $lang['order_id']             = 'Booking number';
+    $lang['start_search']         = 'Search';
+    $lang['show_creation']
+      = 'Show data about creation/change/cancellation';
+    $lang['search_number_hd']   = 'Search for single booking';
+    $lang['search_number']      = 'Booking number:';
+}
+
+?>

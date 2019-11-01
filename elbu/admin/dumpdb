@@ -1,0 +1,44 @@
+#! /bin/sh
+
+#
+# Dump database contents into file dumpdb_<sysid>.sql (as DB backup)
+#
+
+set -e
+
+# set paths and read DB config
+ELBU_BASEDIR="`readlink -m $0/../..`"
+. "$ELBU_BASEDIR/admin/db.conf"
+DUMPFILE="$ELBU_BASEDIR/var/bak/dumpdb_$SYSID.sql"
+
+# parse options
+while [ ! -z "$*" ]; do
+  case "$1" in
+    -q) OPT_QUIET=1  ;;
+    -o) OPT_STDOUT=1 ;;
+    -c) shift
+	OPT_CLUB="--where=club='$1'" 
+	;;
+     *) echo "Unknown option \"$1\""
+        exit 1
+  esac
+  shift
+done
+
+if [ -z $OPT_QUIET ]; then echo Dumping database $DBNAME to $DUMPFILE ...; fi
+
+# am 05.09.2019 gab es überraschend ein obskures Problem beim Import der
+# Produktivdaten ins DEV-System (wg. neuerer MariaDB-Version?),
+# daher b.a.w. mit --skip-extended-insert statt --extended-insert
+( mysqldump -u $DBUSER --password=$DBUSERPWD \
+	    --no-create-info --complete-insert --skip-extended-insert --quick \
+	    --default-character-set=latin1 \
+	    --disable-keys=FALSE           \
+	    --lock-tables=FALSE            \
+	    --add-locks=FALSE              \
+	    --ignore-table=$DBNAME.lock    \
+	    $OPT_CLUB $DBNAME )            \
+  | ( if [ -z $OPT_STDOUT ]; then cat > "$DUMPFILE"; else cat; fi )
+  
+
+if [ -z $OPT_QUIET ]; then echo ... done.; fi

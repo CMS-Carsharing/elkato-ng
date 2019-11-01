@@ -1,0 +1,216 @@
+<?php
+
+/* getAuth($realm)
+ * 
+ * Request that the username/password be given for the specified realm
+ * 
+ * $realm - Which username/password do we want.
+ * 
+ * Nothing
+ */
+function authGet($realm = '')
+{
+  global $lang;
+
+  logmsg(dbg, 1, 'Performing HTTP authentication');
+  
+  if ( $realm == '' ) # no realm given, use default
+    $realm = ( browserType("Netscape|Mozilla|Lynx") 
+		? $lang['auth_realm_short']
+		: $lang['auth_realm_long'] );
+
+  Header("WWW-Authenticate: Basic realm=\"$realm\"");
+  Header("Status: 401 Unauthorized");
+}
+
+/* authValidateUser($user, $pass)
+ * 
+ * Checks if the specified username/password pair are valid
+ * 
+ * $user  - The user name
+ * $pass  - The password
+ * 
+ * Returns:
+ *   0        - The pair are invalid or do not exist
+ *   non-zero - The pair are valid
+ */
+function authValidateUser(&$user, $pass)
+# the $user argument is by reference since it can be altered by the
+# authCheckGivenUser call
+{
+  global $auth, $club, $userclub;
+	
+  logmsg(ent, 2, "--> authValidateUser($user, ***)");
+
+  # Check if we do not have a username/password
+  if ( ! isset($user) || $user == '' || ! isset($pass) )
+  {
+    authGet();
+    logmsg(ent, 2, '<-- authValidateUser(0)');
+    return 0;
+  }
+
+  # club must be given, otherwise logon fails
+  if ( ! isset($club) )
+  {
+    logmsg(aut, 1, "No club given! Could not log on user $user@$userclub.");
+    logmsg(ent, 2, '<-- authValidateUser(0)');
+    return 0;
+  }
+
+  if ( authCheckGivenUser($user, $pass) ) {
+    logmsg(aut, 1, "User $user@$userclub logged on to " .
+		   "club $club successfully.");
+    logmsg(ent, 2, '<-- authValidateUser(1)');
+    return 1;
+  }
+
+  // If we failed prompt for username/password
+  if ( $user || $pass ) authGet();
+  
+  # nothing worked so far, thus we failed in the end
+  logmsg(aut, 1, "Failed to log on user $user@$userclub to club $club!");
+  logmsg(ent, 2, '<-- authValidateUser(0)');
+  return 0;
+}
+
+function authCheckGivenUser(&$user, $pass)
+# checks user/pwd agains database; does NOT request HTTP authentication
+# the $user argument is by-reference since it can be altered by the
+# database call (see ISO/UTF issue below)
+{
+  global $auth, $club, $userclub;
+	
+  logmsg(ent, 2, "--> authCheckGivenUser($user, ***)");
+
+  # invalid club?
+  if ( ! club_defined() ) {
+    logmsg(aut, 1, "Club \"$club\" not defined! Could not check user $user.");
+    logmsg(ent, 2, '<-- authCheckGivenUser(false)');
+    return false;
+  }
+
+  # invalid userclub?
+  if ( ! club_defined($userclub) ) {
+    logmsg(aut, 1, "User club \"$userclub\" not defined! " .
+		   "Could not check user $user.");
+    logmsg(ent, 2, '<-- authCheckGivenUser(false)');
+    return false;
+  }
+
+  # cross-login for user club allowed?
+  if ( $club != $userclub && ! $auth["ext"][$userclub] ) {
+    logmsg(aut, 1, "External access from user club \"$userclub\" " .
+		   "to club \"$club\" not allowed!");
+    logmsg(ent, 2, '<-- authCheckGivenUser(false)');
+    return false;
+  }
+
+  # are we superuser?
+  if ( $user == $auth['su_id'] ) {
+    # Superuser-Passwort ist per Konfiguration fest vorgegeben
+    if ( md5($pass . $auth['su_pwd_salt']) == $auth['su_pwd_enc'] ) {
+      logmsg(aut, 1, 'Superuser login succeeded.');
+      logmsg(ent, 2, '<-- authCheckGivenUser(true)');
+      return true;
+    } else {
+      logmsg(aut, 1, 'Superuser login failed!');
+      logmsg(ent, 2, '<-- authCheckGivenUser(false)');
+      return false;
+    }
+  }
+
+  # kein Superuser, normale Anmeldung
+  # Get user from table.
+  # Apparently, the basic authentication data can be supplied either
+  # ISO-8859-1 or UTF-8 encoded and we can't enforce a specific one of them.
+  # Therefore, we search the database for both variants.
+  if ( $row =
+    db_query("select id
+		from `user`
+	       where club = '$userclub'
+		 and ((id       = '" . addslashes(            $user ) . "' and
+		       password = '" . md5       (            $pass ) . "')
+		      or
+		      (id       = '" . addslashes(utf8_decode($user)) . "' and
+		       password = '" . md5       (utf8_decode($pass)) . "'))",
+	     DB_RETURN_SINGLE_ROW_ASSOC) )
+  {
+    # write back the user id returned by the database,
+    # to get rid of ISO/UTF uncertainty
+    # (for this, $user must be passed back to calling functions
+    #  as a by-reference argument)
+    $user = $row['id'];
+    
+    logmsg(aut, 1, "User $user valid for user club $userclub.");
+    logmsg(ent, 2, '<-- authCheckGivenUser(true)');
+    return true;
+  }
+
+  # nothing worked so far, thus we failed in the end
+  logmsg(aut, 1, "User $user invalid for user club $userclub.");
+  logmsg(ent, 2, '<-- authCheckGivenUser(false)');
+  return false;
+}
+
+/* authGetUserLevel($user)
+ * 
+ * Determines the user's access level
+ * 
+ * $user - The user name
+ *
+ * Returns:
+ *   The user's access level
+ */
+function authGetUserLevel()
+{
+  global $user, $auth, $club, $userclub;
+
+  logmsg(ent, 2, "--> authGetUserLevel($user)");
+
+  if ( ! isset($user) ) {
+    # User not logged in
+    logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_NOT_LOGGED_ON . ')');
+    return USER_LEVEL_NOT_LOGGED_ON;
+  }
+  
+  # try hardcoded admin array (only for internal users)
+  if ( $club == $userclub  &&  in_array($user, $auth['admin']) ) {
+    logmsg(aut, 2, "User $user is admin!");
+    logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_ADMIN . ')');
+    return USER_LEVEL_ADMIN;
+  }
+  
+  # try hardcoded privileged users array
+  # EXTERNAL USERS NOT YET IMPLEMENTED HERE
+  if ( $club == $userclub  &&  in_array($user, $auth['privileged']) ) {
+    logmsg(aut, 2, "User $user is privileged booker!");
+    logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_PRIVILEGED . ')');
+    return USER_LEVEL_PRIVILEGED;
+  }
+  
+  # Everybody else is access level '1'
+  logmsg(aut, 2, "User $user@$userclub is normal user!");
+  logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_NORMAL . ')');
+  return USER_LEVEL_NORMAL;
+}
+
+function getUserName()        {  global $user;  return $user;  }
+function getUserPassword()    {  global $pass;  return $pass;  }
+
+#
+# retrieve logon data
+#
+if ( $_SERVER['HTTP_CGI_AUTHORIZATION'] ) {
+  list($user, $pass) =
+    explode(':', base64_decode(preg_replace('/Basic\s+/i', '',
+			       $_SERVER['HTTP_CGI_AUTHORIZATION'])), 2);
+  $user = strtoupper(trim($user));
+  logmsg(aut, 2, "Auth via CGI: User = $user, pwd = ***");
+} else {
+  $user = strtoupper(trim($_SERVER['PHP_AUTH_USER']));
+  $pass = $_SERVER['PHP_AUTH_PW'];
+  logmsg(aut, 2, "Auth via mod_php: User = $user, pwd = ***");
+}
+
+?>

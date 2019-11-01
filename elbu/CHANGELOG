@@ -1,0 +1,427 @@
+2019-11-01
+----------
+- first release managed by git
+- release number and commit timestamp managed by git
+    - version_info.inc.php
+    - admin_index.php
+
+2019-10-26
+----------
+- unvollständige Weiterentwicklungen ausgeräumt; gesamte Systemkette wieder
+  auf einheitlichen Stand gebracht
+- Verzeichnis ".git" vom Systemtransport ausgeschlossen
+    - transport
+
+2019-09-16
+----------
+- Unterstützung für PHP 7
+- Zemtu-Anbindung (funktionsfähig, aber noch unvollständig)
+
+2015-07-19
+----------
+- PHP-Fehlermeldung "Creating default object from empty value" unterdrückt
+- SQL-Fehler bei ungültiger order(1,2,3)-Suchoption beseitigt
+    - config.inc.php
+    - search.php
+
+2015-05-03
+----------
+- Jahresauswahl in Kalender und Buchungen: immer mindestens vom vergangenen Jahr
+  bis in drei Jahren (wg. Problem, von der ersten Jahreshälfte aus ins
+  Folgejahr zu buchen)
+    - functions.inc.php
+
+2015-03-01
+----------
+- Quernutzung: Akzeptieren der Nutzungsordnung, Weitere-Hinweise-Link
+- Korrektur: DOS-Zeilenumbrüche beim Logfile-Herunterladen auf Windows-Client
+- Transport-Skript mit Testmodus (Argument "-test")
+    - edit_entry.php
+    - print_logfile.php
+    - lang.de
+    - lang.en
+    - transport
+
+2014-10-07
+----------
+- Einrichtung einer Drei-System-Landschaft: Entwicklung, Test, Produktiv
+    - fast alle Dateien
+    - neue Verzeichnisstruktur
+
+2014-09-10
+----------
+- E-Auto-Ladezeitangabe im Echtzeit-Backup
+- E-Auto-Ladezeit im Wochenkalender farblich abgesetzt
+- Auswahlliste für Quernutzungsgruppen im Kalenderkopf
+- Einschränkung der Anzeigerechte möglich:
+  Buchungsnutzer und -beschreibung nur für Nutzer selbst sichtbar
+    - config.inc.php
+    - include.inc.php
+    - logging.inc.php
+    - mrbs_auth.inc.php
+    - show_booking.inc.php
+    - week_day.inc.php
+    - advanced_search.php
+    - day.php
+    - search.php
+    - week.php
+
+2014-07-02
+----------
+- Erstfassung der Ladezeitbehandlung für E-Fahrzeuge
+    - edit_entry.php
+    - edit_entry_handler.php
+    - print_report.php
+    - functions.inc.php
+    - mrbs_sql.inc.php
+    - show_booking.inc.php
+    - lang.de
+    - lang.en
+    - tables.sql
+
+2014-05-29
+----------
+- Stunden-Buchungsraster möglich
+    - week.php
+    - img/*3600*.gif
+
+2014-04-19
+----------
+- Fehlerkorrektur: Suche mit Eingrenzung des Anlege-/Änderungsdatums
+  ergab immer leere Treffermenge
+- Datenbank-Backup senden/importieren: uudecode/-encode durch base64 ersetzt
+    - search.php
+    - send_db_backup
+    - mrbs_import
+
+2014-03-18
+----------
+- Fehlerkorrektur: Nutzer mit Tabulatorzeichen im Namen
+  ließen sich nicht löschen
+    - del_user.php
+
+2014-01-15
+----------
+- Löschung alter Buchungsdaten mit fest vorgegebener, aber je Gruppe
+  individuell definierbarer Haltefrist
+- Anschluss an externes Mitfahrzentrale-System, je Gruppe zuschaltbar;
+  erster Prototyp
+    - logging.inc.php
+    - truncate_bookings
+    - db.conf
+
+2013-12-29
+----------
+- mailto:-Link für Änderungswunsch: Subject um Gruppenkürzel erweitert,
+  Umlaut in "Änderungswunsch" richtig behandelt
+- Suchergebnisliste mit Dauer-Angabe sowie Von- und Bis-Angabe mit
+  Wochentag
+    - admin_index.php
+    - search.php
+    - functions.inc.php
+    - lang.de
+    - lang.en
+
+2013-11-28
+----------
+- Fehler im Aktionsprotokoll korrigiert: Bereichsname fehlte in
+  Bereichs-Löschzeilen
+- Echtzeit-Backup von Admin-Aktionen eingeführt
+    - include.inc.php
+    - logging.inc.php
+    - classes.inc.php
+    - add.php
+    - del.php
+    - edit_area_room.php
+    - add_user.php
+    - del_user.php
+    - edit_user.php
+    - TEMPLATE_common.inc.php
+
+2013-11-14
+----------
+- Problem mit Kalenderdarstellung von Buchungen behoben, die genau
+  am Sommerzeitende enden; Lösung: Wochensicht zeigt jetzt die wirklichen
+  Stunden jedes Tages, also am Sommerzeitanfang und -ende 23 bzw. 25 Stunden
+    - week.php
+    - timerow1800dststart.gif
+    - timerow1800dstend.gif
+    - timerow900dststart.gif
+    - timerow900dstend.gif
+    - 1hourgap900.gif
+    - 1hourgap1800.gif
+
+2013-10-13
+----------
+- Fehler im Aktionsprotokoll korrigiert: Lösch- und Storno-Zeilen
+  enthielten leeren Ressourcennamen sowie Änderungsdatum
+- Echtzeit-Backup von Buchungsaktionen eingeführt
+    - edit_entry_handler.php
+    - del_entry.php
+    - mrbs_sql.inc.php
+    - logging.inc.php
+    - TEMPLATE_common.inc.php
+    - tables.sql
+
+2013-07-19
+----------
+- programminterne Umbauten
+    - Umstellung auf MySQLi-Interface
+    - Vorbereitung auf PHP 5.4.0: Änderung des Default-Encoding für
+      htmlentities()
+    - Beseitigung aller PHP-Shorttags
+    - paar kleine sonstige Korrekturen
+- "versteckte" Bereiche in Buchungs-Ressourcenauswahl unterdrückt
+- Fehler in der Einfach-Suche korrigiert: Suchergebnis enthielt passende
+  Buchungen aller Gruppen
+    - fast alle Dateien
+
+2013-06-26
+----------
+- Abrechnung für Quernutzung: optional Kontonummer der Nutzergruppe
+  anstelle der des Quernutzers
+    - print_report.php
+
+2013-01-18
+----------
+- nur noch ein Tabellensatz für alle Gruppen statt eines Tabellensatzes
+  je Gruppe
+    - fast alle Dateien
+
+2013-01-13
+----------
+- Nummernverwaltung für Buchungen, Bereiche und Ressourcen produktiv
+- Buchungsbeschreibung: maximale Länge = 80
+    - add.php
+    - edit_entry.php
+    - mrbs_sql.inc.php
+    - tables.sql
+
+2013-01-06
+----------
+- allgemeiner Sperrmechanismus für Datenbank-Aktionen eingeführt
+- Sperrmechanismus auf Einfügen von Buchungen angewendet
+- Nummernverwaltung eingeführt
+- Vorbereitung der Nummernverwaltung für Buchungen, Bereiche und Ressourcen:
+  verwaltete Nummern werden parallel abgerufen, aber noch nicht angewendet
+    - add.php
+    - edit_entry_handler.php
+    - tables.sql
+    - enqueue.inc.php
+    - functions.inc.php
+    - mrbs_sql.inc.php
+    - lang.de
+    - lang.en
+
+2013-01-01
+----------
+- Magic Quotes, addslashes, stripslashes aufgeräumt
+- admin_users.php gelöscht (identisch mit user_admin.php, nirgends benutzt)
+- exit_and_log() zu impliziter Beendigungsroutine umfunktioniert;
+  explizite exit_and_log()-Aufrufe ausgebaut
+- Superuser separat von echtem User
+    - praktisch alle .php- und .inc.php-Dateien
+
+2012-11-06
+----------
+- Fehlerkorrektur: Doppelpunkt im Passwort funktionierte nicht
+    - auth_sql.inc.php
+
+2012-10-14
+----------
+- Fehlerkorrektur: falsche Erfassung der Überdeckungszeiten, wenn von
+  zwei überdeckenden Buchungen eine sowohl später beginnt als auch früher
+  endet als die andere
+- neue Stornoregel (zuschaltbar): Berechnung der Stornogebührenpflicht
+  endet nach Ablauf der Stornofrist - nicht mehr bis zum Ende der Buchung,
+  falls dieses später liegt
+    - print_report.php
+    - admin_index.php
+    - config.inc.php
+    - mrbs_sql.inc.php (nur Kommentar)
+    - show_booking.inc.php
+    - lang.de
+    - lang.en
+    - tables.sql
+
+2011-10-12
+----------
+- Buchung-Speichern-Link nach erstem Klick ausgeblendet (perJavaScript);
+  vermeidet fälschliche Konfliktmeldung bei Doppelklick
+- Formatwahl für Ressourcennamen im Wochenkalender: Fonttyp, Ausrichtung, Farben
+    - edit_area_room.php
+    - edit_entry_handler.php
+    - functions.inc.php
+    - lang.de
+    - lang.en
+    - tables.sql
+    - week.php
+    - week_day.inc.php
+
+2011-01-18
+----------
+- Fehlerkorrektur: Anmeldename mit anhängenden Leerzeichen
+- Fehlerkorrektur: ISO/UTF-Problem mit Nicht-ASCII-Zeichen in
+  Basic-Authentication-Daten
+- Maximale Passwortlänge 16 --> 50
+    - auth_sql.inc.php
+    - mrbs_auth.inc.php
+    
+
+2010-10-28
+----------
+- kleinere Anpassungen an PHP 5.3.2:
+  Ersetzung obsoleter Funktionen, explizites MySQL-Charset latin1
+    - create_database
+    - functions.inc.php
+    - connect.inc.php
+    - style.inc.php
+    - auth_sql.inc.php
+    - config.inc.php
+    - admin_index.php
+
+
+2010-10-18
+----------
+- Wochenkalenderzeilen-Hervorhebung beim Maus-Überfahren
+    - mrbs.css
+    - week.php
+
+
+2009-05-22
+----------
+- PHP-Shorttag entfernt
+    - functions.inc.php
+
+- neuer Konfig-Parameter $report_line_sep, um browserunabhängig
+  betriebssystemspezifische Zeilentrenner für Buchungsdatei vorzuwählen
+    - config.inc.php
+    - print_report.php
+
+- Bereichszuordnung einer Ressource änderbar
+    - edit_area_room.php
+    - lang.{de,en}
+
+- Bereiche mit Sortiernummern > 90 im Kalenderkopf ausgeblendet
+    - week_day.inc.php
+
+
+2008-03-14
+----------
+- Fehler bei "Zurück zur letzten Seite"-Links behoben
+    - mrbs_auth.inc.php
+    - edit_entry.php
+    - view_entry.php
+
+
+2008-03-04
+----------
+- Problem mit CR-Zeilenumbrüchen in Buchungsdatei beseitigt
+  (nicht mehr globale Variable HTTP_USER_AGENT)
+    - functions.inc.php
+
+- Fehler bei Rücksprung aus Buchungsbearbeitung in Kalender behoben
+  (retarea-Parameter; Behandlung von "area=" im Query-String)
+    - functions.inc.php
+    - edit_entry.php
+    - edit_entry_handler.php
+
+
+2008-02-27
+----------
+- Darstellung deutscher Wochentagsnamen korrigiert (nicht mehr globale
+  Variable HTTP_ACCEPT_LANGUAGE; systemabhängige Locale-Namen)
+    - config.inc.php
+
+
+2008-02-25
+----------
+- "Register_globals = Off"-fähig gemacht
+    - alle Dateien, in denen jetzt check_arg() vorkommt
+
+- Aktiv- und Inaktivdatums-Eingabefelder wieder verborgen
+    - edit_area_room.php
+
+- Ressourcen-Auswahllisten mit <OPTGROUP>-Gliederung
+    - edit_entry.php
+    - advanced_search.php
+
+- Ressourcenname im Wochenkalender mit Info-Link
+    - edit_area_room.php
+    - week_day.inc.php
+    - week.php
+
+- Button "Speichern" beim Buchungbearbeiten durch "Weiter zur Bestätigung"
+  ersetzt
+    - edit_entry.php
+
+- Authentication-Realm bei Abmeldung mit dem bei Anmeldung identisch
+  (wg. Firefox-Verhalten, sich je Realm verschiedene Anmeldedaten zu merken)
+    - logout.php
+
+- Anlegen von Bereich, Ressource oder Nutzer ohne zuvor eingegebenen Namen
+  reagiert mit passender Fehlermeldung
+  (zuvor wurde Element mit leerem Namen angelegt)
+    - add.php
+    - add_user.php
+
+
+2006-09-11
+----------
+- Vergleichszeit für "Buchung in Vergangenheit"-Warnungen von "time()"
+  in "$now" geändert
+    - edit_entry_handler.php
+
+- Ab irgendwann (PHP-Update?) wurden Tages- und Monatsabkürzungen immer
+  englisch angezeigt. Lösung: Locale-Werte: English -> en_US, German -> de_DE
+    - config.inc.php
+
+- In Admin-Übersicht, Systemdaten-Liste: Servername und Uhrzeit ergänzt
+    - admin_index.php
+
+
+2006-01-16
+----------
+- Syslock-Fehlfunktion beseitigt (falsche Include-Reihenfolge)
+    - include.inc.php
+
+
+2005-07-18
+----------
+- Logging von HTTP_POST_VARS deaktiviert (nur als Debug-Funktion brauchbar!)
+    - logging.inc.php
+
+- Reportformat "VAT neu" bei selektierter Ressource dem Format bei
+  nicht gewählter Ressource ("Alle Ressourcen") angeglichen
+  (mit Ress.-Name und Nummer)
+    - print_report.php
+
+
+2005-05-10
+----------
+- Versionsnummer explizit gesetzt, in Admin-Seite angezeigt
+    - include.inc.php
+    - admin_index.php
+    - lang.de
+    - lang.en
+
+
+2005-04-11
+----------
+- Schriftgröße des Gruppennamens im Seitenkopf = 14pt
+    - functions.inc.php
+
+- Paßwort-Bug (Anführungszeichen + Backslash gehen nicht) repariert;
+  stripslashes() bei Paßwortänderung sowie bei Abfrage via mod_php
+    - auth_sql.inc.php
+    - edit_user.php
+
+- Basic Authentication Realm bei Abmeldung = entsprechender Hinweis
+    - logout.php
+    - lang.de
+    - lang.en
+
+
+Ältere Versionen
+----------------
+-- undokumentiert --

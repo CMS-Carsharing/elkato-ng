@@ -1,0 +1,93 @@
+BODY {color:black; font-size: 15px; font-family: Arial,Helvetica;
+      background-color: #ffffed; }
+
+IMG  {border-style: none;}
+P    {font-family: Arial,Helvetica;}
+// A    {font-family: Arial,Helvetica;}
+
+A:link {color:#5B69A6; font-weight: bold; text-decoration: none}
+A:visited {color:#5B69A6; font-weight: bold; text-decoration: none}
+A:hover {color:red; text-decoration:underline}
+H1 {color:black; font-family: Arial,Helvetica; font-size: 27px; }
+H2 {color:black; font-family: Arial,Helvetica; font-size: 23px; }
+H3 {font-family: Arial,Helvetica;}
+
+TD {font-size: 15px; font-family: Arial,Helvetica; border-width:1;
+vertical-align:top;}
+TD.header {color:black; font-family: Arial,Helvetica; border-width:0; background-color:#ffffdd; font-size: 43px;}
+
+TD.conflist { vertical-align:middle; }
+	    
+TD.unallocated {color:gray;}
+TD.allocated {color:black;}
+A:link.unallocated {color:#9BA9E6;}
+A:link.allocated {color:#5B69A6;}
+
+A:hover.unallocated {color:red;}
+A:hover.allocated {color:red;}
+
+A.blue {color:blue;}
+A:visited.blue {color:blue;}
+A:hover.blue {color:red;}
+
+A.weeknohilight         {color: black; font-weight: normal;}
+A:visited.weeknohilight {color: black; font-weight: normal;}
+A:hover.weeknohilight   {color: black; font-weight: normal;}
+A.daynohilight          {color: #eeeeee;}
+A:visited.daynohilight  {color: #eeeeee;}
+A:hover.daynohilight    {color: #eeeeee;}
+
+A.newbooking       {color:brown;}
+A:hover.newbooking {color:red; text-decoration:underline}
+
+TH {color:#eeeeee; font-size: 17px; font-family: Arial,Helvetica; background-color:#333333;
+border-width:1; border-color:black; vertical-align:top;}
+TD.banner {vertical-align:middle; background-color:#C0E0FF}
+
+TD.blue {background-color:#F0F0FF;}
+TD.red  {background-color:#FFF0F0;}
+TD.green {background-color:#DDFFDD;}
+TD.I {background-color:#DDFFDD;}
+TD.E {background-color:#C0E0FF;}
+TD.white {background-color:#FFFFFF;}
+
+.calendar        { border: 0px; font-size: 11px; }
+.calendarHeader  { border: 0px; font-size: 13px; }
+
+/* Maus-Hervorhebung der aktuellen Kalenderzeile:
+   normale Browser können dies so */
+tr.weekrow:hover { background-color: #ccccdd; }
+
+/* dies hier braucht und kann nur der IE - grrr ... */
+tr.weekrow {
+  hover:expression(
+    this.onmouseover = new Function("this.style.background = '#ccccdd';"),
+    this.onmouseout  = new Function("this.style.background = '#ffffed';"));
+}
+
+
+
+/* "wv" = week view (table), aligned by fixed character width */
+.wv, .wv A {vertical-align: middle; border:0px;
+	    font-family: Courier New,Courier,Courier [Adobe],monospace;
+	    font-size: 13px;
+	    white-space: pre}
+
+.wvHdr    {vertical-align:middle; text-align:center;
+	   background-color:#eeeeff}
+.wvEndHdr {vertical-align:middle; text-align:center;
+	   background-color:#ccccdd}
+
+
+.sitename
+{font-size: 18px;
+font-style: normal;
+font-weight: bold;
+text-transform: none;
+color:#ffffff;
+position: absolute;
+left:30;
+top:12}
+
+TD.CJ {border:0px; font-size: 27px}
+

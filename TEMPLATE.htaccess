@@ -1,0 +1,19 @@
+# effective for static contents (HTML files) only
+AddDefaultCharset iso-8859-15
+
+
+RewriteEngine On
+
+# enforce HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^.* https://%{SERVER_NAME}%{REQUEST_URI} [R=permanent,L]
+
+# short URLs for booking access: "<domain>/<path>/<club>"
+# (the RewriteCond provides "<path>" in %1 and "<club>" in %2)
+RewriteCond %{REQUEST_URI} ^(.*)/([^/.]+)$
+RewriteRule .* %1/start.php?club=%2 [R,L]
+
+
+#
+# add site-specific rewrite rules here
+#

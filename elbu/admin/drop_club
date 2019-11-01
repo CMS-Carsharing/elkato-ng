@@ -1,0 +1,25 @@
+#! /bin/sh
+
+#
+# Löschen einer Gruppe aus allen Datenbanktabellen
+#
+# set paths and read DB config
+ELBU_BASEDIR="`readlink -m $0/../..`"
+. "$ELBU_BASEDIR/admin/db.conf"
+
+CLUB=$1
+if [ -z "$CLUB" ]; then
+  echo "Keine Gruppe angegeben!"
+  exit 1
+fi
+
+# get list of DB tables, ignoring views
+DBTABLES="`mysqlshow -u $DBUSER --password="$DBUSERPWD" --show-table-type \
+		     $DBNAME | \
+	   tail -n +4 | fgrep 'BASE TABLE' | sed 's/^| *\([^ ]*\).*$/\1/'`"
+
+# drop table contents of club $club
+( for t in $DBTABLES; do
+    echo "DELETE FROM \`$t\` WHERE club = '$CLUB';"
+  done ) | \
+  mysql -v -v -u $DBUSER --password="$DBUSERPWD" $DBNAME

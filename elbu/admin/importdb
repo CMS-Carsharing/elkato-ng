@@ -1,0 +1,22 @@
+#! /bin/sh
+
+#
+# Import database backup in file dumpdb_<sysid>.sql into database
+# (complementary to dumpdb)
+#
+
+# set paths and read DB config
+ELBU_BASEDIR="`readlink -m $0/../..`"
+. "$ELBU_BASEDIR/admin/db.conf"
+DUMPFILE="$ELBU_BASEDIR/var/bak/dumpdb_$SYSID.sql"
+
+# get list of DB tables, ignoring views
+DBTABLES="`mysqlshow -u $DBUSER --password="$DBUSERPWD" --show-table-type \
+		     $DBNAME | \
+	   tail -n +4 | fgrep 'BASE TABLE' | sed 's/^| *\([^ ]*\).*$/\1/'`"
+
+# drop table contents and insert import entries from stdin
+( for t in $DBTABLES; do echo "DELETE FROM \`$t\`;"; done
+  cat  $DUMPFILE
+  echo exit ) |\
+mysql -u $DBUSER --password="$DBUSERPWD" $DBNAME

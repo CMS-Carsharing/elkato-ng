@@ -1,0 +1,36 @@
+<P>
+<HR CLEAR="all">
+<B><?= ( preg_match('/^day.*\.php$/', $viewphp)
+	 ? $lang["viewday"]
+	 : $lang["viewweekfrom"] ) ?>:</B>
+<?php
+
+define("SECONDS_PER_WEEK", 7 * 86400);
+
+# decide the starting date according to whether we're looking into
+# the past, present, or future
+# start a 2 o'clock to avoid DST switch problems
+$todaystart   = mktime(2, 0, 0, date("m"), date("d"), date("Y"));
+$viewdaystart = mktime(2, 0, 0, $month,    $day,      $year);
+if ( $viewdaystart < $todaystart ||
+     $viewdaystart > $todaystart + SECONDS_PER_WEEK )
+  $ctime = $viewdaystart - SECONDS_PER_WEEK;
+else
+  $ctime = $todaystart;
+
+$sep = ",";
+
+for ( $i = -7; $i <= 7; $i++ )
+{
+  if ( $i == 7 ) $sep = "";
+  echo "<a href=$viewphp$club_url$area_url" .
+       "&year="  . date("Y", $ctime) .
+       "&month=" . date("m", $ctime) .
+       "&day="   . date("d", $ctime) . ">" .
+       timeString($ctime, 2) . "</a>$sep\n";
+  $ctime += 86400;
+}
+
+?>
+<HR>
+</P>

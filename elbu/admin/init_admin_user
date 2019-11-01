@@ -1,0 +1,28 @@
+#! /bin/sh
+
+#
+# Create the club admin user after a club has been created
+#
+
+set -e
+
+. db.conf
+
+CLUB=$1
+ADMIN=`echo "$2" | tr '[:lower:]' '[:upper:]'`
+ADMINPWD=$3
+
+if [ -z "$CLUB" -o -z "$ADMIN" -o -z "$ADMINPWD" ]; then
+  echo "Usage: $0 club admin_user password"
+  exit 1
+fi
+
+MD5PWD=`echo -n "$ADMINPWD" | md5sum | sed 's/[ \t].*//'`
+
+mysql -u $DBUSER --password=$DBUSERPWD $DBNAME <<EOT
+  INSERT INTO ${CLUB}_user ( id,       description,  password )
+	 VALUES            ( '$ADMIN', 'Admin user', '$MD5PWD');
+  exit
+EOT
+
+echo "Admin user $ADMIN created with password $ADMINPWD for club $CLUB."

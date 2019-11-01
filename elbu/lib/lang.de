@@ -1,0 +1,556 @@
+<?php
+# This file contains PHP code that specifies language specific strings
+# The default strings come from lang.en, and anything in a locale
+# specific file will overwrite the default. This is a UK English file.
+#
+# This file is PHP code. Treat it as such.
+
+# for clubs with more different resources than just cars
+if ( $club == 'vat' ) { $car = 'Ressource';   $cars = 'Ressourcen'; }
+else                  { $car = 'Fahrzeug';    $cars = 'Fahrzeuge'; }
+
+# common stuff
+$lang['returnprev']         = 'Zur&uuml;ck zur letzten Seite';
+$lang['returncal']          = 'Zur&uuml;ck zur Kalenderansicht';
+
+# Used in style.inc.php
+$lang['charset']            = 'iso-8859-1';
+
+# Used in logging.inc.php
+$lang['prog_err']           = 'VAT-Programmfehler';
+$lang['prog_err_notice']
+  = 'Programmausf&uuml;hrungsfehler:&nbsp;Bitte&nbsp;' .
+    'hier&nbsp;klicken,&nbsp;um&nbsp;Systemadministrator&nbsp;' .
+    'zu&nbsp;benachrichtigen!';
+
+# used in auth_sql.inc.php
+$lang['auth_realm_short']
+  = strtoupper($userclub) . '-Buchungssystem';
+$lang['auth_realm_long']
+  = 'Geben Sie Ihre ' . strtoupper($userclub) .
+    '-Mitgliedskennung und Ihr Passwort ein.';
+
+# Used in functions.inc.php (and, partially, help.php)
+$lang['mrbs']               = 'elkato-Buchung';
+$lang['goto']               = 'Gehe zu';
+$lang['help']               = 'Hilfe';
+$lang['search']             = 'Suche';
+$lang['adv_search']       = 'Erweiterte Suche';
+$lang['logout']           = 'Abmelden';
+$lang['settings']         = 'Pers.&nbsp;Einstellungen';
+$lang['admin']            = 'Administration';
+$lang['mybookings']       = 'Meine Buchungen';
+$lang['test_phase']
+  = "Testbetrieb! Buchungen berechtigen noch nicht zur Nutzung der $cars!";
+$lang['prod_phase_1']
+  = 'Produktivbetrieb hat begonnen. Alle Buchungen sind wirksam!';
+$lang['seconds']            = 'Sekunde(n)';
+$lang['minutes']            = 'Minute(n)';
+$lang['hours']              = 'Stunde(n)';
+$lang['days']               = 'Tag(e)';
+$lang['weeks']              = 'Woche(n)';
+$lang['years']              = 'Jahr(e)';
+$lang['seconds_abbr']       = 'Sek.';
+$lang['minutes_abbr']       = 'Min.';
+$lang['hours_abbr']         = 'Std.';
+$lang['days_abbr']          = 'Tg.';
+
+# Used in trailer.inc.php
+$lang['viewday']            = 'Zeige Tag';
+$lang['viewweekfrom']       = 'Zeige Woche ab';
+
+# Used in show_booking.inc.php, edit_entry.php, edit_entry_handler.php,
+# partially in admin.php, edit_area_room.php, advanced_search.php, search.php
+$lang['created_hd']         = 'Erstellt / zuletzt ge&auml;ndert';
+$lang['description']        = 'Beschreibung';
+$lang['booking_no']         = 'Buchungs-Nr.';
+$lang['room']               = $car;
+$lang['area']               = 'Bereich';
+$lang['name']               = 'Name';
+$lang['namebooker']         = 'Buchung f&uuml;r';
+$lang['start_date']         = 'Von';
+$lang['end_date']           = 'Bis';
+$lang['charge_to']          = 'Ladezeit bis';
+$lang['duration']           = 'Dauer';
+$lang['createdby']          = 'Von';
+$lang['lastupdate']         = 'Wann';
+$lang['booking_cancelled']  = 'Buchung wurde storniert';
+$lang['booking_replaced']   = 'Buchung wurde ersetzt';
+$lang['display_order']      = 'Sortiernummer';
+$lang['bg_color']           = 'Hintergrundfarbe';
+$lang['fg_color']           = 'Schriftfarbe';
+$lang['hover_color']        = 'Schriftfarbe für Hervorhebung';
+$lang['color_explanation']  =
+   '(HTML-Farbangaben, z.B.&nbsp;"ff0000" f&uuml;r rot,<br>'.
+   'f&uuml;r Darstellung des Namens in der Kalendersicht;<br>'.
+   'keine Angabe = Standardfarben)';
+$lang['area_font_spacing']  = 'Schrifttyp für Ressourcennamen';
+$lang['font_spacing_p']     = 'proportional';
+$lang['font_spacing_m']     = 'feste Breite';
+$lang['area_resname_align'] = 'Ausrichtung der Ressourcennamen';
+$lang['align_l']            = 'linksbündig';
+$lang['align_c']            = 'zentriert';
+$lang['align_r']            = 'rechtsbündig';
+$lang['not_available']      = '&ndash;&nbsp;nicht verf&uuml;gbar&nbsp;&ndash;';
+$lang['i_accept']           = 'Ich akzeptiere';
+$lang['usage_hints_link']   = 'Was ist bei der Quernutzung zu beachten?';
+$lang['err_use_acc']        =
+    'Sie haben nicht best&auml;tigt, dass Sie die Nutzungsordnung ' .
+    'akzeptieren! Bitte w&auml;hlen Sie unten "Eingabe korrigieren" ' .
+    'und setzen Sie das entsprechende H&auml;kchen.';
+
+# Used in mrbs_auth.inc.php
+$lang['accessdenied']       = 'Zugang verweigert';
+$lang['norights']
+  = 'Sie haben keine Berechtigung, diese Buchung zu &auml;ndern';
+
+# Used in mrbs_sql.inc.php
+#$lang['storno_title']       = '&Uuml;berblick &uuml;ber ge&auml;nderte und ' .
+			       'gel&ouml;schte Eintr&auml;ge';
+#$lang['processed']          = 'verarbeitete Eintr&auml;ge';
+#$lang['stornoed']           = 'davon stornierte Eintr&auml;ge';
+#$lang['tolate']             = 'davon Eintr&auml;ge in der Vergangenheit';
+
+# Used in week_day.inc.php
+$lang['ext_access']         = 'Quernutzung';
+$lang['own_club']           = 'Eigener Verein';
+$lang['other_clubs']        = 'Andere Anbieter';
+$lang['areas']              = 'Bereiche';
+$lang['day_view']           = 'Tagessicht';
+$lang['week_view']          = 'Wochensicht (Text)';
+$lang['week_gr_view']       = 'Wochensicht (grafisch)';
+$lang['your_logo_here']   = 'Hier k&ouml;nnte Ihr<br>Vereinslogo prangen!';
+$lang['bookmsg_book']     = 'Buchung';
+$lang['bookmsg_for']      = ' f&uuml;r ';
+$lang['bookmsg_from']     = ' von ';
+$lang['bookmsg_to']       = ' bis ';
+$lang['bookmsg_del']      = 'gel&ouml;scht';
+$lang['chg_save_msg1']    = 'Korrigierte Buchung ';
+$lang['chg_save_msg2']
+  = ' gespeichert ' .
+    '(siehe <font color=brown>braunen Buchungseintrag</font> unten)';
+$lang['chg_save_msg3']
+  = '<br>Stornogeb&uuml;hr</a> f&uuml;r vorherige Buchung';
+$lang['save_msg1']        = 'Buchung ';
+$lang['save_msg2']        = $lang['chg_save_msg2'];
+$lang['bookmsg_canc']     = 'storniert';
+$lang['bookmsg_cancfee']  = 'Stornogeb&uuml;hr';
+
+
+switch ( basename($_SERVER['PHP_SELF']) ) {
+  case 'day.php':
+    $lang['time']               = 'Zeit';
+    $lang['daybefore']          = 'Einen Tag zur&uuml;ck';
+    $lang['dayafter']           = 'Einen Tag vor';
+    $lang['gototoday']          = 'Heute';
+    $lang['no_rooms_defined']
+      = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
+    break;
+
+  case 'week.php':
+  case 'week_gr.php':
+  case 'week_mob.php':
+    $lang['weekbefore']         = 'Eine Woche zur&uuml;ck';
+    $lang['weekafter']          = 'Eine Woche vor';
+    $lang['gotothisweek']       = 'Diese Woche';
+    $lang['no_rooms_defined']
+      = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
+    $lang['free_msg']           = 'Noch frei! Klicken, um Buchung ' .
+				'einzuf&uuml;gen';
+    break;
+
+  case 'edit_entry.php':
+    $lang['addentry']           = 'Buchung hinzuf&uuml;gen';
+    $lang['editentry']          = 'Buchung &auml;ndern';
+    $lang['o_clock']            = 'Uhr';
+    $lang['to_confirmation']    = 'Weiter zur Buchungsbest&auml;tigung';
+    $lang['save']               = 'Speichern';
+    $lang['cancel_booking']     = 'Eingabe der Buchung abbrechen.';
+    $lang['cancelled_hd']       = 'Buchung storniert';
+    $lang['cancelled_msg']      = 'Die gew&auml;hlte Buchung ist bereits ' .
+				  'storniert und kann nicht mehr ' .
+				  'bearbeitet werden.';
+    $lang['not_found_hd']       = 'Nicht gefunden';
+    $lang['not_found_msg']
+      = 'Die gew&auml;hlte Buchung wurde nicht in der Datenbank gefunden. ' .
+	"M&ouml;gliche Ursachen sind:\n" .
+	"<ul><li>Die Buchung wurde kostenfrei storniert oder ersetzt.\n" .
+	'    <li>Die Buchung liegt so weit in der Vergangenheit, ' .
+		'dass sie im Rahmen der regelm&auml;&szlig;en ' .
+		"Altdatenentsorgung gel&ouml;scht wurde.\n" .
+	"    <li>Die Buchungsnummer wurde noch nicht vergeben.\n" .
+
+	'</ul>';
+    break;
+
+  case 'view_entry.php':
+    $lang['cancelinfo_hd']      = 'Information &uuml;ber Buchungs-Stornierung';
+    $lang['changeinfo_hd']
+      = 'Stornogeb&uuml;hren durch Buchungs-Korrektur';
+    $lang['view_detail']      = 'Buchung: Detailansicht';
+    $lang['editentry']          = 'Buchung &auml;ndern';
+    $lang['deleteentry']        = 'Buchung l&ouml;schen (stornieren)';
+    $lang['confirmdel']
+      = "Sind Sie sicher,\\ndass Sie diese Buchung\\n" .
+	"stornieren wollen?\\n\\n";
+    $lang['not_found_hd']       = 'Nicht gefunden';
+    $lang['not_found_msg']
+      = 'Die gew&auml;hlte Buchung wurde nicht in der Datenbank gefunden. ' .
+	"M&ouml;gliche Ursachen sind:\n" .
+	"<ul><li>Die Buchung wurde kostenfrei storniert oder ersetzt.\n" .
+	'    <li>Die Buchung liegt so weit in der Vergangenheit, ' .
+		'dass sie im Rahmen der regelm&auml;&szlig;en ' .
+		"Altdatenentsorgung gel&ouml;scht wurde.\n" .
+	"    <li>Die Buchungsnummer wurde noch nicht vergeben.\n" .
+
+	'</ul>';
+    $lang['cancel_info_can1'] =
+    $lang['cancel_info_rep1']
+      = 'Diese Buchung wurde innerhalb der Karenzzeit von';
+    $lang['cancel_info_can2'] = 'storniert';
+    $lang['cancel_info_rep2'] = 'durch eine korrigierte Buchung ersetzt';
+    $lang['cancel_info']      = ', weswegen m&ouml;glicherweise ' .
+				'Stornogeb&uuml;hren f&auml;llig werden.';
+    break;
+
+  case 'edit_entry_handler.php':
+    $lang['locking_failed']
+      = ( $club == 'vat' ? 'Die Ressource' : 'Das Fahrzeug' ) .
+	' konnte nicht zum Anlegen der Buchung gesperrt werden. ' .
+	'Versuchen Sie es in wenigen Augenblicken nochmal.';
+    $lang['conflict']
+      = 'Buchung st&ouml;&szlig;t auf folgende Terminkonflikte:';
+    $lang['room_invalid']
+      = 'Bitte ' . ($club == 'vat' ? 'eine g&uuml;ltige Ressource'
+				   : 'ein g&uuml;ltiges Fahrzeug') .
+	' ausw&auml;hlen';
+    $lang['start_invalid']        = 'Das Anfangsdatum ist ung&uuml;ltig';
+    $lang['end_invalid']          = 'Das Enddatum ist ung&uuml;ltig';
+    $lang['start_end_equal']      = 'Anfangs- und Endezeit sind gleich';
+    $lang['start_time_1']         = 'Anfangszeit';
+    $lang['later_than_end_time']  = 'liegt sp&auml;ter als Endezeit';
+    $lang['booking_duration']     = 'Buchungsdauer';
+    $lang['exceeds_dur_limit']    = '&uuml;berschreitet Buchungsdauerbegrenzung';
+    $lang['booking_past_compl']
+      = 'Buchung liegt vollst&auml;ndig in der Vergangenheit!';
+    $lang['booking_past_part']
+      = 'Buchung liegt teilweise in der Vergangenheit!';
+    $lang['booking_starts_after'] = 'Buchungsbeginn liegt mehr als';
+    $lang['start_after_days']     = 'Tage in der Zukunft.';
+    $lang['problem']              = 'Problem!';
+    $lang['warning']              = 'Warnung!';
+    $lang['are_you_sure']         = 'Sind Sie sicher?';
+    $lang['confirm_booking_hd']   = 'Buchung bitte best&auml;tigen';
+    $lang['confirm_booking']      = 'Buchung speichern';
+    $lang['booking_not_yet_saved']= 'Buchung ist noch nicht gespeichert!';
+    $lang['how_to_proceed']       = 'Wie wollen Sie vorgehen?';
+    $lang['correct_input']        = 'Eingabe korrigieren';
+    $lang['use_browser_back']
+      = 'Benutzen Sie hierzu die "Zur&uuml;ck"-Funktion Ihres Browsers, ' .
+	'um wieder in das Eingabeformular zu gelangen.';
+    $lang['cancel_booking']       = 'Eingabe der Buchung abbrechen.';
+    $lang['confirm_booking_past'] = 'Ja, ich bin sicher. Buchung in die ' .
+				  'Vergangenheit trotzdem akzeptieren';
+    $lang['confirm_booking_fut']  = 'Ja, ich bin sicher. Buchung in die ' .
+				  'fernere Zukunft trotzdem akzeptieren';
+    $lang['confirm_booking_long']
+      = 'Ja, ich bin sicher. Zu lange Buchung trotzdem akzeptieren';
+    $lang['number_assignment_failed']
+      = 'Es konnte keine Nummer für die Buchung reserviert werden. ' .
+	'Versuchen Sie es in wenigen Augenblicken nochmal.';
+   /*
+    * obsolet
+    *
+    $lang['concur_booking_msg']
+      = 'Jemand anders hat zur selben Zeit versucht, ' .
+      ( $club == 'vat' ? 'dieselbe Ressource' : 'dasselbe Fahrzeug' ) .
+      ' f&uuml;r den fraglichen Zeitraum zu buchen. ' .
+      'Kehren Sie zur&uuml;ck zur Kalenderansicht; pr&uuml;fen sie, ob ' .
+      ( $club == 'vat' ? 'die Ressource' : 'das Fahrzeug' ) .
+      ' zur gew&uuml;nschten Zeit noch immer frei ist, ' .
+      'und buchen Sie dann erneut.';
+    *
+    *
+    */
+    $lang['booking_is_being_saved']
+      = 'In Ordnung. Buchung wird gespeichert, bitte warten&nbsp;...';
+    break;
+
+  case 'admin_index.php':
+    $lang['administration']       = 'Administration';
+    $lang['user_settings_for']    = 'Nutzereinstellungen f&uuml;r';
+    $lang['admin_area_room']      = "Bereiche und $cars";
+    $lang['admin_users']          = 'Nutzer';
+    $lang['admin_acc_rep']        = 'Auswertungen, Protokolle';
+    $lang['admin_infolink']       = 'Infoseiten-Link aktivieren';
+    $lang['edit_user_prefs']      = 'Nutzer-Voreinstellungen bearbeiten';
+    $lang['change_pwd']           = 'Passwort &auml;ndern';
+    $lang['system_settings']    = 'Systemeinstellungen';
+    $lang['club_abbr']          = 'K&uuml;rzel der CS-Organisation';
+    $lang['time_grid']          = 'Zeitraster';
+    $lang['max_booking_period'] = 'Max. Buchungsdauer';
+    $lang['free_cancel']        = 'Geb&uuml;hrenfreies Storno';
+    $lang['cancel_calcrule']    = 'Stornogeb&uuml;hrenberechnung';
+    $lang['cancel_endofbooking']= 'Gesamte Buchungsdauer';
+    $lang['cancel_stornoperiod']= 'Maximal bis Stornofrist ab Storno-Zeitpunkt';
+    $lang['allow_create']       = 'Buchungen erzeugen erlaubt';
+    $lang['allow_change']       = 'Buchungen bearbeiten erlaubt';
+    $lang['allow_delete']       = 'Buchungen l&ouml;schen erlaubt';
+    $lang['create_own_only']    = 'Nur f&uuml;r sich selbst';
+    $lang['create_for_all']     = 'F&uuml;r alle Nutzer';
+    $lang['own_book_only']      = 'Nur eigene Buchungen';
+    $lang['own_and_created']    = 'Eigene und selbst erstellte Buchungen';
+    $lang['all_bookings']       = 'Buchungen aller Nutzer';
+    $lang['conf_book_required']
+      = 'Best&auml;tigungsabfrage bei Buchung ohne Warnung';
+    $lang['yes']                = 'Ja';
+    $lang['no']                 = 'Nein';
+    $lang['warn_future']        = 'Warnung bei Buchung zu weit im voraus';
+    $lang['admins']             = 'Administrator(en)';
+    $lang['priv_bookers']       = 'Privilegierte Bucher';
+    $lang['cross_booking_allowed']
+      = 'Quernutzung erlaubt f&uuml;r andere CSO(s)';
+    # anscheinend setzt PHP den Umlaut im mailto:-URL selbsttätig
+    # in den richtigen URL-Character-Code um -> gut
+    $lang['change_req_subj']    = 'Änderungswunsch';
+    #$lang['change_req_subj']    = 'Aenderungswunsch';
+    $lang['change_req']         = '&Auml;nderungswunsch';
+    $lang['cs_communication']   = 'Kommunikationsdaten';
+    $lang['username']           = 'Nutzername';
+    $lang['your_browser']       = 'Ihr Browser';
+    $lang['browser_lang']       = 'Browser-Sprachvorwahl';
+    $lang['none']               = '(keine)';
+    $lang['sys_lang']           = 'Systemsprache';
+    $lang['ip_addr']            = 'IP-Adresse';
+    $lang['srv_proto']          = 'Protokoll';
+    $lang['system_data']        = 'Systemdaten';
+    $lang['php_version']        = 'PHP-Version';
+    $lang['elbu_version']       = 'Elkato-Version';
+    $lang['hostname']           = 'Servername';
+    $lang['db_name']            = 'Datenbank-Name';
+    $lang['current_time']       = 'Uhrzeit des Aufrufs dieser Seite';
+    break;
+
+  case 'admin.php':
+    $lang['administration']       = 'Administration';
+    $lang['admin_area_room']      = "Bereiche und $cars";
+    $lang['areas']                = 'Bereiche';
+    $lang['rooms']                =  $cars;
+    $lang['no_areas']             = 'Keine Bereiche';
+    $lang['no_rooms']             = "Keine $cars";
+    $lang['no_area_selected']     = 'Kein Bereich ausgew&auml;hlt';
+    $lang['edit']                 = 'Bearbeiten';
+    $lang['delete']               = 'L&ouml;schen';
+    $lang['add_area']             = 'Bereich hinzuf&uuml;gen';
+    $lang['add_room']             = "$car hinzuf&uuml;gen";
+    break;
+
+  case 'edit_area_room.php':
+    $lang['edit_area_room_hd']
+      = ($club == 'vat' ? 'Bereichs- oder Ressourcenbeschreibung'
+			: 'Bereichs- oder Fahrzeugbeschreibung') . 
+	' bearbeiten';
+    $lang['info_url']             = 'Info-URL';
+    $lang['edit_area']            = 'Bereich bearbeiten';
+    $lang['edit_room']            = "$car bearbeiten";
+    $lang['change']               = '&Auml;ndern';
+    $lang['id_number']            = 'ID-Nummer';
+    $lang['back_to_admin']        = 'Zur&uuml;ck zur &Uuml;bersicht';
+    break;
+
+  case 'del.php':
+    $lang['del_booking_info']
+      = 'Dies wird auch die folgenden Buchungen l&ouml;schen:';
+    $lang['are_you_sure']         = 'Sind Sie sicher?';
+    $lang['YES']                  = 'JA!';
+    $lang['NO']                   = 'NEIN!';
+    $lang['del_rooms_first']
+      = "L&ouml;schen Sie alle $cars aus diesem Bereich, " .
+	'bevor Sie den Bereich selbst l&ouml;schen!';
+    $lang['back_to_admin']        = 'Zur&uuml;ck zur &Uuml;bersicht';
+    break;
+
+  case 'user_admin.php':
+    $lang['administration']       = 'Administration';
+    $lang['admin_users']          = 'Nutzer';
+    $lang['users']                = 'Nutzer';
+    $lang['no_users']             = 'Keine Nutzer';
+    $lang['edit']                 = 'Bearbeiten';
+    $lang['delete']               = 'L&ouml;schen';
+    $lang['add_user']             = 'Nutzer hinzuf&uuml;gen';
+    $lang['user_id']              = 'Nutzerkennung:';
+    break;
+
+  case 'admin_infolink.php':
+    $lang['admin_infolink_hd']    = 'Infoseiten-Link aktivieren';
+    break;
+
+  case 'edit_user.php':
+    $lang['edit_user']            = 'Nutzer bearbeiten';
+    $lang['pwd_changed']          = 'Passwort ge&auml;ndert';
+    $lang['pwd_change_fail']
+      = 'Passwort&auml;nderung fehlgeschlagen! ' .
+	'Passwort unver&auml;ndert.';
+    $lang['new_password']         = 'Neues Passwort:';
+    $lang['confirm_password']     = 'Passwort best&auml;tigen:';
+    $lang['user_id']              = 'Nutzerkennung:';
+    $lang['description']          = 'Beschreibung:';
+    $lang['account']              = 'Mitgliedsnummer:';
+    $lang['change']               = '&Auml;ndern';
+    $lang['back_to_admin']        = 'Zur&uuml;ck zur &Uuml;bersicht';
+    break;
+
+  case 'del_user.php':
+    $lang['del_booking_info']
+      = 'Dies wird auch die folgenden Buchungen l&ouml;schen:';
+    $lang['cancelled']            = 'storniert';
+    $lang['are_you_sure']         = 'Sind Sie sicher?';
+    $lang['YES']                  = 'JA!';
+    $lang['NO']                   = 'NEIN!';
+    break;
+
+  case 'reporting.php':
+    $lang['administration']       = 'Administration';
+    $lang['acct_rep_hd']          = 'Auswertungen';
+    $lang['logfile_hd']           = 'Protokolle';
+    $lang['all_rooms']            = "Alle $cars";
+    $lang['all_users']            = 'Alle Nutzer';
+    $lang['user_selection']       = 'Nutzer';
+    $lang['period_selection']     = 'Zeitraum';
+    $lang['period_from']          = 'Von:';
+    $lang['period_to']            = 'Bis:';
+    $lang['create_report']        = 'Auswertung erstellen';
+    $lang['display_log']          = 'Protokoll zeigen';
+    break;
+
+  case 'help.php':
+    $lang['please_contact']       = 'Bitte wenden Sie sich an';
+    $lang['for_any_qst']          = 'mit allen hier nicht beantworteten Fragen.';
+    break;
+
+  case 'search.php':
+    # TO BE REVISED LATER
+    $lang['invalid_search']     = 'Sie haben keinen Such-Begriff angegeben!';
+    $lang['search_results']     = 'Such-Ergebnisse f&uuml;r:';
+    $lang['search_res_adv']     = 'Such-Ergebnisse: Buchungen';
+    $lang['qd_in_area']         = 'im Bereich';
+    $lang['qd_for']             = 'f&uuml;r';
+    $lang['qd_forallbutme']
+      = 'f&uuml;r <font color="blue">alle au&szlig;er mir</font>';
+    $lang['members']            = '-Mitglieder';
+    $lang['qd_s_from']          = 'Beginn ab';
+    $lang['qd_s_to']            = 'Beginn bis';
+    $lang['qd_e_from']          = 'Ende ab';
+    $lang['qd_e_to']            = 'Ende bis';
+    $lang['qd_descr_cont']      = 'Beschreibung enth&auml;lt';
+    $lang['qd_inact_only']
+      = 'nur <font color="blue">stornierte/ersetzte</font>';
+    $lang['qd_act_only']        = 'nur <font color="blue">aktive</font>';
+    $lang['qd_chg_not_me']
+      = 'zuletzt <font color="blue">nicht von mir ge&auml;ndert</font>';
+    $lang['qd_chg_by']          = 'zuletzt ge&auml;ndert von';
+    $lang['qd_d_from']          = 'zuletzt ge&auml;ndert ab';
+    $lang['qd_d_to']            = 'zuletzt ge&auml;ndert bis';
+    $lang['nothing_found']      = 'Die Suche ergab keine Treffer!';
+    $lang['records']            = 'Eintr&auml;ge ';
+    $lang['through']            = ' bis ';
+    $lang['of']                 = ' von ';
+    $lang['previous']           = 'R&uuml;ckw&auml;rts';
+    $lang['next']               = 'Vorw&auml;rts';
+    $lang['showdet_hint1']      = '(Lupe ';
+    $lang['showdet_hint2']      = ' anklicken, um Buchungsdetails anzuzeigen)';
+    $lang['entry']              = 'Buchung:';
+    $lang['booking_no']         = 'Nr.';
+    $lang['booking_for']        = 'F&uuml;r';
+    $lang['show_details']       = 'Buchungsdetails zeigen';
+    $lang['status']             = 'Status';
+    $lang['done']               = 'Zuletzt ge&auml;ndert';
+    $lang['active']             = 'aktiv';
+    $lang['cancelled']          = 'storniert';
+    $lang['replaced']           = 'ersetzt';
+    break;
+
+  case 'logout.php':
+    $lang['logout_now']         = 'Jetzt abmelden';
+    $lang['end_user']           = 'ENDE';
+    $lang['logout_success_hd']  = 'Abmeldung erfolgreich';
+    $lang['logout_success']
+      = 'Sie sind jetzt vom Buchungssystem abgemeldet.';
+    $lang['logout_failed_hd']   = 'Abmeldung fehlgeschlagen';
+    $lang['logout_failed']
+      = '<b>Sie sind immer noch am System angemeldet!</b>
+	 M&ouml;gliche Ursachen sind:
+	 <ul>
+	   <li>Sie haben anstelle von "ende/ende" Ihre eigenen
+	       Anmeldedaten eingegeben.
+	   <li>Sie haben den Anmeldedialog abgebrochen, anstatt ihn
+	       mit "OK" zu best&auml;tigen.
+	 </ul>
+	 <p>
+	 Bitte versuchen Sie es erneut!' . "\n";
+    $lang['logout_howto']
+      = '<p>
+	 <b>So geht\'s:</b> Nachdem Sie den "Jetzt abmelden"-Button unten
+	 gedr&uuml;ckt haben, werden Sie erneut nach Ihren Anmeldedaten
+	 (Nutzername und Passwort) gefragt. Geben Sie dann
+	 <b>nicht</b> Ihre pers&ouml;nlichen Anmeldedaten ein, sondern die
+	 folgenden:
+	 </p>
+	 <table cellpadding=0 cellspacing=0>
+	   <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	       <td>Name:&nbsp;</td>          <td><b>ende</b></td></tr>
+	   <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+	       <td>Passwort:&nbsp;</td> <td><b>ende</b></td></tr>
+	 </table>' . "\n";
+    $lang['logout_intro']
+      = '<b>Abmelden ist nur erforderlich, wenn nach Ihnen noch andere
+	 Personen den Computer benutzen, bevor er ausgeschaltet wird</b>
+	 (z.B.&nbsp;in einem Internet-Cafe).' . "\n";
+    $lang['logout_realm'] = 'Abmelden mit \'ende\'';
+    break;
+
+  case 'advanced_search.php':
+    $lang['adv_search_hd']      = 'Erweiterte Suche nach Buchungen';
+    $lang['search_default']
+      = '<strong>Hinweis:</strong> Die Vorbelegung der Suchkriterien bewirkt
+	 eine Suche nach allen Ihren Buchungen, die heute oder sp&auml;ter
+	 beginnen.';
+    # &hellip doesn't work on all browsers,
+    # and obviously doesn't make any difference anyway.
+    #$lang['search_for']           = 'Suchen nach Buchungen &hellip;';
+    $lang['search_for']           = 'Suchen nach Buchungen ...';
+    $lang['display_options']      = 'Anzeige';
+    $lang['order_by']             = 'Sortieren nach';
+    $lang['then_by']              = 'dann nach';
+    $lang['book_for']             = 'Gebucht f&uuml;r';
+    $lang['members']            = '-Mitglieder';
+    $lang['status']             = 'Status';
+    $lang['active']             = 'Aktiv';
+    $lang['inactive']           = 'Storniert oder ersetzt';
+    $lang['done']                 = 'Gebucht/ge&auml;ndert/storniert';
+    $lang['done_by']              = 'Von';
+    $lang['book_start_from']      = 'Beginn fr&uuml;hestens';
+    $lang['book_start_to']        = 'Beginn sp&auml;testens';
+    $lang['book_end_from']        = 'Ende fr&uuml;hestens';
+    $lang['book_end_to']          = 'Ende sp&auml;testens';
+    $lang['done_from']            = 'Fr&uuml;hestens';
+    $lang['done_to']              = 'Sp&auml;testens';
+    $lang['search_descr']         = 'Teil der Beschreibung';
+    $lang['does_not_matter']      = 'Spielt keine Rolle';
+    $lang['all_but_me']           = 'Alle au&szlig;er mir';
+    $lang['all_in_area']          = 'Alle in diesem Bereich';
+    $lang['order_start']          = 'Beginn-Zeit';
+    $lang['order_end']            = 'Ende-Zeit';
+    $lang['order_name']           = 'Nutzer'; 
+    $lang['order_room']           = $car;
+    $lang['order_descr']          = 'Beschreibung';
+    $lang['order_status']         = 'Status';
+    $lang['order_id']             = 'Buchungs-Nummer';
+    $lang['start_search']         = 'Suchen';
+    $lang['show_creation']
+      = 'Daten der Erzeugung/&Auml;nderung/Stornierung anzeigen';
+    $lang['search_number_hd']   = 'Suchen nach einzelner Buchung';
+    $lang['search_number']      = 'Buchungsnummer:';
+}
+
+?>

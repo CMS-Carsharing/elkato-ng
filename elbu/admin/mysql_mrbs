@@ -1,0 +1,7 @@
+#! /bin/sh
+
+# set paths and read DB config
+ELBU_BASEDIR="`readlink -m $0/../..`"
+. "$ELBU_BASEDIR/admin/db.conf"
+
+mysql --default-character-set=latin1 -u $DBADMIN -p $DBNAME "$@"

@@ -1,0 +1,22 @@
+#! /bin/sh
+
+# use as:
+#   send_db_backup recipient [club]
+
+set -e
+
+# process arguments
+RECIPIENT=$1; shift
+if [ ! -z "$1" ]; then OPT_CLUB="-c $1"; fi
+
+# dumpdb script is in same directory as current script
+DUMPDB="`dirname $0`/dumpdb"
+
+# 09.01.2015: uuencode ist wieder verfügbar
+$DUMPDB -q -o $OPT_CLUB | gzip | uuencode elbu_backup.sql.gz | ( cat; echo ) | \
+  mail -s "Carsharing backup `date`" $RECIPIENT
+
+# seit dem Debian-Upgrade am 13.04.2014 ist uuencode nicht mehr verfügbar
+# (wird das so bleiben?), daher b.a.w. stattdessen base64
+#$DUMPDB -q -o $OPT_CLUB | gzip | base64 | ( cat; echo ) | \
+#  mail -s "Carsharing backup `date`" $RECIPIENT

@@ -1,0 +1,20 @@
+# individual system configuration for which template files exist
+/index.php
+/.htaccess
+/elbu/conf/local/*
+/elbu/conf/global/*
+/local/*
+
+# however, some distributed files exist in those directories, too
+!/elbu/conf/global/tables.sql
+!/local/.htaccess
+
+# material belonging to the carsharing groups
+/elbu/conf/clubs/*
+/logos/*
+
+# logs, backups, data exports, session data
+/elbu/var/*
+
+# track all template files everywhere
+!TEMPLATE*

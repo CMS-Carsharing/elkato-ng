@@ -1,0 +1,243 @@
+<a name=top></a>
+<h2>Hilfe</h2>
+
+<h3>Diese Hilfeseite lebt von Ihren Fragen!</h3>
+
+<p>
+Für die Bedienung des Carsharing-Buchungssystems wird im Idealfall
+wenig Hilfe nötig sein. Anstatt an dieser Stelle einen umfangreichen
+Hilfetext zu erstellen, den niemand liest, lade ich Sie ein,
+<a href="mailto:<?= $mrbs_admin_email
+?>?subject=Carsharing-Buchungssystem">sich mit Ihren Fragen direkt an mich zu wenden.</a>
+Ihre Fragen und meine Antworten werde ich dann auf dieser
+Seite sammeln, um sie allen Nutzern des Systems zur Verfügung zu
+stellen. Auf diese Weise wird eine Hilfe entstehen, die sich an den
+konkreten Fragen und Problemen der Nutzer orientiert.
+</p>
+
+
+<h3>Inhalt</h3>
+
+<h4>An- und abmelden am Buchungssystem</h4>
+
+<ul>
+  <li><a href=#create_bookmark>Wie erstelle ich ein Lesezeichen
+      (Bookmark, Favorit), um direkt in die Kalenderansicht zu springen?</a>
+  <li><a href=#logoff>Wie melde ich mich vom Buchungssystem ab?</a>
+</ul>
+
+
+<h4>Arbeiten in der Kalender&uuml;bersicht</h4>
+
+<ul>
+  <li><a href=#why_two_weekviews>Warum gibt es zwei verschiedene
+      Wochensichten (Text + Grafik)?</a>
+</ul>
+
+
+<h4>Arbeiten mit Buchungen</h4>
+
+<ul>
+  <li><a href=#create_booking_dayview>Wie lege ich eine Buchung in der
+      Tagessicht an?</a>
+  <li><a href=#extend_booking>Wie verl&auml;ngere (oder
+      verk&uuml;rze) ich eine bestehende Buchung?</a>
+</ul>
+
+
+<h4>Probleme</h4>
+
+<ul>
+  <li><a href=#fixed_date>Der Kalender beginnt immer mit einem
+      bestimmten Datum, anstatt zuerst das jeweils aktuelle Datum
+      anzuzeigen.</a>
+  <li><a href=#booking_shifted>Meine neue Buchung erscheint im
+      Kalender zu einer anderen Tageszeit, als ich sie gebucht habe.</a>
+  <li><a href=#search_cancelled>Die erweiterte Suchfunktion zeigt meine
+      gelöschten Buchungen nicht an, obwohl ich die Suchoption
+      "Storniert oder ersetzt" ausgewählt habe.</a>
+</ul>
+
+
+
+
+<hr>
+
+<a name=create_bookmark><h4>Wie erstelle ich ein Lesezeichen
+(Bookmark, Favorit), um direkt in die Kalenderansicht zu
+springen?</h4></a>
+
+<ol>
+  <li>Öffnen Sie die bevorzugte Kalenderseite (Wochen- oder
+      Tagessicht).
+  <li>Wenn die Ressourcen Ihrer Gruppe in mehrere Bereiche eingeteilt
+      sind (aufgelistet oben links über der Kalendertabelle), wählen
+      Sie denjenigen Bereich, der beim Aufrufen des Lesezeichens
+      zuerst angezeigt werden soll.
+  <li>Folgen Sie dann dem Link <strong>Diese Woche</strong>
+      (bzw. <strong>Heute</strong> in der Tagessicht) in der Mitte
+      über der Kalendertabelle.
+  <li>Benutzen Sie dann die Lesezeichen-Funktion Ihres Browsers, um
+      ein Lesezeichen auf die angezeigte Kalenderseite anzulegen.
+</ol>
+
+Nur so ist gewährleistet, daß der Kalender bei
+jedem Betreten des Systems zunächst das jeweils aktuelle Datum zeigt.
+<p>
+<a href=#top>Nach oben</a><hr>
+
+
+<a name=logoff><h4>Wie melde ich mich vom Buchungssystem ab?</h4></a>
+
+Gar nicht! Beenden Sie einfach Ihre Arbeit im Buchungssystem, indem
+Sie sich anderen Dingen zuwenden, z.B.&nbsp;eine andere WWW-Seite in Ihrem
+Browser aufrufen oder den Browser schließen.
+<p>
+Sie brauchen nicht zu befürchten, daß eine nicht ordnungsgemäß
+beendete Sitzung "hängenbleibt" und Ihnen oder anderen Nutzern den
+Zugang zum Buchungssystem versperrt.
+<br>
+<font size=2>(Für fortgeschrittene Internet-Benutzer zum Verständnis:
+Während Sie mit dem Buchungssystem arbeiten, existiert keine "stehende
+Verbindung" zum Buchungsserver, die Sie ausdrücklich beenden
+müßten. Für den Server ist es so, als ob Sie sich bei jedem einzelnen
+Seitenaufruf kurz an- und danach sofort wieder abmelden.)</font>
+<p>
+<b>Beachten Sie jedoch:</b>
+<ul>
+  <li>Wenn Sie - wie die meisten Nutzer - von zuhause aus über eine
+      vorübergehende Internerverbindung (Modem, ISDN, DSL) arbeiten,
+      müssen Sie diese nach der Arbeit im Buchungssystem
+      wieder trennen (es sei denn, Sie wollen danach im Internet
+      weiterarbeiten). Tun Sie dies auf dieselbe Weise wie immer, wenn
+      Sie eine Internet-Sitzung beenden.
+  <li>Wenn Sie dagegen von einem Computer aus buchen, zu dem auch
+      <b>andere Personen Zugang haben</b> (z.B.&nbsp;Arbeitsstelle,
+      Internet-Café), dann müssen Sie dafür sorgen, daß nachfolgende
+      Computerbenutzer keinen Zugang zum Buchungssystem bekommen. Tun
+      Sie dies, indem Sie den <b>Browser schließen</b> (und zwar alle
+      offenen Fenster davon).
+</ul>
+<p>
+<a href=#top>Nach oben</a><hr>
+
+
+<a name=why_two_weekviews><h4>Warum gibt es zwei verschiedene
+Wochensichten (Text + Grafik)?</h4></a>
+
+Beide Sichten zeigen dieselbe Information. Prinzipiell sollte daher
+die Text-Wochensicht ausreichen. Es hat sich jedoch gezeigt, daß die
+Wochentabelle auf manchen WWW-Browsern nicht korrekt dargestellt wird;
+Buchungen erscheinen dann gegenüber der Zeitachse verschoben, scheinen
+also früher oder später zu liegen, als sie gebucht wurden.
+<p>
+Als Lösung für dieses Problem ist die grafische Wochensicht verfügbar,
+die die Buchungen korrekt anzeigt. Allerdings sind auch Browsertypen
+bekannt, die diese Sicht nicht korrekt anzeigen, so da&szlig; die
+Text-Wochensicht auch weiterhin notwendig ist.
+
+<p><b>Welche Sicht sollte ich also verwenden?</b>
+Auf jeden Fall eine, die auf Ihrem Browser die Wochentabelle korrekt
+anzeigt. (Alle bekannten Browser stellen zumindest eine der beiden
+Sichten richtig dar.)
+<p>
+Die meisten Browser kommen jedoch mit beiden Sichten
+problemlos zurecht. Wenn dies für Sie zutrifft, haben Sie die freie Wahl
+und können die Sicht verwenden, die Ihnen besser gefällt. Bedenken Sie
+jedoch, daß die grafische Wochensicht aufwendiger ist und daher
+(insbesondere bei Internetverbindung via Modem) eine längere Ladezeit
+benötigt. Kurzum: Die grafische Sicht ist eleganter, die
+Text-Sicht hingegen schneller.
+<p>
+<a href=#top>Nach oben</a><hr>
+
+
+<a name=create_booking_dayview><h4>Wie lege ich eine Buchung in der
+Tagessicht an?</h4></a>
+
+Voraussetzung für das Anlegen einer Buchung ist, daß die gewünschte
+Ressource zur fraglichen Zeit frei ist. Dies erkennen Sie am weißen
+Hintergrund der jeweiligen Tabellenzelle und am dort gezeigten
+<img src="img/new.gif" border=0 alt="Plus">-Symbol. Klicken Sie dann
+einfach auf dieses Symbol in der Zeile, die der gewünschten
+Anfangszeit der Buchung entspricht, und lassen Sie sich durch die
+Buchungseingabe führen.
+<p>
+Wenn das <img src="img/new.gif" border=0 alt="Plus">-Symbol an der
+gewünschten Stelle nicht sichtbar und der Tabellenhintergrund hellgrün
+ist, dann ist die fragliche Ressource bereits anderweitig gebucht;
+hier können Sie keine neue Buchung anlegen.
+<p>
+<a href=#top>Nach oben</a><hr>
+
+
+<a name=extend_booking><h4>Wie verl&auml;ngere (oder
+verk&uuml;rze) ich eine bestehende Buchung?</h4></a>
+
+Bearbeiten Sie die bestehende Buchung entsprechend. Hierzu:
+<ul>
+  <li><b>In der Wochensicht:</b> Klicken Sie auf die bestehende
+      Buchung.
+  <li><b>In der Tagessicht:</b> Klicken Sie auf den
+      <i>Nutzernamen</i>, der in der obersten Zeile des gr&uuml;nen
+      Buchungs-Zeitblocks angezeigt wird. (Ggf. m&uuml;ssen Sie
+      hierf&uuml;r die Anzeige nach oben bl&auml;ttern, bis der Name
+      sichtbar wird.)
+</ul>
+Dies bringt Sie in die Buchungs-Detailansicht. W&auml;hlen Sie dort
+<b>Buchung &auml;ndern</b>. Danach k&ouml;nnen Sie die
+Buchung nach Bedarf bearbeiten und erneut speichern.
+<p>
+<b>Hinweis:</b> Bitte <b>legen Sie keine neue Buchung an</b>
+("anh&auml;ngen"), um die Zeitspanne einer bestehenden Buchung zu
+ver&auml;ndern; bearbeiten Sie stattdessen die bestehende Buchung wie
+oben beschrieben!
+
+<p>
+<a href=#top>Nach oben</a><hr>
+
+
+<a name=fixed_date><h4>Der Kalender beginnt immer mit einem bestimmten
+Datum, anstatt zuerst das jeweils aktuelle Datum anzuzeigen.</h4></a>
+
+Wahrscheinlich rufen Sie das Buchungssystem über ein Lesezeichen
+(oder Bookmark oder Favorit) auf, das Sie selbst vorher definiert
+haben. Dieses Lesezeichen weist das System fälschlicherweise an, mit
+dem Kalender an einem bestimmten Tag zu beginnen.
+<br>
+<font size=2>(Für fortgeschrittene Internet-Benutzer: Sie erkennen
+dies daran, daß die URL des Lesezeichens eine Zeichenfolge ähnlich wie
+<code>day=05&amp;month=10&amp;year=2002</code> enthält.)</font>
+<p>
+Folgen Sie <a href=#create_bookmark>diesem Hinweis,</a> um dieses
+Fehlverhalten zu korrigieren.
+
+<p>
+<a href=#top>Nach oben</a><hr>
+
+
+<a name=booking_shifted><h4>Meine neue Buchung erscheint im
+Kalender zu einer anderen Tageszeit, als ich sie gebucht habe.</h4></a>
+
+Wahrscheinlich benutzen Sie die Text-Wochensicht als Kalender. Siehe
+Hilfeartikel <a href=#why_two_weekviews>Warum gibt es zwei verschiedene
+Wochensichten (Text + Grafik)?</a> als L&ouml;sung hierf&uuml;r.
+
+<p>
+<a href=#top>Nach oben</a><hr>
+
+
+<a name=search_cancelled><h4>Die erweiterte Suchfunktion zeigt meine
+      stornierten Buchungen nicht an, obwohl ich die Suchoption
+      "Storniert oder ersetzt" ausgewählt habe.</h4></a>
+
+Das Buchungssystem unterscheidet, ob eine Buchung innerhalb oder
+außerhalb der <i>Karenzzeit</i> storniert wurde, d.h.&nbsp;ob die
+stornierte Buchung weiterhin gebührenpflichtig ist oder
+nicht. Gebührenpflichtig stornierte Buchungen werden in der
+erweiterten Suche angezeigt; gebührenfrei stornierte Buchungen dagegen
+werden aus der Datenbank vollständig gelöscht, so daß sie auch
+in Suchergebnislisten nicht mehr erscheinen.
+
+<p>
+<a href=#top>Nach oben</a>

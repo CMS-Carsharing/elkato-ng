@@ -1,0 +1,46 @@
+#! /bin/sh
+
+set -e
+
+# set paths and read DB config
+ELBU_BASEDIR="`readlink -m $0/../..`"
+. "$ELBU_BASEDIR/admin/db.conf"
+
+# Überschriftzeilen für Ausgabetabelle (s.u.)
+echo 'Dropping booking data:'
+echo
+echo 'club            bookings       retention time'
+echo '           total   old  left   (cal. months)'
+echo '---------------------------------------------'
+
+# es wäre leichter, alle Gruppen in einem Aufwasch zu behandeln; die folgende
+# Schleife ermöglicht dagegen die Ausgabe einer kurzen Statistik je Gruppe
+for CLUB in $CLUBS; do
+  # Standard-Haltedauer
+  KEEPMONTHS=6
+  
+  # Haltedauer dieser Gruppe, sofern explizit definiert
+  CLUB_CONFIG_FILE="$CONFDIR/clubs/$CLUB-admin.sh"
+  test -f "$CLUB_CONFIG_FILE" && . "$CLUB_CONFIG_FILE"
+  
+  THISPERIOD=`date +%Y%m`
+  FROM_WHERE_CLUB="from \`entry\` where club = '$CLUB'"
+  WHERE_TIME="end_time < unix_timestamp(concat(period_add($THISPERIOD,
+							  -$KEEPMONTHS), '01'))"
+
+  # Altbuchungen löschen; dazu die Anzahl vorher, nachher und gelöschte erfassen
+  (mysql -u $DBUSER --password=$DBUSERPWD $DBNAME <<EOT
+     select count(*) as 'total' $FROM_WHERE_CLUB;
+     select count(*) as 'old'   $FROM_WHERE_CLUB and $WHERE_TIME;
+     delete                     $FROM_WHERE_CLUB and $WHERE_TIME;
+     select count(*) as 'left'  $FROM_WHERE_CLUB;
+     exit
+EOT
+  # der Datenbankbefehl gibt die drei Buchungszahlen mit ihren Überschriften
+  # auf jeweils eigenen Zeilen aus; die Zahlen in Shell-Variablen einfangen ...
+  ) | grep -oP '\d+' | (tr '\n' ' '; echo) | while read TOTAL OLD LEFT; do
+    # ... und tabellarisch ausgeben (passend zur obigen Überschrift)
+    printf '%-10s %5d %5d %5d   %14d\n' \
+	    $CLUB $TOTAL $OLD $LEFT $KEEPMONTHS
+  done
+done

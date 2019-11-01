@@ -1,0 +1,120 @@
+#! /bin/bash
+
+#
+# Copy program and/or configuration files to next destination in system chain
+# (development -> test -> production)
+#
+
+set -o errexit
+
+# Fehlerhinweis und Abbruch
+exit_on_argument_error() {
+  echo "Aufruf: $0 [ -c | --config ] [ -t | --test ]" 1>&2
+  echo '  -c | --config: nur Konfiguration, keine Programme'  1>&2
+  echo '  -t | --test:   Testmodus: nur Änderungen auflisten'  1>&2
+  exit 1
+}
+
+# Optionen einlesen; getopt-Returncode einfangen
+getopt_result=`getopt --option ct --long config,test -- "$@"` && rc=$? || rc=$?
+
+# getopt-Fehlerbehandlung
+[ $rc != 0 ] && exit_on_argument_error
+
+# Ergebnis leerzeichenrichtig in Shell-Argumente zurückschreiben
+eval set -- "$getopt_result" # in zsh auch ohne Anführungszeichen
+
+# Default-Werte für Optionen
+CONFIG_ONLY_OPT=
+RSYNC_TEST_OPT=
+
+# Optionsargumente durchgehen
+while true; do
+  case "$1" in
+    -c | --config ) CONFIG_ONLY_OPT=1;         shift ;;
+    -t | --test )   RSYNC_TEST_OPT=--dry-run;  shift ;;
+    -- )            shift; break ;;
+    *  )            break ;;
+  esac
+done
+
+# Fehler, falls jetzt noch Argumente übrig sind
+[ -z "$*" ] || exit_on_argument_error
+
+
+# test mode banner
+[ -n "$RSYNC_TEST_OPT" ] && echo '###### TEST MODE ######'
+
+
+# retrieve source and target directories, starting from the location
+# of this script
+LOCAL_BASEDIR="`readlink --canonicalize-missing $0/../..`"
+source "$LOCAL_BASEDIR/conf/local/config.sh"
+
+
+# abort unless transport targets are set
+if [ -z "$TRANS_TRG_WEB" ] || [ -z "$TRANS_TRG_BASE" ]; then
+  echo "No transport target(s) specified -- aborting." 1>&2
+  exit 1
+fi
+
+
+# Ausschlüsse, falls Basisverzeichnis im Web-Dateibaum liegt (lokal, remote)
+if [ "$LOCAL_WEBDIR" = "${LOCAL_BASEDIR:0:${#LOCAL_WEBDIR}}" ]; then
+  # local web dir path is prefix of local base dir path,
+  # i.e. base dir is subdirectory of web dir
+  # -> add --exclude option for base dir (only the path suffix)
+  BASEDIR_EXCL_OPT=--exclude="${LOCAL_BASEDIR:${#LOCAL_WEBDIR}}"
+fi
+if [ "$TRANS_TRG_WEB" = "${TRANS_TRG_BASE:0:${#TRANS_TRG_WEB}}" ]; then
+  # target web dir path is prefix of target base dir path,
+  # i.e. base dir is subdirectory of web dir
+  # -> add --exclude option for base dir (only the path suffix)
+  #    to prevent rsync from deleting the base dir
+  TRG_BASE_EXCL_OPT=--exclude="${TRANS_TRG_BASE:${#TRANS_TRG_WEB}}"
+fi
+
+
+# Programmdateien ausschließen, falls nur Konfiguration transp. werden soll
+if [ -n "$CONFIG_ONLY_OPT" ]; then
+  CONFIG_ONLY_WEBDIR_EXCL_OPT='--include=/index.php
+			       --include=/logos
+			       --exclude=/*'
+  CONFIG_ONLY_BASEDIR_EXCL_OPT='--include=/conf
+				--include=/conf/clubs
+				--exclude=/conf/*
+				--exclude=/*'
+fi
+
+
+# allgemeine Optionen für rsync
+RSYNC_OPTS='--recursive --itemize-changes
+	    --times --omit-dir-times
+	    --delete-during
+	    --exclude /.git'
+
+echo "--- syncing web directory ---"
+echo "    from $LOCAL_WEBDIR"
+echo "      to $TRANS_TRG_WEB"
+rsync $RSYNC_OPTS     \
+      $RSYNC_TEST_OPT \
+      $BASEDIR_EXCL_OPT $TRG_BASE_EXCL_OPT \
+      --exclude=/local \
+      $CONFIG_ONLY_WEBDIR_EXCL_OPT \
+      "$LOCAL_WEBDIR/"  "$TRANS_TRG_WEB"
+# später, bei Trennung zwischen Programmen und Gruppenkonfiguration,
+# auch noch exkludieren:
+#      --exclude=/logos \
+
+echo "--- syncing base directory ---"
+echo "    from $LOCAL_BASEDIR"
+echo "      to $TRANS_TRG_BASE"
+rsync $RSYNC_OPTS           \
+      $RSYNC_TEST_OPT       \
+      --exclude=/var        \
+      --exclude=/conf/local \
+      $CONFIG_ONLY_BASEDIR_EXCL_OPT \
+      "$LOCAL_BASEDIR/" "$TRANS_TRG_BASE"
+# später, bei Trennung zwischen Programmen und Gruppenkonfiguration,
+# auch noch exkludieren:
+#      --exclude=/conf/clubs \
