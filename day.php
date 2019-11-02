@@ -177,8 +177,6 @@ else
   
   echo "</tr>\n";
   
-  $REQUEST_URI = basename($REQUEST_URI);
-  
   # This is the main bit of the display
   # We loop through unixtime and then the rooms we just got
   
@@ -188,7 +186,7 @@ else
     echo '<tr>';
     
     # Show the time linked to the URL for highlighting that time
-    echo "<td class=\"red\"><a href=$REQUEST_URI&timetohighlight=$t>" . date('H:i', $t) . '</a></td>';
+    echo "<td class=\"red\"><a href=day.php$club_url$area_url$date_url&timetohighlight=$t>" . date('H:i', $t) . '</a></td>';
     
     # Loop through the list of rooms we have for this area
     # nicht mehr ab PHP 7.2
@@ -211,7 +209,7 @@ else
 	$c = $color;
       else
       {
-	if ( isset($timetohighlight) && ($t == $timetohighlight) )
+	if ( $t == check_arg('timetohighlight', '/^\d+$/') )
 	  $c = 'red';
 	else
 	  $c = 'white';
