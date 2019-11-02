@@ -2,6 +2,13 @@
 AddDefaultCharset iso-8859-15
 
 
+# hide internal information from the public
+<Files ".gitignore">
+  Order Allow,Deny
+  Deny from all
+</Files>
+
+
 RewriteEngine On
 
 # enforce HTTPS
