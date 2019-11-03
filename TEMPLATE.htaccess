@@ -2,11 +2,11 @@
 AddDefaultCharset iso-8859-15
 
 
-# hide internal information from the public
-<Files ".gitignore">
-  Order Allow,Deny
-  Deny from all
-</Files>
+# hide development and configuration information from the public
+# (affects all files or directories in all (sub)directories whose
+# names begin with ".git" or "TEMPLATE"--good!)
+RedirectMatch 404 /\.git
+RedirectMatch 404 /TEMPLATE
 
 
 RewriteEngine On
