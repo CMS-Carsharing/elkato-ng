@@ -177,11 +177,16 @@ $auth['read_details']      = 3; # 0 = only for own bookings
 $production_status = 0;
 
 # different reporting and logging formats according to admins' taste
-$logging_format        = 1;
-$reporting_format      = 1;
-$reporting_by_end_time = FALSE;
-#$report_line_sep      = "\r\n"; # to enforce Windows-style line endings
-				 # independent of used browser platform
+$logging_format         = 1;
+$reporting_format       = 1;
+$reporting_by_end_time  = FALSE;
+$reporting_ext_user     = FALSE;  # for external bookings, prepend user login
+                                  # to description field in booking report
+$reporting_descr_maxlen = 0;      # if > 0, truncate booking description
+                                  # in report to that many characters
+                                  # including a trailing "..."
+#$report_line_sep       = "\r\n"; # to enforce Windows-style line endings
+			 	  # independent of used browser platform
 
 # club's official name and homepage URL
 $club_name = 'Default Carsharing Club';

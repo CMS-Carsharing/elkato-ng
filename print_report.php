@@ -7,9 +7,33 @@ require 'include.inc.php';
 # helper function: print out a single report line for given booking $b
 #
 function print_report_line($b, $charge_time_flag = ' ') {
-  global $reporting_format, $club, $report_line_sep, $room_id,
-	 $external_member_no;
+  global $reporting_format, $reporting_ext_user, $report_line_sep,
+         $reporting_descr_maxlen,
+         $club, $room_id, $external_member_no;
+
+  #
+  # preprocess booking description if requested by configuration
+  #
+  $descriptionCooked = $b['description'];
   
+  if ( $reporting_ext_user && $b['userclub'] != $club )
+    # external booking: prepend external user login to description
+    $descriptionCooked = $b['name']
+                         # insert space unless description empty
+                       . ( $descriptionCooked != ''
+                              ? " $descriptionCooked" : '' );
+
+  if ( $reporting_descr_maxlen > 0 &&
+       $reporting_descr_maxlen < strlen($descriptionCooked) )
+    # truncate description (as to avoid further truncation during later
+    # processing) and append ellipsis
+    $descriptionCooked = substr($descriptionCooked, 0,
+                                $reporting_descr_maxlen - 3) . '...';
+
+
+  #
+  # assemble booking entry for report
+  #
   switch ( $reporting_format ) {
     case 4:  # XML-based
       echo '  <buchung' .
@@ -27,8 +51,8 @@ function print_report_line($b, $charge_time_flag = ' ') {
       if ( $b['storno'] )
 	echo '" status="'         . ( $b['storno'] == 1 ? 'S' : 'E' )
 				  . $charge_time_flag;
-      if ( $b['description'] != '' )
-	echo '" bemerkung="'      . myQuote($b['description']);
+      if ( $descriptionCooked != '' )
+	echo '" bemerkung="'      . myQuote($descriptionCooked);
       echo "\"/>$report_line_sep";
       break;
 
@@ -43,7 +67,7 @@ function print_report_line($b, $charge_time_flag = ' ') {
 	   strftime('%d.%m.%y,%H:%M:%S', $b['start_time']) . ',' .
 	   strftime('%d.%m.%y,%H:%M:%S', $b['trip_end']) . ',' .
 	   str_pad($b['id'], 6, '0', STR_PAD_LEFT) . ',' .
-	   '"' . str_fit($b['description'],     25) . '"' .
+	   '"' . str_fit($descriptionCooked,     25) . '"' .
 	   $report_line_sep;
       break;
 
@@ -54,7 +78,7 @@ function print_report_line($b, $charge_time_flag = ' ') {
 	   ( $b['storno'] > 0 ? 'X' : '' ) . ';' .
 	   strftime('%d.%m.%y;%H:%M', $b['start_time']) . ';' .
 	   strftime('%d.%m.%y;%H:%M', $b['trip_end'])   . ';' .
-	   $b['description'] .
+	   $descriptionCooked .
 	   $report_line_sep;
       break;
 
@@ -78,7 +102,7 @@ function print_report_line($b, $charge_time_flag = ' ') {
 			    $charge_time_flag
 			  : '' ) . "\t" .
 	   "$b[create_by]\t" . "0\t" .
-	   $b['description'] .
+	   $descriptionCooked .
 	   $report_line_sep;
       break;
 
@@ -93,7 +117,7 @@ function print_report_line($b, $charge_time_flag = ' ') {
 	   strftime('%d.%m.%y %H:%M:%S ', $b['trip_end'])   .
 	   str_fit($b['name'],   14) . ' ' .
 	   ( $b['storno'] > 0 ? 'X' : ' ' ) . ' ' .
-	   str_fit($b['description'],   24) . ' ' .
+	   str_fit($descriptionCooked,   24) . ' ' .
 	   str_fit($b['create_by'], 14) .
 	   $report_line_sep;
       break;
