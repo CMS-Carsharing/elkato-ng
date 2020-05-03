@@ -27,11 +27,19 @@ done
 
 if [ -z $OPT_QUIET ]; then echo Dumping database $DBNAME to $DUMPFILE ...; fi
 
-# am 05.09.2019 gab es überraschend ein obskures Problem beim Import der
-# Produktivdaten ins DEV-System (wg. neuerer MariaDB-Version?),
-# daher b.a.w. mit --skip-extended-insert statt --extended-insert
+# "--net_buffer_length=100000":
+# - required to restrict the line length of extended insert statements
+# - otherwise SQL syntax error during subsequent import into target DB
+# - size (in bytes): preferrably as large as possible without raising the error
+#   - the smaller, the more resulting insert statements and the slower
+#     the import
+#   - 200000: already too large
+# - problem since 2019-09-05, presumably due to different MySQL versions
+#   in development and production environments
+# - info source: https://dba.stackexchange.com/questions/183241/mysqldump-not-exporting-all-rows-or-mysql-not-importing
 ( mysqldump -u $DBUSER --password=$DBUSERPWD \
-	    --no-create-info --complete-insert --skip-extended-insert --quick \
+	    --no-create-info --complete-insert --extended-insert --quick \
+	    --net_buffer_length=100000     \
 	    --default-character-set=latin1 \
 	    --disable-keys=FALSE           \
 	    --lock-tables=FALSE            \
