@@ -79,6 +79,10 @@ function getAuthorised($level = USER_LEVEL_NORMAL,
 
   if ( $load_userprefs ) load_user_preferences();
 
+  # optional post login hook function, to be defined in club or userclub
+  # config file
+  function_exists('PostLoginHook') and PostLoginHook();
+
   logmsg(ent, 2, "<-- getAuthorized($retval)");
   return $retval;
 }
