@@ -9,7 +9,6 @@
 # prepend '>' to the release number to mark it as "outdated".
 $elbuReleaseNumber = '> 2019-11-01';
 
-# DO NOT EDIT the following line--it will be overwritten by every git commit.
-$elbuCommitTimestamp = '2020-05-07T21:10:11+02:00';
+$elbuCommitTimestamp = '2020-05-07T21:45:59+02:00';
 
 ?>
