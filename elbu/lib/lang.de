@@ -227,16 +227,16 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['start_invalid']        = 'Das Anfangsdatum ist ung&uuml;ltig';
     $lang['end_invalid']          = 'Das Enddatum ist ung&uuml;ltig';
     $lang['start_end_equal']      = 'Anfangs- und Endezeit sind gleich';
-    $lang['start_time_1']         = 'Anfangszeit';
-    $lang['later_than_end_time']  = 'liegt sp&auml;ter als Endezeit';
-    $lang['booking_duration']     = 'Buchungsdauer';
-    $lang['exceeds_dur_limit']    = '&uuml;berschreitet Buchungsdauerbegrenzung';
+    $lang['end_before_start']
+      = 'Anfangszeit (&1) liegt sp&auml;ter als Endezeit (&2).';
+    $lang['duration_exceeds_limit']
+      = 'Buchungsdauer (&1) &uuml;berschreitet Buchungsdauerbegrenzung (&2).';
     $lang['booking_past_compl']
       = 'Buchung liegt vollst&auml;ndig in der Vergangenheit!';
     $lang['booking_past_part']
       = 'Buchung liegt teilweise in der Vergangenheit!';
-    $lang['booking_starts_after'] = 'Buchungsbeginn liegt mehr als';
-    $lang['start_after_days']     = 'Tage in der Zukunft.';
+    $lang['booking_start_far_future']
+      = 'Buchungsbeginn liegt mehr als &1 Tage in der Zukunft.';
     $lang['problem']              = 'Problem!';
     $lang['warning']              = 'Warnung!';
     $lang['are_you_sure']         = 'Sind Sie sicher?';
@@ -423,11 +423,6 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['display_log']          = 'Protokoll zeigen';
     break;
 
-  case 'help.php':
-    $lang['please_contact']       = 'Bitte wenden Sie sich an';
-    $lang['for_any_qst']          = 'mit allen hier nicht beantworteten Fragen.';
-    break;
-
   case 'search.php':
     # TO BE REVISED LATER
     $lang['invalid_search']     = 'Sie haben keinen Such-Begriff angegeben!';
@@ -452,9 +447,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['qd_d_from']          = 'zuletzt ge&auml;ndert ab';
     $lang['qd_d_to']            = 'zuletzt ge&auml;ndert bis';
     $lang['nothing_found']      = 'Die Suche ergab keine Treffer!';
-    $lang['records']            = 'Eintr&auml;ge ';
-    $lang['through']            = ' bis ';
-    $lang['of']                 = ' von ';
+    $lang['records_shown']      = 'Eintr&auml;ge &1 bis &2 von &3';
     $lang['previous']           = 'R&uuml;ckw&auml;rts';
     $lang['next']               = 'Vorw&auml;rts';
     $lang['showdet_hint1']      = '(Lupe ';

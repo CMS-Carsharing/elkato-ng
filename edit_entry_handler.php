@@ -212,16 +212,15 @@ elseif ( $starttime == $trip_end )
 	    strftime(': %H:%M - %A, %d %B %Y', $starttime);
 
 elseif ( $starttime > $trip_end )
-  $errmsg = $lang['start_time_1'] . ' (' . strftime('%x, %H:%M', $starttime) .
-	    ') ' . $lang['later_than_end_time']. ' (' .
-	    strftime('%x, %H:%M', $trip_end) . ').';
+  $errmsg = langMsg('end_before_start',
+                    strftime('%x, %H:%M', $starttime),
+                    strftime('%x, %H:%M', $trip_end));
 
 elseif ( $duration > $max_booking_period &&
 	 authGetUserLevel() < USER_LEVEL_ADMIN )
-  $errmsg = $lang['booking_duration'] . ' (' .
-	    durationString($duration) . ') ' .
-	    $lang['exceeds_dur_limit'] . ' (' .
-	    durationString($max_booking_period) . ').';
+  $errmsg = langMsg('duration_exceeds_limit',
+                    durationString($duration),
+                    durationString($max_booking_period));
 
 #elseif ( isset($zemtu->active) && $room['zemtu_id'] ) {
 #  # Fahrzeug mit Bordcomputer -> einige zusätzliche Voraussetzungen
@@ -280,18 +279,16 @@ if ( ! $errmsg ) {
   }
   
   elseif ( $starttime > $now + 86400 * $warn_future_days ) {
-    $wrnmsg = $lang['booking_starts_after'] . " $warn_future_days " .
-	      $lang['start_after_days'];
+    $wrnmsg  = langMsg('booking_start_far_future', $warn_future_days);
     $confmsg = $lang['confirm_booking_fut'];
   }
 
   # for admins, treat duration excession as warning
   if ( $duration > $max_booking_period ) {
-    $wrnmsg = ( $wrnmsg ? $wrnmsg . '<br>' : '' ) .
-	      $lang['booking_duration'] . ' (' .
-	      durationString($duration) . ') ' .
-	      $lang['exceeds_dur_limit'] . ' (' .
-	      durationString($max_booking_period) . ').';
+    $wrnmsg  = ( $wrnmsg ? $wrnmsg . '<br>' : '' ) .
+               langMsg('duration_exceeds_limit',
+                       durationString($duration),
+                       durationString($max_booking_period));
     $confmsg = $lang['confirm_booking_long'];
   }
 }

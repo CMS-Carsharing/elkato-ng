@@ -212,14 +212,14 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['start_invalid']        = 'Start date is invalid';
     $lang['end_invalid']          = 'End date is invalid';
     $lang['start_end_equal']      = 'Start and end time are equal';
-    $lang['start_time_1']         = 'Start time';
-    $lang['later_than_end_time']  = 'is later than end time';
-    $lang['booking_duration']     = 'Booking duration';
-    $lang['exceeds_dur_limit']    = 'exceeds booking duration limit';
+    $lang['end_before_start']
+      = 'Start time (&1) is later than end time (&2).';
+    $lang['duration_exceeds_limit']
+      = 'Booking duration (&1) exceeds booking duration limit (&2).';
     $lang['booking_past_compl']   = 'Booking is completely in the past!';
     $lang['booking_past_part']    = 'Booking is partially in the past!';
-    $lang['booking_starts_after'] = 'Booking starts after more than';
-    $lang['start_after_days']     = 'days.';
+    $lang['booking_start_far_future']
+      = 'Booking starts after more than &1 days.';
     $lang['problem']              = 'Problem!';
     $lang['warning']              = 'Warning!';
     $lang['are_you_sure']         = 'Are you sure?';
@@ -391,12 +391,6 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['display_log']          = 'Display Log';
     break;
 
-  case 'help.php':
-    $lang['please_contact']       = 'Please contact';
-    $lang['for_any_qst']
-      = 'for any questions that aren\'t answered here.';
-    break;
-
   case 'search.php':
     # TO BE REVISED LATER
     $lang['invalid_search']     = 'Empty or invalid search string.';
@@ -421,9 +415,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['qd_d_from']          = 'last changed from';
     $lang['qd_d_to']            = 'last changed till';
     $lang['nothing_found']      = 'No matching entries found.';
-    $lang['records']            = 'Records ';
-    $lang['through']            = ' through ';
-    $lang['of']                 = ' of ';
+    $lang['records_shown']      = 'Records &1 through &2 of &3';
     $lang['previous']           = 'Previous';
     $lang['next']               = 'Next';
     $lang['showdet_hint1']      = '(Click magnifying glass ';

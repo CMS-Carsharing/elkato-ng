@@ -706,6 +706,29 @@ function toTimeString(&$dur, &$units)
 }
 
 
+function langMsg($key, ...$replacements) {
+  global $gl;
+
+  if ( empty($replacements) )
+    # return stored message as-is
+    return $gl->lang[$key] . $replacements[2];
+
+  else # replacement texts for placeholders are given
+    return preg_replace_callback(
+             '/&(&|\d)/u', # find &&, &1, &2, ..., &9
+             function($matches) use ($replacements) {
+               if ( $matches[1] == '&' )
+                 return '&';
+               else
+                 # take replacement with number given in placeholder,
+                 # re-based from 1-based placeholder counting
+                 # to 0-based array counting
+                 return $replacements[$matches[1] - 1];
+             },
+             $gl->lang[$key]);
+}
+
+
 #function nonBreak($s) {
 #  # turn spaces into non-breaking HTML spaces
 #  return str_replace(' ', '&nbsp;', $s);

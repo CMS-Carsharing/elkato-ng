@@ -278,9 +278,10 @@ $has_next = $search_pos < $total - $search['count'];
 
 if ( $has_prev || $has_next )
 {
-  echo '<B>' . $lang['records'] . ($search_pos + 1) .
-	       $lang['through'] . ($search_pos + $result->num_rows) .
-	       $lang['of'] . $total . '<BR>';
+  echo '<B>' . langMsg('records_shown',
+                       $search_pos + 1,
+                       $search_pos + $result->num_rows,
+                       $total) . '<BR>';
   
   # display a "Previous" button if necessary
   if ( $has_prev )
