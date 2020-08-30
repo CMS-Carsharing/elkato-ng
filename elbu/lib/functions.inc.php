@@ -137,6 +137,18 @@ function print_header($disable_caching = 1,
 	 </TD>
 	</TR>
 
+        <!-- insertion 2020-08-29: message about unusual downtime for
+             server OS upgrade -->
+        <TR>
+          <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>
+            <font color=red size=4><b>
+              Achtung: Buchungssystem nicht verfügbar am Freitag, 4. September,
+              von 18 bis ca. 22 Uhr!
+            </b></font>
+          </TD>
+        </TR>
+        <!-- end of insertion -->
+        
 	<?php
 	  # additional status information to be displayed in the header bar
 	  if ( ! empty($systemInfo->pageHeaderLabel) ) {
