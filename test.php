@@ -1,5 +1,5 @@
 <?php
-#phpinfo(); exit;
+phpinfo(); exit;
 
 #?> <HTML><BODY> <?php
 
