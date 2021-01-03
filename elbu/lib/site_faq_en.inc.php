@@ -107,7 +107,7 @@ afterwards.)</font>
       working in the Internet afterwards). Do this the same way as
       always when you disconnect an Internet session.
   <li>If, on the other hand, you use a computer that <b>other people have
-      access to</b> as well (e.g.&nbsp;workplace, Internet café), then
+      access to</b> as well (e.g.&nbsp;workplace, Internet caf&eacute;), then
       you have to make sure that subsequent computer users do not get
       access to the booking system. Do this by <b>closing the
       browser</b> (i.e.&nbsp;all of its open windows).

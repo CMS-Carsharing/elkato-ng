@@ -1,24 +1,11 @@
 <?php
 #
-# JavaScript-Code für Warnung beim unvorgesehenen Seitenverlassen
+# JavaScript code for warning at unintended page leaving
 #
-if ( browserType('MSIE|Firefox\/[1-3]\.') )
-  $unloadMessage
-    = "Buchung ist noch nicht gespeichert!\\n"
-    . "Wenn Sie \"OK\" wählen, verlassen Sie die Seite"
-    . " und die Buchung wird NICHT gespeichert!\\n"
-    . "Wählen Sie \"Abbrechen\", wenn Sie auf der Seite bleiben"
-    . " und die Buchung noch speichern wollen.\\n\\n"
-    . "(Der nachfolgende Text ist etwas irreführend,"
-    . " lässt sich jedoch nicht unterdrücken;"
-    . " Tatsache ist: Um die Buchung noch speichern zu können, müssen Sie"
-    . " hier \"Abbrechen\" wählen.)";
-else # alle anderen Browser, v.a. Chrome und Safari
-  $unloadMessage
-    = 'Wenn Sie die Seite jetzt verlassen, wird die Buchung NICHT gespeichert!';
+$unloadMessage = $lang['leave_page_warning'];
 
 $javascript = <<<EOT
-  /* erstmal nicht ...
+  /* not, for the time being ...
   function warnMsgOnPageTop() {
     var div_unload = document.createElement("div");
     div_unload.innerHTML

@@ -165,7 +165,8 @@ switch ( strtolower($club) ) {
   default:
     $order_by = 'start_time, end_time';
 }
-# Abrechnungszeitraum nach Anfangs- oder Endezeit der Buchungen bestimmen
+# choose booking selection for accounting period by either start time or
+# end time
 if ( $reporting_by_end_time )
   $startOrEndTimeField = 'end_time';
 else
@@ -201,10 +202,10 @@ $overlap_res =
 # create data structure for later access
 $overlap = array();
 while ( $row = $overlap_res->fetch_assoc() ) {
-  # diese Sonderbehandlung eines leeren trip_end-Wertes
-  # kann wegfallen, sobald keine Altbuchungen mehr vorhanden sind
+  # this special action on an empty trip_end value
+  # can be dropped as soon as no old bookings exist any longer
   if ( empty($row['trip_end']) )
-    # kein separates Buchungsende angegeben -> auf Ladezeit-Ende setzen
+    # no separate booking end time specified -> set to e-charging end time
     $row['trip_end'] = $row['end_time'];
 
   $overlap[$row['old_id']][] = $row;
@@ -268,10 +269,10 @@ switch ( $reporting_format ) {
 # report body
 #
 while ( $b = $res->fetch_assoc() ) {
-  # diese Sonderbehandlung eines leeren trip_end-Wertes
-  # kann wegfallen, sobald keine Altbuchungen mehr vorhanden sind
+  # this special action on an empty trip_end value
+  # can be dropped as soon as no old bookings exist any longer
   if ( empty($b['trip_end']) )
-    # kein separates Buchungsende angegeben -> auf Ladezeit-Ende setzen
+    # no separate booking end time specified -> set to e-charging end time
     $b['trip_end'] = $b['end_time'];
 
   if ( in_array($club, array('csu', 'eat')) )

@@ -9,6 +9,6 @@
 # prepend '>' to the release number to mark it as "outdated".
 $elbuReleaseNumber = '> 2019-11-01';
 
-$elbuCommitTimestamp = '2020-09-11T23:11:36+02:00';
+$elbuCommitTimestamp = '2021-01-03T17:58:36+01:00';
 
 ?>

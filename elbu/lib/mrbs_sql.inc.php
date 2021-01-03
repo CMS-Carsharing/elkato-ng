@@ -28,7 +28,7 @@ function mrbsCheckFree($room_id, $starttime, $endtime, $ignore)
 	     AND room_id = $room_id
 	     AND storno  = 0";
 			 
-  /* zu kompliziert - RainerD
+  /* too complicated - RainerD
   (
     ($starttime <= start_time AND $endtime   > start_time)
    OR
@@ -63,7 +63,7 @@ function mrbsCheckFree($room_id, $starttime, $endtime, $ignore)
     }
   }
   
-  # überlappende Buchungen holen  
+  # get overlapping bookings
   $res = db_query($sql);
   
   if ( $db_conn->error ) {
@@ -72,15 +72,14 @@ function mrbsCheckFree($room_id, $starttime, $endtime, $ignore)
   }
   
   if ( $res->num_rows == 0 ) {
-    # keine Überlappungen -> leerer Rückgabewert zeigt Erfolg an
+    # no overlaps -> empty return value means success
     logmsg(ent, 2, "<-- mrbsCheckFree()");
     return;
   }
   
   $err = '';
   
-  # bis hierher gekommen -> Überlappungen gefunden, diese nun
-  # im Rückgabewert auflisten
+  # arrived here -> found overlaps, list them now in return value
   while ( $row = $res->fetch_assoc() )
     $err .= "<LI><A HREF=view_entry.php$club_url&id=" . $row['id'] . '>' .
 	    timeString($row['start_time']) . ' &ndash; ' .
@@ -225,7 +224,7 @@ function mrbsCreateSingleEntry($starttime,
 		 "$entry_type, $repeat_id, $room_id, $name, " .
 		 "$type, $description)");
   
-  # explizite Nummernvergabe: Holen einer verwalteten Nummer
+  # explicit number assignment: get a managed number
   if ( ($id = getNumberFromRange(NUMBER_RANGE_ENTRY)) == 0 ) {
     logmsg(err, 1, 'could not retrieve booking number from range');
     logmsg(ent, 2, "<-- mrbsCreateSingleEntry(-2)");
@@ -262,7 +261,7 @@ function mrbsCreateSingleEntry($starttime,
   $res = db_query($sql);
 
  /*
-  * das ist bei Verwendung expliziter Sperren nicht mehr nötig
+  * using explicit locks, this is no longer necessary
   *
   # test whether another booker has overtaken in the meantime
   if ( $debug_concurrent_booking_check ) sleep(5);

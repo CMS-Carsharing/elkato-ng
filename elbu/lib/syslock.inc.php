@@ -20,6 +20,7 @@ if ( file_exists($lockfile) ) {
 
     echo "<H1>" . $lang["accessdenied"] . "</H1>\n";
 
+    # TODO: make the file contents language-aware
     readfile($lockfile);
 
     echo "</BODY></HTML>\n";

@@ -14,15 +14,13 @@ DBTABLES="`mysqlshow -u $DBUSER --password="$DBUSERPWD" --show-table-type \
 	   tail -n +4 | fgrep 'BASE TABLE' | sed 's/^| *\([^ ]*\).*$/\1/'`"
 
 # drop table contents and insert import entries from stdin
-# 09.01.2015: uuencode ist wieder verfügbar
 ( for t in $DBTABLES; do echo "DELETE FROM \`$t\`;"; done
   uudecode -o - | gunzip ) | \
  mysql -u $DBUSER --password="$DBUSERPWD" $DBNAME
 
-# seit dem Debian-Upgrade am 13.04.2014 ist uuencode nicht mehr verfügbar
-# (wird das so bleiben?), daher b.a.w. stattdessen base64;
-# WICHTIG: in mutt dann auf jeden Fall den Mail-Body in dieses Skript
-# pipen, nicht mehr die Mail als Ganzes
+# on systems where uuencode is not available, use base64 instead;
+# IMPORTANT: in mutt, pipe the mail body into this script, not the mail
+# as a whole
 #( for t in $DBTABLES; do echo "DELETE FROM \`$t\`;"; done
 #  base64 -d | gunzip ) | \
 # mysql -u $DBUSER --password="$DBUSERPWD" $DBNAME

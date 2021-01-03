@@ -1,9 +1,9 @@
 <?php
 #
-# Funktionen für Sperrungen und Nummernkreisverwaltung
+# functions for locking and number range management
 #
 
-# zentrale Deklaration von Sperren- und Nummernkreisnamen
+# central declaration of lock and number range names
 define('LOCK_NUMBER_RANGE',     'NUMBER_RANGE');
 define('LOCK_ROOM_FOR_BOOKING', 'ROOM_FOR_BOOKING');
 define('NUMBER_RANGE_AREA',     'AREA');
@@ -11,7 +11,7 @@ define('NUMBER_RANGE_ROOM',     'ROOM');
 define('NUMBER_RANGE_ENTRY',    'ENTRY');
 
 function printLockInfo($lockObject, $lockKey) {
-  # kleiner Helfer für Protokolleinträge zu Sperraktionen
+  # little helper for log entries about locking actions
   return "object '$lockObject', key '$lockKey'";
 }
 
@@ -24,11 +24,11 @@ function setLock($lockObject, $lockKey, $waitForLock = true) {
   logmsg(lck, 1,
 	 'lock for ' . printLockInfo($lockObject, $lockKey) . ' requested');
 
-  # Initialisierung
+  # initialization
   $lockWaitLoop = 0;
 
-  # versuchen, die Sperre zu setzen
-  # (Sperrobjektnamen sollten keine SQL-Metazeichen enthalten)
+  # try to set the lock
+  # (lock object names should not contain SQL meta characters)
   while ( ! ($result = db_query("INSERT INTO `lock`
 					(club, object, object_key,
 					 user, userclub)
@@ -38,31 +38,31 @@ function setLock($lockObject, $lockKey, $waitForLock = true) {
 					 '" . addslashes($user)    . "',
 					 '$userclub')",
 				DB_RETURN_DUP_KEY_CHECK)) ) {
-    # kein Erfolg -> Fehlerursache genauer untersuchen
+    # no success -> investigate error reason more thoroughly
     if ( isset($result) )
-      # $result ist nicht NULL, sondern FALSE => Sperre also schon gesetzt
-      # (diese Unterscheidung wird mit der Einführung von Exceptions obsolet)
+      # $result is not NULL but FALSE => lock thus already set
+      # (this distinction will become obsolete on introducing exceptions)
       if ( $waitForLock )
-        if ( $lockWaitLoop < 100 ) { # weiterwarten
+        if ( $lockWaitLoop < 100 ) { # continue to wait
 	  logmsg(lck, 2, printLockInfo($lockObject, $lockKey) .
 			 ' already locked, waiting for lock to be released');
 	  $lockWaitLoop++;
-	  usleep(200000); # 1/5 Sekunde sollte angemessen sein
-	} else { # Timeout
+	  usleep(200000); # 1/5 second should be appropriate
+	} else { # timeout
 	  logmsg(ent, 2, '<-- setLock(false)');
 	  logmsg(lck, 1, 'timeout while waiting for release of lock for ' .
 			 printLockInfo($lockObject, $lockKey));
-	  # hier müsste prinzipiell noch sauberer zwischen den verschiedenen
-	  # Fehlersituationen unterschieden werden (-> Exceptions)
+          # here, precisely, the different error situations should be
+          # distinguished more cleanly (-> exceptions)
 	  return FALSE;
 	}
-      else { # nicht mehr warten; sofort aufgeben
+      else { # don't wait any longer; give up immediately
 	logmsg(lck, 1, printLockInfo($lockObject, $lockKey) .
 		       ' already locked, lock not set');
 	logmsg(ent, 2, '<-- setLock(false)');
 	return FALSE;
       }
-    else { # sonstiger Fehler -> Ausnahme
+    else { # other error -> exception
       logmsg(ent, 2, '<-- setLock(false)');
       logmsg(lck, 1, 'error trying to set lock for ' .
 		     printLockInfo($lockObject, $lockKey));
@@ -70,7 +70,7 @@ function setLock($lockObject, $lockKey, $waitForLock = true) {
     }
   }
   
-  # bis hierher gekommen -> Erfolg, Sperreintrag gesetzt
+  # arrived here -> success, lock entry set
   logmsg(ent, 2, '<-- setLock(true)');
   logmsg(lck, 1, 'lock set for ' . printLockInfo($lockObject, $lockKey));
   return TRUE;
@@ -82,18 +82,18 @@ function releaseLock($lockObject, $lockKey) {
 
   logmsg(ent, 2, "--> releaseLock('$lockObject', '$lockKey')");
 
-  # Sperre löschen; falls es zu Fehlern kommen sollte, weil auch ein
-  # Sperren-Nichtinhaber dies tun kann, müsste noch eine Art Sperren-ID
-  # eingeführt werden, die von setLock() zurückgegeben wird und die
-  # beim Aufruf von releaseLock() mitgegeben werden muss
-  # (Sperrobjektnamen sollten keine SQL-Metazeichen enthalten)
+  # release lock;
+  # should errors occur because non-lock owners can do that also,
+  # a kind of lock ID should be introduced that is returned by setLock()
+  # and must be given as argument to releaseLock()
+  # (lock object names should not contain SQL meta characters)
   if ( db_query("DELETE FROM `lock`
 		  WHERE club       = '$club'
 		    AND object     = '$lockObject'
 		    AND object_key = '" . addslashes($lockKey) . "'") )
-    # Sperreintrag gelöscht
+    # lock entry deleted
     logmsg(lck, 1, 'lock released for ' . printLockInfo($lockObject, $lockKey));
-  else # keinen Sperreintrag gelöscht - war also keiner da, macht nix
+  else # no lock entry deleted--so none was pending, never mind
     logmsg(lck, 1, 'no lock for ' . printLockInfo($lockObject, $lockKey) .
 		   ' found to release');
 
@@ -107,32 +107,32 @@ function getNumberFromRange($nrName) {
   logmsg(ent, 2, "--> getNumberFromRange('$nrName')");
   
   if ( setLock(LOCK_NUMBER_RANGE, $nrName) ) {
-    # zunächst versuchen, vorhandenen Nummernkreiseintrag hochzuzählen
+    # first try to increment existing number range entry
     if ( db_query("UPDATE `number_range`
 		      SET number = number + 1
 		    WHERE club   = '$club'
 		      AND name   = '$nrName'") )
-      # hat geklappt -> hochgezählte Nummer lesen
+      # succeeded -> read incremented number
       $result = db_query("SELECT number from `number_range`
 			   WHERE club = '$club'
 			     AND name = '$nrName'",
 			 DB_RETURN_SINGLE_VALUE);
     else
-      # Nummernkreis war noch leer -> "1" einfügen
+      # number range was still empty -> insert "1"
       if ( db_query("INSERT INTO `number_range`
 			    (  club,      name,  number)
 		     VALUES ('$club', '$nrName', 1)") )
-	# Einfügen erfolgreich
+	# insertion successful
 	$result = 1;
       else
-	$result = 0; # Ausnahme aufgetreten (später sinnvoll behandeln)
+	$result = 0; # exception occurred (handle reasonably later)
 
-    # Hochzählen fertig -> Sperre lösen
+    # incementation finished -> release lock
     releaseLock(LOCK_NUMBER_RANGE, $nrName);
 
   } else
-    # Fehler beim Sperren des Nummernkreises
-    # (besser irgendwann als Exception o.ä. abbilden)
+    # error locking the number range
+    # (better handle as exception or the like later)
     $result = 0;
   
   logmsg(ent, 2, "<-- getNumberFromRange($result)");

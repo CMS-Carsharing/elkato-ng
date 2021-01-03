@@ -24,9 +24,9 @@ if ( $_REQUEST['do_logout'] ) {
     # current logon still valid, request authentication
     logmsg(dbg, 1, 'User = ' . getUserName() . ', requesting authentication');
     #authGet($lang['logout_realm']);
-    # Firefox merkt sich je nach Realm verschiedene Paßwörter
-    # auch innerhalb eines Kontexts. Daher Realm mit regulärer
-    # Anmeldung vereinheitlicht:
+    # Firefox remembers passwords for each realm separately even within then
+    # same context; therefore, this realm is unified with that of the
+    # regular login
     authGet(browserType("Netscape|Mozilla|Lynx") ? $lang["auth_realm_short"]
 						 : $lang["auth_realm_long"]);
     $logout_successful = ( getUserName() == $lang['end_user'] );

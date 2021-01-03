@@ -4,7 +4,7 @@ require 'include.inc.php';
 
 getAuthorised(USER_LEVEL_ADMIN);
 
-#set_area_if_unset(); # wozu hier?
+#set_area_if_unset(); # what for here?
 set_date_if_unset();
 
 $userid         = strtoupper(check_arg('userid'));

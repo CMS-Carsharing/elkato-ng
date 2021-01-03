@@ -2,13 +2,6 @@
 # MySQL MRBS table creation script
 #
 
-#
-# Bei Strukturänderungen mitberücksichtigen:
-#   - Anmeldeprüfung für interne Gruppenbereiche von VAT, ZAT, CSU
-#   - tägliches Backup gesamt und für ZAT
-#   - ZAT-Abrechnungs-Anwendung
-#
-
 CREATE TABLE `param`
 (
   club   varchar(10)          NOT NULL,
@@ -64,7 +57,7 @@ CREATE TABLE `entry`
   club        varchar(10)      NOT NULL,
   id          int              NOT NULL,
   start_time  int              NOT NULL,
-  # später, wenn keine Altbuchungen mehr existieren, auch NOT NULL
+  # later, as soon as old bookings do not exist any longer, also NOT NULL
   trip_end    int,
   end_time    int              NOT NULL,
   
@@ -90,12 +83,12 @@ CREATE TABLE `entry`
 
   PRIMARY KEY      (club, id),
   
-  # den brauchen wir unbedingt für Buchungskonfliktprüfung und
-  # Stornogebührenberechnung
+  # definitely needed for booking conflict checks and cancellation fee
+  # calculation
   KEY idxRoomTime  (club, room_id, start_time, end_time, storno),
 
-  # die restlichen sind nur für die verschiedenen Suchmöglichkeiten
-  # und daher vielleicht entbehrlich
+  # the remaining ones are for the diverse search options only
+  # and might therefore be expendable
   KEY idxStartTime (club, start_time),
   KEY idxEndTime   (club, end_time),
   KEY idxUser      (club, name),
@@ -164,8 +157,7 @@ CREATE TABLE `number_range`
   PRIMARY KEY (club, name)
 );
 
-# zusammenfassende Sicht auf Buchungen mit Beschreibungstexten
-# zu Ressourcen, Nutzern und Bereichen
+# synoptic view on bookings with description texts of areas, rooms, and users
 CREATE VIEW `entry_complete`
     AS SELECT e.club,
 	      e.id,
@@ -194,21 +186,23 @@ CREATE VIEW `entry_complete`
 	 LEFT JOIN `user`  as u ON e.userclub = u.club AND e.name     = u.id;
 
 
-# Views für die Benutzeranmeldung zu Mitgliederbereichen
-# in den Websites bestimmter Gruppen
-
-# zugeordneter DB-User: vat00_user1
+#
+# views for user login to member areas of specific club websites
+# (add-on to the VAT installation; should be removed from here as soon as
+# an alternative solution is available)
+#
+# assigned DB user: vat00_user1
 CREATE VIEW `vat_user` 
     AS SELECT `id`, `password` from `user`
 	WHERE club = 'vat';
 
-# deaktiviert am 14.04.2015
-## zugeordneter DB-User: vat00_user2
+# deactivated as of 2015-04-14
+## assigned DB user: vat00_user2
 #CREATE VIEW `csu_user` 
 #    AS SELECT `id`, `password` from `user`
 #	WHERE club = 'csu';
 
-# zugeordneter DB-User: vat00_user3
+# assigned DB user: vat00_user3
 CREATE VIEW `zat_user` 
     AS SELECT `id`, `password` from `user`
 	WHERE club = 'zat';
@@ -216,4 +210,4 @@ CREATE VIEW `zat_entry`
     AS SELECT * from `entry`
 	WHERE club = 'zat';
 
-# DB-User: vat00_user4 - was machte der noch gleich?
+# DB user: vat00_user4 - what was that for?

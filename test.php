@@ -1,5 +1,5 @@
 <?php
-phpinfo(); exit;
+#phpinfo(); exit;
 
 #?> <HTML><BODY> <?php
 
@@ -12,7 +12,7 @@ function guidv4()
   $data = openssl_random_pseudo_bytes(16);
   $data[6] = chr(ord($data[6]) & 0x0f | 0x40); // set version to 0100
   $data[8] = chr(ord($data[8]) & 0x3f | 0x80); // set bits 6-7 to 10
-  # Verzicht auf die Bindestriche w¸rde die L‰nge von 36 auf 32 reduzieren
+  # Verzicht auf die Bindestriche w√ºrde die L√§nge von 36 auf 32 reduzieren
   return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
 }
 
@@ -176,7 +176,7 @@ function selfRequest() {
   $ivGetData = $_GET;
   
   while ( $ivArgNum < $ivNumArgs ) {
-    # n‰chstes Argument = Symbol f¸r ƒnderungsaktion
+    # n√§chstes Argument = Symbol f√ºr √Ñnderungsaktion
     switch ( func_get_arg($ivArgNum++) ) {
       case 'qsAdd':
 	$ivGetData[func_get_arg($ivArgNum++)] = func_get_arg($ivArgNum++);
@@ -289,7 +289,7 @@ if ( empty($_SESSION['last_visited']) ) {
 # bis hierher gekommen -> die Session wurde nicht gerade erst erzeugt,
 # sondern war schon gespeichert -> Cookies sind also in Betrieb
 if ( ! empty($_GET['check_new_session']) )
-  # dieser Aufruf dient nur dazu, die Funktion des Session-Cookies zu pr¸fen  
+  # dieser Aufruf dient nur dazu, die Funktion des Session-Cookies zu pr√ºfen  
   # -> Seite nochmal ohne Cookie-Check-Parameter aufrufen
   redirectAndExit(selfRequest('qsRemove', 'check_new_session'));
 
@@ -299,13 +299,13 @@ if ( ! empty($_GET['check_new_session']) )
 function logoutAndExit($logoutMessage) {
   global $goLogin;
 
-  # Login-Daten vergessen - nicht nˆtig, wenn Session gleich eh gelˆscht wird
+  # Login-Daten vergessen - nicht n√∂tig, wenn Session gleich eh gel√∂scht wird
   #if ( isset($_SESSION['login']) ) unset($_SESSION['login']);
   
-  session_destroy(); # dies lˆscht die Session-Datei
-  # HIER NOCH: auf Fehler beim Session-Lˆschen reagieren
+  session_destroy(); # dies l√∂scht die Session-Datei
+  # HIER NOCH: auf Fehler beim Session-L√∂schen reagieren
 
-  # HIER NOCH: Session-Cookie lˆschen
+  # HIER NOCH: Session-Cookie l√∂schen
   # (s. http://de2.php.net/manual/en/function.session-destroy.php)
   
   ?>
@@ -384,10 +384,10 @@ function showLoginPageAndExit($ivLoginMessage) {
 
 
 function processLoginAndExit() {
-  # beim Aufruf dieser Funktion enth‰lt die Session noch keine Login-Daten
+  # beim Aufruf dieser Funktion enth√§lt die Session noch keine Login-Daten
   logMsg('verarbeite Login');
 
-  # egal, wie's ausgeht: zun‰chst Session-Zeitstempel aktualisieren
+  # egal, wie's ausgeht: zun√§chst Session-Zeitstempel aktualisieren
   $_SESSION['last_visited'] = $GLOBALS['now'];
 
   # keine Login-Daten gesendet -> Anmeldeseite zeigen
@@ -409,12 +409,12 @@ function processLoginAndExit() {
   # bis hierher gekommen -> Club und Userclub wohldefiniert
   switch ( $_POST['login_type'] ) {
     case 'user':
-      # Login-Daten gesendet -> Anmeldung pr¸fen
+      # Login-Daten gesendet -> Anmeldung pr√ºfen
       if ( $_POST['login_user']   == 'asdf' &&
 	   $_POST['login_passwd'] == 'qwer' )
-	# Login g¸ltig
+	# Login g√ºltig
 	$loLogin->user = $_POST['login_user'];
-      else # Login ung¸ltig (aus verschiedenen Gr¸nden ...)
+      else # Login ung√ºltig (aus verschiedenen Gr√ºnden ...)
 	   # -> Anmeldeseite mit entsprechender Meldung erneut zeigen
 	showLoginPageAndExit('Anmeldung fehlgeschlagen');
       break;
@@ -430,7 +430,7 @@ function processLoginAndExit() {
 			   htmlentities($_POST['login_type']) . '"');
   } # switch ( $_POST['login_type'] )
 
-  # bis hierher gekommen -> Login ist g¸ltig
+  # bis hierher gekommen -> Login ist g√ºltig
   # Login-Daten in Session festhalten
   $_SESSION['login'] = $loLogin;
   
@@ -451,14 +451,14 @@ if ( ! empty($_REQUEST['logout']) ) # Logout verlangt
 else # kein Logout verlangt
   if ( isset($_SESSION['login']) ) # angemeldet
     if ( $_SESSION['last_visited'] < $now - $sessionTimeout ) # Session-Timeout
-      logoutAndExit('Ihre Sitzung ist wegen l‰ngerer Inaktivit‰t abgelaufen.');
-    else # Session noch g¸ltig
+      logoutAndExit('Ihre Sitzung ist wegen l√§ngerer Inaktivit√§t abgelaufen.');
+    else # Session noch g√ºltig
       $_SESSION['last_visited'] = $now; # Session-Zeitstempel aktualisieren
       # (dies ist der einzige Zweig, nach dem es unten weitergeht)
   else # nicht angemeldet -> Login-Prozedur
     processLoginAndExit();
 
-# bis hierher gekommen -> Session enth‰lt g¸ltiges Login;
+# bis hierher gekommen -> Session enth√§lt g√ºltiges Login;
 # dieses in globale Variable holen
 $goLogin = $_SESSION['login'];
 
@@ -490,7 +490,7 @@ if ( isset($_REQUEST['userclub']) &&
     <html>
       <body>
 	<h1>Fehler</h1>
-	<p>Anmeldegruppe kann nicht w‰hrend einer Sitzung ge‰ndert werden!
+	<p>Anmeldegruppe kann nicht w√§hrend einer Sitzung ge√§ndert werden!
 	   Hierzu erst abmelden.</p>
 	<p><a href="<?= selfRequest('qsAdd', 'logout', 1) ?>"
 	   >Abmelden</a>
@@ -509,7 +509,7 @@ if ( ! empty($_REQUEST['club']) && $_REQUEST['club'] != $goLogin->club )
   $_SESSION['login']->club = $goLogin->club = $_REQUEST['club'];
 
 
-# alle Anmelde- und Sessionformalit‰ten erledigt - jetzt geht's erst richtig los
+# alle Anmelde- und Sessionformalit√§ten erledigt - jetzt geht's erst richtig los
 
 ?>
 

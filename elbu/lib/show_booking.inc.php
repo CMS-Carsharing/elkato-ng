@@ -28,7 +28,7 @@ function showBooking($b, $show_creation_data = FALSE) {
 	       $detailsAllowed);
   showTableRow($lang['booking_no'], $b['id']);
   if ( $b['zemtu_id'] && authGetUserLevel() >= USER_LEVEL_ADMIN )
-    # die Zemtu-Buchungsnummer bekommt nur ein Administrator zu sehen
+    # Zemtu booking ID is shown to administrators only
     showTableRow('Zemtu-ID', $b['zemtu_id']);
 
   if ( $show_creation_data ) {
@@ -54,11 +54,12 @@ function showBooking($b, $show_creation_data = FALSE) {
       <tr><td>
 	<table>
 	  <tr><td colspan=4>
-		<h4>Stornogebührenpflicht (derzeitiger Stand):</h4></td></tr>
-	  <tr><td><b>Von</b></td>
-	      <td><b>bis</b></td>
-	      <td><b>Status/&Uuml;berdeckungen&nbsp;&nbsp;</b></td>
-	      <td><b>geb.-pfl. Dauer</b></td></tr>
+		<h4><?= $lang['cancel_fee_info_header'] ?>:</h4></td></tr>
+	  <tr><td><b><?= $lang['cancel_fee_info_from_hd'] ?></b></td>
+	      <td><b><?= $lang['cancel_fee_info_to_hd'] ?></b></td>
+	      <td><b><?= $lang['cancel_fee_info_status_hd'] ?>&nbsp;&nbsp;
+                     </b></td>
+	      <td><b><?= $lang['cancel_fee_info_duration_hd'] ?></b></td></tr>
 	  <!-- doesn't really look great in IE ...
 	  <tr><td colspan=4><hr></td></tr>
 	  -->
@@ -120,7 +121,7 @@ function showBooking($b, $show_creation_data = FALSE) {
 	  <tr>
 	    <td><?= timeString($start_run,        6) ?>&nbsp;&nbsp;</td>
 	    <td><?= timeString($ob['start_time'], 6) ?>&nbsp;&nbsp;</td>
-	    <td>keine &Uuml;berdeckungen</td>
+	    <td><?= $lang['cancel_fee_info_no_overlap'] ?></td>
 	    <td><?= durationString($this_duration, 1) ?></td>
 	  </tr>
 	<?php
@@ -166,7 +167,7 @@ function showBooking($b, $show_creation_data = FALSE) {
 	<tr>
 	  <td><?= timeString($start_run,       6) ?>&nbsp;&nbsp;</td>
 	  <td><?= timeString($storno_end_time, 6) ?>&nbsp;&nbsp;</td>
-	  <td>keine &Uuml;berdeckungen</td>
+	  <td><?= $lang['cancel_fee_info_no_overlap'] ?></td>
 	  <td><?= durationString($this_duration, 1) ?></td>
 	</tr>
       <?php
@@ -178,7 +179,7 @@ function showBooking($b, $show_creation_data = FALSE) {
 	<tr>
 	  <td><?= timeString($storno_end_time, 6) ?>&nbsp;&nbsp;</td>
 	  <td><?= timeString($b['trip_end'],   6) ?>&nbsp;&nbsp;</td>
-	  <td>geb&uuml;hrenfrei, da nach Stornofrist</td>
+	  <td><?= $lang['cancel_fee_info_not_billable'] ?>&nbsp;&nbsp;</td>
 	  <td></td>
 	</tr>
       <?php
@@ -189,7 +190,8 @@ function showBooking($b, $show_creation_data = FALSE) {
 	    <td colspan=3></td><td><hr></td>
 	  </tr>
 	  <tr>
-	    <td colspan=3 align=right><b>Gesamt:&nbsp;&nbsp;</b></td>
+	    <td colspan=3 align=right><b>
+                <?= $lang['cancel_fee_info_total_hd'] ?>:&nbsp;&nbsp;</b></td>
 	    <td><b><?= durationString($charged_duration, 1) ?></b></td>
 	  </tr>
 	</table>

@@ -109,7 +109,7 @@ $ey  = strftime('%Y', $b['trip_end']);
 $eh  = strftime('%H', $b['trip_end']);
 $emi = strftime('%M', $b['trip_end']);
 
-# Kalenderdatum auf Buchungsdatum setzen
+# set calender day to booking day
 #$day      = $sd;
 #$month    = $smo;
 #$year     = $sy;
@@ -234,8 +234,8 @@ print_header(0, # omit disabling caching on proxies and clients
   </TD></TR>
 
 <?php
-  if ( $club != $userclub ) {                   # Quernutzung
-    if ( isset($extAccess->usageCond->link) ) { # Nutzungsordnung bekannt
+  if ( $club != $userclub ) {                   # external booking
+    if ( isset($extAccess->usageCond->link) ) { # usage conditions known
 ?>
   <TR><TD VALIGN="top">&nbsp;</TD>
     <TD>
@@ -256,7 +256,7 @@ print_header(0, # omit disabling caching on proxies and clients
   </TR>
 <?php
     }
-    if ( isset($extAccess->usageNotes->link) ) { # Quernutzungshinweise bekannt
+    if ( isset($extAccess->usageNotes->link) ) { # external usage notes known
 ?>
   <TR><TD VALIGN="top">&nbsp;</TD>
     <TD>

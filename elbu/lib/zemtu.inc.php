@@ -6,15 +6,15 @@ function zemtuCreateEntry($startTime,
 			  $elbuEntryId,
 			  $zemtuAuthToken)
 {
-  global $gl;
+  global $gl, $lang;
   
   $zErrMsg = $zEntryId = NULL;
   
   #
-  # Buchungsdaten als JSON zusammenstellen
+  # compile booking data as JSON
   #
-  # die gegebenen Zeistempel werden hierbei anscheinend
-  # als Lokalzeit (inkl. Sommerzeitumstellung) interpretiert - gut
+  # the given timestamps are apparently interpreted here as local time,
+  # DST switching included - good
   $startTimeIso = date('c', $startTime);
   $endTimeIso   = date('c', $endTime);
 
@@ -27,7 +27,7 @@ function zemtuCreateEntry($startTime,
   $zEntryJson = json_encode($zEntry);
 
   #
-  # Buchung an Zemtu übermitteln
+  # transmit booking to Zemtu
   #
   $curlHandle = curl_init(); # create a new cURL resource
   
@@ -47,38 +47,38 @@ function zemtuCreateEntry($startTime,
   // grab URL and pass it to the browser
   $responseRaw = curl_exec($curlHandle);
 
-  # mögliche Fehlersituationen durchgehen  
+  # peruse possible error situations
   if ( $curlErrno = curl_errno($curlHandle) )
-    $zErrMsg = "curl-Fehler $curlErrno: " . curl_error($curlHandle);
+    $zErrMsg = langMsg('curl_error', $curlErrno, curl_error($curlHandle));
 
   elseif ( ($responseCode = curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE))
 	   >= 400 ) {
-    # HTTP-Fehler -> Meldung sollte in Response-Body stecken
+    # HTTP error -> response body should comprise message
     if ( curl_getinfo($curlHandle, CURLINFO_CONTENT_TYPE)
 	   == 'application/json' ) {
       $response = json_decode($responseRaw);
       if ( isset($response->__all__) )
-	# Fehlermeldung aus JSON-Struktur herausschälen
+	# unwrap error message from JSON structure
 	$errMsg = implode(' / ', $response->__all__);
       else
-	# Struktur unbekannt -> gesamte Response als Fehlermeldung nehmen
+	# structure unknown -> take whole response as error message
 	$errMsg = $responseRaw;
     } else
-      # Content-Type unbekannt -> gesamte Response als Fehlermeldung nehmen
+      # Content-Type unknown -> take whole response as error message
       $errMsg = $responseRaw;
     
-    $zErrMsg = "HTTP-Fehler $responseCode: $errMsg";
+    $zErrMsg = langMsg('http_error', $responseCode, $errMsg);
 
   } else {
     $response = json_decode($responseRaw);
     if ( ! isset($response->id) )
-      $zErrMsg = "Keine Buchungs-ID in \"$responseRaw\"";
+      $zErrMsg = langMsg('no_zemtu_id', $responseRaw);
 
     else # Erfolg
       $zEntryId = $response->id;
-  } # Fallunterscheidung: Fehler/Erfolg
+  } # distinction: error/success
   
-  curl_close($curlHandle); # aufräumen
+  curl_close($curlHandle); # cleanup
 
   return [$zEntryId, $zErrMsg];
 } # function zemtuCreateEntry
@@ -87,7 +87,7 @@ function zemtuCreateEntry($startTime,
 function zemtuDeleteEntry($zEntryId,
 			  $zemtuAuthToken)
 {
-  global $gl;
+  global $gl, $lang;
 
   $zErrMsg = NULL;
   
@@ -108,30 +108,30 @@ function zemtuDeleteEntry($zEntryId,
   // grab URL and pass it to the browser
   $responseRaw = curl_exec($curlHandle);
 
-  # mögliche Fehlersituationen durchgehen  
+  # peruse possible error situations
   if ( $curlErrno = curl_errno($curlHandle) )
-    $zErrMsg = "curl-Fehler $curlErrno: " . curl_error($curlHandle);
+    $zErrMsg = langMsg('curl_error', $curlErrno, curl_error($curlHandle));
 
   elseif ( ($responseCode = curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE))
 	   >= 400 ) {
-    # HTTP-Fehler -> Meldung sollte in Response-Body stecken
+    # HTTP error -> response body should comprise message
     if ( curl_getinfo($curlHandle, CURLINFO_CONTENT_TYPE)
 	   == 'application/json' ) {
       $response = json_decode($responseRaw);
       if ( isset($response->detail) )
-	# Fehlermeldung aus JSON-Struktur herausschälen
+	# unwrap error message from JSON structure
 	$errMsg = $response->detail;
       else
-	# Struktur unbekannt -> gesamte Response als Fehlermeldung nehmen
+	# structure unknown -> take whole response as error message
 	$errMsg = $responseRaw;
     } else
-      # Content-Type unbekannt -> gesamte Response als Fehlermeldung nehmen
+      # Content-Type unknown -> take whole response as error message
       $errMsg = $responseRaw;
     
-    $zErrMsg = "HTTP-Fehler $responseCode: $errMsg";
+    $zErrMsg = langMsg('http_error', $responseCode, $errMsg);
   }
   
-  curl_close($curlHandle); # aufräumen
+  curl_close($curlHandle); # cleanup
 
   return $zErrMsg;
 } # function zemtuDeleteEntry
@@ -139,7 +139,7 @@ function zemtuDeleteEntry($zEntryId,
 
 function zemtuGetAuthToken($elbuUser, $zemtuPassword)
 {
-  global $gl;
+  global $gl, $lang;
   
   $zErrMsg = NULL;
   
@@ -152,7 +152,8 @@ function zemtuGetAuthToken($elbuUser, $zemtuPassword)
   curl_setopt($curlHandle, CURLOPT_HEADER, 0);
   curl_setopt($curlHandle, CURLOPT_RETURNTRANSFER, true);
 
-  # zum Übertragen der Logindaten als POST mit application/x-www-form-urlencoded
+  # for transmitting the login data as POST with type
+  # application/x-www-form-urlencoded
   curl_setopt($curlHandle, CURLOPT_POST, true);
   curl_setopt($curlHandle, CURLOPT_SAFE_UPLOAD, true);
   curl_setopt($curlHandle, CURLOPT_POSTFIELDS,
@@ -163,41 +164,41 @@ function zemtuGetAuthToken($elbuUser, $zemtuPassword)
   // grab URL and pass it to the browser
   $responseRaw = curl_exec($curlHandle);
 
-  # mögliche Fehlersituationen durchgehen  
+  # peruse possible error situations
   if ( $curlErrno = curl_errno($curlHandle) )
-    $zErrMsg = "curl-Fehler $curlErrno: " . curl_error($curlHandle);
+    $zErrMsg = langMsg('curl_error', $curlErrno, curl_error($curlHandle));
 
   elseif ( ($responseCode = curl_getinfo($curlHandle, CURLINFO_RESPONSE_CODE))
 	   >= 400 ) {
-    # HTTP-Fehler -> Meldung sollte in Response-Body stecken
+    # HTTP error -> response body should comprise message
     if ( curl_getinfo($curlHandle, CURLINFO_CONTENT_TYPE)
 	   == 'application/json' ) {
       $response = json_decode($responseRaw);
       if ( isset($response->non_field_errors) )
-	# Fehlermeldung aus JSON-Struktur herausschälen
+	# unwrap error message from JSON structure
 	$errMsg = implode(' / ', $response->non_field_errors);
       else
-	# Struktur unbekannt -> gesamte Response als Fehlermeldung nehmen
+	# structure unknown -> take whole response as error message
 	$errMsg = $responseRaw;
     } else
-      # Content-Type unbekannt -> gesamte Response als Fehlermeldung nehmen
+      # Content-Type unknown -> take whole response as error message
       $errMsg = $responseRaw;
     
-    $zErrMsg = "HTTP-Fehler $responseCode: $errMsg";
+    $zErrMsg = langMsg('http_error', $responseCode, $errMsg);
   }
   
-  curl_close($curlHandle); # aufräumen
+  curl_close($curlHandle); # cleanup
 
-  # im Fehlerfall
+  # in case of error
   if ( isset($zErrMsg) ) return [$zErrMsg, ''];
 
-  # bis hierher gekommen -> Erfolg; Token aus Response herausschälen
-  # hier noch Prüfung, ob Response JSON ist, einbauen
+  # arrived here -> success; unwrap token from Response
+  # TODO: check if response is JSON
   $response = json_decode($responseRaw);
   if ( isset($response->token) ) return ['', $response->token];
 
-  # bis hierher gekommen -> konnte Token nicht aus Response extrahieren  
-  return ['Konnte Token nicht aus HTTP-Response extrahieren', ''];
+  # arrived here -> could not extract token from response
+  return [$lang['response_no_token'], ''];
 }
 
 ?>

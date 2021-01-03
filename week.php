@@ -97,20 +97,20 @@ switch ( $resnames_alignment ) {
   default:  $resnames_align = 'center';
 }
 
-# für Farbdarstellung der Kalender-Kopfspalte braucht es Style-Angaben
-# im HTML-Head, weil sich die Link-Pseudoklassen (visited, hover, ...) nicht
-# inline darstellen lassen
+# for color display in the calendar header column, style specifications are
+# necessary in the HTML head because the link pseudo classes (visited,
+# hover, ...) cannot be specified inline
 $cal_hdr_style = '';
 if ( count($rooms) > 0 )
   foreach ( array_keys($rooms) as $room_index ) {
     $thisroom =& $rooms[$room_index];
   
-    # allgemeiner Stil für Ressourcennamensspalte  
+    # general style for the resource name columns
     $cal_hdr_style .= "TD.room$room_index {\n"
 		   .  "  text-align: $resnames_align;\n"
 		   .  "  $resnames_font_spec\n";
   
-    # Farbangaben pro Ressource
+    # color specifications per resource
     if ( $thisroom['fg_color'] != '' )
       $cal_hdr_style .= "             color: #$thisroom[fg_color];\n";
     if ( $thisroom['bg_color'] != '' )
@@ -118,18 +118,18 @@ if ( count($rooms) > 0 )
   
     $cal_hdr_style .= "}\n";
   
-    # Schriftfarbe auch explizit für A-Element
+    # font color for A element explicitly, too
     if ( $thisroom['fg_color'] != '' ) {
       $cal_hdr_style .= "A.room$room_index " .
 			"{ color: #$thisroom[fg_color]; }\n";
   
-      # Schriftfarbe für MouseOver
-      # (wenn "Normalfarbe" für A-Element mit Klasse gesetzt,
-      # offenbar auch dann nötig, wenn identisch mit der Angabe für ohne Klasse)
+      # font color for MouseOver
+      # (if "normal color" for A element is set with class, this is apparently
+      # necessary also if equal to the specification for without class)
       $cal_hdr_style .= "A:hover.room$room_index { color: " .
 			($thisroom['hover_color'] != ''
 			   ? $thisroom['hover_color']
-			   : '#ff0000') . # rot = default (vgl. mrbs.css)
+			   : '#ff0000') . # red = default (see mrbs.css)
 			"; }\n";
     }
   }
@@ -217,13 +217,13 @@ foreach ( array_keys($rooms) as $room_index ) {
 	 = $thisroom['bookings_res']->fetch_assoc() ) {
     $thisbooking =& $thisroom['cur_book'];
 
-    # diese Sonderbehandlung eines leeren trip_end-Wertes
-    # kann wegfallen, sobald keine Altbuchungen mehr vorhanden sind
+    # this special action on an empty trip_end value
+    # can be dropped as soon as no old bookings exist any longer
     if ( empty($thisbooking['trip_end']) )
-      # kein separates Buchungsende angegeben -> auf Ladezeit-Ende setzen
+      # no separate booking end time specified -> set to e-charging end time
       $thisbooking['trip_end'] = $thisbooking['end_time'];
     
-    # when does booking begin?
+    # when does booking start?
     if ( $thisbooking['start_time'] < $begindate )
       # booking has already started before
       if ( $thisbooking['trip_end'] <= $begindate )
@@ -303,12 +303,12 @@ for ( $daystart = $begindate;
 				  date('Y', $daystart));
   # prepare for DST shift
   if ( ($dayDuration = $nextdaystart - $daystart) < 86400 ) {
-    $dstSuffix = 'dststart';    # Tag kürzer als 24 h -> Sommerzeitbeginn
+    $dstSuffix = 'dststart';    # day shorther than 24 hours -> DST start
     $dst_change_offset_today = $display_dst_change_offset;
-  } elseif ( $dayDuration > 86400 ) { # Tag länger als 24 h -> Sommerzeitende
+  } elseif ( $dayDuration > 86400 ) { # day longer than 24 hours -> DST end
     $dstSuffix = 'dstend';
     $dst_change_offset_today = '';
-  } else {                      # Tag 24 h lang -> normal
+  } else {                      # day 24 hours long -> normal
     $dstSuffix = '';
     if ( $isDstEndInPeriod )
       $dst_change_offset_today = $display_dst_change_offset;
@@ -343,20 +343,20 @@ for ( $daystart = $begindate;
   #  echo '<td style="font-size: 7pt"><code>';
   #  $hourspaces      = str_repeat('&nbsp;', 3600 / $resolution - 1);
   #  $hourspaces_last = str_repeat('&nbsp;', 3600 / $resolution - 2);
-    if ( $resolution == 3600 ) { # Buchungsraster = 1 Stunde
-      # zu wenig Platz, um jede Stunde aufzuzählen, also nur jede zweite
-      if     ( $dayDuration < 86400 ) { # Sommerzeitbeginn
-	# wegfallende dritte Stunde nicht nennen, vierte Stunde als
-	# breitere Lücke zur 04-Angabe stehenlassen
+    if ( $resolution == 3600 ) { # booking grid = 1 hour
+      # to little space for enumerating every hour, thus only every 2nd one
+      if     ( $dayDuration < 86400 ) { # DST start day
+	# do not mention dropped 3rd hour;
+        # display 4th hour as wider gap to 04 label
 	echo '00&nbsp;&nbsp;&nbsp;&nbsp;';
 	$hourcountStart = 4;
       }
-      elseif ( $dayDuration > 86400 ) { # Sommerzeitende
-	# doppelte dritte Stunde als breitere Lücke zur 04-Angabe anzeigen
+      elseif ( $dayDuration > 86400 ) { # DST end day
+	# display double 3rd hour as wider gap to 04 label
 	echo '00&nbsp;&nbsp;02&nbsp;&nbsp;&nbsp;&nbsp;';
 	$hourcountStart = 4;
       }
-      else # normaler 24-Stunden-Tag
+      else # normal 24 hours day
 	$hourcountStart = 0;
 
       for ( $hourcount = $hourcountStart; $hourcount < 22; $hourcount += 2 )
@@ -364,21 +364,21 @@ for ( $daystart = $begindate;
       echo '22&nbsp;';
       
     } else { # $resolution != 3600
-      # Platz genug, um jede Stunde mit zwei Ziffern aufzuzählen
+      # enough space for enumerating every hour with 2 digits
       $hourspaces_last = str_repeat('_', 3600 / $resolution - 2);
       $hourspaces      = "${hourspaces_last}&nbsp;";
       for ( $hourcount = 0; $hourcount < 23; $hourcount++ ) {
-	if     ( $dayDuration < 86400 && $hourcount == 2 ) # SZ-Beginn-Zeitspr.
-	  $hourcount++; # 2 Uhr = 3 Uhr
+	if     ( $dayDuration < 86400 && $hourcount == 2 ) # DST start time leap
+	  $hourcount++; # 2:00 AM = 3:00 AM
 	elseif ( $dayDuration > 86400 && $hourcount == 3
 				      && ! isset($dstSkipBackDone) ) {
-	  # Sommerzeitende-Zeitsprung
-	  $hourcount--;            # um 3 Uhr zurück zu 2 Uhr
-	  $dstSkipBackDone = true; # Sprung nicht wiederholen
+	  # DST end time leap
+	  $hourcount--;            # at 3:00 AM back to 2:00 AM
+	  $dstSkipBackDone = true; # do not repeat backward time leap
 	}
 	echo sprintf("%02d$hourspaces", $hourcount);
       }
-      # 23 h without inter-hour space
+      # 11:00 PM without trailing inter-hour space
       echo sprintf("%02d$hourspaces_last", $hourcount);
     }
     echo '</code></td>';
@@ -478,9 +478,9 @@ for ( $daystart = $begindate;
 	    echo $display_hourspace;
 	}
 
-#       alte Methode, um den Sommerzeitsprung zu schaffen
-#       (machte aber Probleme, weil die fehlende bzw. eingeschobene Stunde
-#        ja nicht explizit im Kalender sichtbar war)
+#       old DST time leap handling
+#       (made trouble, though, since the missing/injected hour was not
+#       visible explicitly in the calendar)
 #	if ( $hourofday == 2 || $hourofday == 3 ) {
 #	  # DST may inject time leaps, therefore resynchronize here
 #	  $timecount = mktime($hourofday, 0, 0,
@@ -498,11 +498,11 @@ for ( $daystart = $begindate;
 		 = $thisroom['bookings_res']->fetch_assoc() ) {
 	    $thisbooking =& $thisroom['cur_book'];
 	    $thisbookid  =  $thisbooking['id'];
-	    # diese Sonderbehandlung eines leeren trip_end-Wertes
-	    # kann wegfallen, sobald keine Altbuchungen mehr vorhanden sind
+            # this special action on an empty trip_end value
+            # can be dropped as soon as no old bookings exist any longer
 	    if ( empty($thisbooking['trip_end']) )
-	      # kein separates Buchungsende angegeben ->
-	      # auf Ladezeit-Ende setzen
+              # no separate booking end time specified ->
+              # set to e-charging end time
 	      $thisbooking['trip_end'] = $thisbooking['end_time'];
 	    
 	    # when does booking start?

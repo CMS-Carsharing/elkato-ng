@@ -64,16 +64,16 @@ if ( $userid ) {
 
     if ( isset($zemtu->active) &&
 	 $zemtuPasswd = check_arg('zemtu_passwd') ) {
-      # Auth-Token neu holen
+      # retrieve auth token anew
       list($zemtuGetAuthTokenMsg, $zemtuAuthTokenTemp) =
 				    zemtuGetAuthToken($userid, $zemtuPasswd);
-      if ( $zemtuGetAuthTokenMsg == '' ) # Meldung leer -> Erfolg
+      if ( $zemtuGetAuthTokenMsg == '' ) # message empty -> success
 	$zemtuAuthTokenNew = $zemtuAuthTokenTemp;
       else
-	# Meldung nichtleer -> Fehler; vorhandenes Token beibehalten
+	# message not empty -> error; keep current token
 	$zemtuAuthTokenNew = $row['zemtu_auth_token'];
     } else
-      # vorhandenes Token beibehalten
+      # keep current token
       $zemtuAuthTokenNew = $row['zemtu_auth_token'];
 	      
     $result =
@@ -90,10 +90,10 @@ if ( $userid ) {
     $passwd1 = check_arg('passwd1');
     $passwd2 = check_arg('passwd2');
     if ( $passwd1 || $passwd2 )
-      # Demo-Passwörter dürfen nur vom Superuser geändert werden,
-      # sonst zuviel Missbrauch
+      # demo passwords may be changed by the superuser only;
+      # too much abuse otherwise
       if ( $userclub == 'demo' && $user != $auth['su_id'] )
-	$set_password_msg = 'Demo-Passwörter können nicht geändert werden';
+	$set_password_msg = $lang['demo_password_unchangeable'];
       elseif ( $passwd1 == $passwd2 ) {
 	$sql = "UPDATE `user`
 		   SET password = '" . md5($passwd1) . "'
@@ -131,7 +131,7 @@ if ( $userid ) {
 
 <?php if ( ! empty($zemtuGetAuthTokenMsg) ) { ?>
   <center><strong><font color=#ff0000>
-    Fehler beim Beschaffen des Zemtu-Auth-Tokens: "<?= $zemtuGetAuthTokenMsg ?>"
+    <?= $lang['zemtu_token_error'] ?>: "<?= $zemtuGetAuthTokenMsg ?>"
   </font></strong></center>
 <?php } ?>
 
@@ -167,21 +167,21 @@ if ( $userid ) {
    </TD>
  </TR>
  <?php if ( isset($zemtu->active) && ! $user_edits ) {
-	 # die Zemtu-Auth-Daten bekommt nur ein Admin zu sehen ?>
-   <!-- Leerzeile --><TR><TD>&nbsp;</TD><TD>&nbsp;</TD></TR>
+	 # Zemtu auth data is displayed to admins only ?>
+   <!-- empty row --><TR><TD>&nbsp;</TD><TD>&nbsp;</TD></TR>
    <TR>
-     <TD>Zemtu-Auth-Token:</TD>
+     <TD><?= $lang['zemtu_auth_token']?>:</TD>
      <TD><?= $row['zemtu_auth_token']
 	       ? $htmlEntit($row['zemtu_auth_token'])
-	       : '&ndash; nicht vorhanden &ndash;' ?>
+	       : $lang['not_present'] ?>
      </TD>
    </TR>
    <TR>
-     <TD>Zemtu-Passwort:</TD>
+     <TD><?= $lang['zemtu_password'] ?>:</TD>
      <TD><input type=password name=zemtu_passwd value="" maxlength=50></TD>
-     <TD><em>(nur angeben, um Auth-Token<br>erstmalig zu holen)</em></TD>
+     <TD><em>(<?= $lang['only_for_token_retrieval'] ?>)</em></TD>
    </TR>
-   <!-- Leerzeile --><TR><TD>&nbsp;</TD><TD>&nbsp;</TD></TR>
+   <!-- empty row --><TR><TD>&nbsp;</TD><TD>&nbsp;</TD></TR>
  <?php } ?>
 </TABLE>
 

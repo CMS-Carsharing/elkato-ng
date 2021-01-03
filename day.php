@@ -98,13 +98,13 @@ while ( $row = $res->fetch_row() )
   #                          [1] = The rooms type (Internal, External)
   #                          [2] = The text to display (htmlEntities processed)
 
-  # das (MRBS-Original) ist Murks, sobald Buchungen mit vielen Tagen Länge
-  # im Spiel sind, weil so das Zeitraster-Array über die gesamte Buchungsdauer
-  # und nicht nur über höchstens den aktuellen Tag aufgebaut wird (führt bei
-  # Fahrzeug-nicht-mehr-verfügbar-Dauerbuchungen zu Speicherüberlauf) ...
+  # this (MRBS original) is botch for us as soon as bookings occur which are
+  # many days long; in that case, the time raster array is built up across
+  # the whole booking duration instead of the current day only (for vehicle-
+  # no-longer-available permanent bookings, this leads to memory overflow) ...
   #for ( $t = $row[1]; ($t < $row[2]) || ($t == $row[1]); $t += $resolution )
-  # ... daher besser diese Variante, die das Array auf höchstens diesen Tag
-  # begrenzt (Korrektur am 10.07.2016)
+  # ... therefore this preferrable variant which limits the array to at most
+  # this day (corrected 2016-07-10)
   for ( $t = max($am7, $row[1]);
 	($t < min($pm7, $row[2])) || ($t == $row[1]);
 	$t += $resolution )
@@ -189,8 +189,7 @@ else
     echo "<td class=\"red\"><a href=day.php$club_url$area_url$date_url&timetohighlight=$t>" . date('H:i', $t) . '</a></td>';
     
     # Loop through the list of rooms we have for this area
-    # nicht mehr ab PHP 7.2
-    #while ( list($key, $room) = each($rooms ) )
+    #while ( list($key, $room) = each($rooms ) ) # no longer as of PHP 7.2
     foreach ( $rooms as $key => $room )
     {
       if ( isset($today[$room][$t][0]) )

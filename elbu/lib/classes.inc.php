@@ -1,38 +1,38 @@
 <?php
 
 #
-# für Hashes/Collections auf Objektbasis, die
-#   - (wie Arrays) bei nichtexistenten Attributen fehlerfrei den Leerwert
-#     zurückliefern (also v.a. für Sammlungen von Eigenschaften mit
-#     dezentral verwalteten Defaultwerten)
-#   - (wie Arrays) string-interpolierbar sind
-#   - (gegenüber Arrays) syntaktisch gezuckert sind (Namensangabe ohne
-#     Anführungszeichen)
+# for hashes/collections based on objects which
+#   - (like arrays) successfully return the empty value for nonexistent
+#     attributes (i.e., especially for collections of properties with
+#     default values maintained decentrally)
+#   - (like arrays) are string-interpolatable
+#   - (as opposed to arrays) are syntactically sugared (name specification
+#     without quotation marks)
 #
 class clHash {
-  # fehler- und warnungsfrei nichtexistente Attribute abfragen -> ergeben NULL
-  # (Argument "string $name" - wie im PHP-Manual vorgegeben - anstatt nur
-  # "$name" bringt Fehler "Argument 1 passed to clHash::__get() must be an
-  # instance of string, string given"; vgl. dazu
+  # query nonexistent attributes error and warning-free -> yield NULL
+  # (argument "string $name"--as prescribed in the PHP manual--instead of
+  # "$name" only yields error "Argument 1 passed to clHash::__get() must be an
+  # instance of string, string given"; see
   # https://forums.phpfreaks.com/topic/94986-solved-must-be-an-instance-of-string-string-given-wait-what/)
   public function __get($name) { return NULL; }
 
-  # beim Instanziieren ggf. gegebenes Werte-Hash einarbeiten
+  # if present, incorporate given value hash on instantiation
   function __construct(array $data = [])  { $this->setValues($data); }
 
-  # gegebenes Werte-Hash einarbeiten
+  # incorporate given value hash
   public function setValues(array $data) {
     foreach ( $data as $name => $value ) $this->$name = $value;
   }
 } # class clHash
 
 #
-# Variante, die direkten Zugriff nur auf existente Attribute erlaubt
-#   - analog zu Strukturen in C, ABAP u.a.m.
-#   - z.B. für DB-Abfrageergebnisse mit bekannter Spaltenzusammenstellung
+# variant allowing direct access to existent attributes only
+#   - analoguous to structures in C, ABAP, etc.
+#   - e.g., for DB query results with known column set
 #
 class clHashStrict extends clHash {
-  # nichtexistente Attribute abfragen -> Fehler statt Default-Notice
+  # query nonexistent attributes -> error instead of default notice
   public function __get($name) {
     trigger_error("undefined object attribute \"$name\"", E_USER_ERROR);
   }
@@ -41,8 +41,8 @@ class clHashStrict extends clHash {
 
 
 #
-# auf halbem Weg steckengebliebener Ansatz zur "Objektisierung" von Stammdaten;
-# bisher nur Echtzeit-Backup von Änderungen implementiert
+# halfway stuck attempt to "objectize" master data;
+# as of now, only realtime backup of changes is implemented this way
 #
 abstract class clDataObject
 {
@@ -61,15 +61,15 @@ abstract class clMasterData extends clDataObject
     $retVal = '';
     
     foreach ( $this->oaObjData as $fieldName => $fieldValue ) {
-      # Wenn nur Änderungen gezeigt werden sollen (<- $prevValues ist gegeben),
-      # Feld nur zeigen, wenn gegenüber vorher geändert
+      # if changes shall be displayed only (<- $prevValues is given),
+      # display field if changed against before only
       if ( ! isset($prevValues) or
 	   $fieldValue <> $prevValues->oaObjData[$fieldName] )
-	# diese Unterscheidung ist nur für clUser relevant
+	# this distinction is relevant for clUser only
 	if ( $fieldName == 'password' ) {
 	  if ( isset($prevValues) )
 	    $retVal .= "$fieldName => --changed--\n";
-	  # andernfalls: Passwort in Datensatz-Vollanzeige nicht zeigen
+	  # otherwise: do not display password in dataset full view
 	} else
 	  $retVal .= "$fieldName => $fieldValue\n";
     }

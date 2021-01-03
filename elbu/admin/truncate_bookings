@@ -6,20 +6,20 @@ set -e
 ELBU_BASEDIR="`readlink -m $0/../..`"
 . "$ELBU_BASEDIR/admin/db.conf"
 
-# Überschriftzeilen für Ausgabetabelle (s.u.)
+# headlines for output table (see below)
 echo 'Dropping booking data:'
 echo
 echo 'club            bookings       retention time'
 echo '           total   old  left   (cal. months)'
 echo '---------------------------------------------'
 
-# es wäre leichter, alle Gruppen in einem Aufwasch zu behandeln; die folgende
-# Schleife ermöglicht dagegen die Ausgabe einer kurzen Statistik je Gruppe
+# handling all clubs in one run would be easier; the following loop, however,
+# enables displaying brief statistics about each club
 for CLUB in $CLUBS; do
-  # Standard-Haltedauer
+  # standard retention period
   KEEPMONTHS=6
   
-  # Haltedauer dieser Gruppe, sofern explizit definiert
+  # retention period for this club, if specified explicitly
   CLUB_CONFIG_FILE="$CONFDIR/clubs/$CLUB-admin.sh"
   test -f "$CLUB_CONFIG_FILE" && . "$CLUB_CONFIG_FILE"
   
@@ -28,7 +28,7 @@ for CLUB in $CLUBS; do
   WHERE_TIME="end_time < unix_timestamp(concat(period_add($THISPERIOD,
 							  -$KEEPMONTHS), '01'))"
 
-  # Altbuchungen löschen; dazu die Anzahl vorher, nachher und gelöschte erfassen
+  # delete old bookings; retrieve numbers before, after, and deleted
   (mysql -u $DBUSER --password=$DBUSERPWD $DBNAME <<EOT
      select count(*) as 'total' $FROM_WHERE_CLUB;
      select count(*) as 'old'   $FROM_WHERE_CLUB and $WHERE_TIME;
@@ -36,10 +36,10 @@ for CLUB in $CLUBS; do
      select count(*) as 'left'  $FROM_WHERE_CLUB;
      exit
 EOT
-  # der Datenbankbefehl gibt die drei Buchungszahlen mit ihren Überschriften
-  # auf jeweils eigenen Zeilen aus; die Zahlen in Shell-Variablen einfangen ...
+  # the database command returns the three booking counters with headlines
+  # as separate lines each; catch these numbers in shell variables ...
   ) | grep -oP '\d+' | (tr '\n' ' '; echo) | while read TOTAL OLD LEFT; do
-    # ... und tabellarisch ausgeben (passend zur obigen Überschrift)
+    # ... and output table-wise (fitting to the headlines above)
     printf '%-10s %5d %5d %5d   %14d\n' \
 	    $CLUB $TOTAL $OLD $LEFT $KEEPMONTHS
   done

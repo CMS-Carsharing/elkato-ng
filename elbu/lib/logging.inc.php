@@ -101,13 +101,13 @@ function logmsg($type, $level, $msg)
 }
 
 
-# Protokollierung jedweder Beendigung des Skripts,
-# ob regul‰r, durch Benutzerabbruch oder PHP-Timeout
+# logging each and every script exit--regularly, by user canceling or
+# PHP timeout
 function exit_and_log()
 {
-  # ermitteln, ob Skript irregul‰r beendet wurde
+  # find out whether script terminated irregularly
   switch ( connection_status() ) {
-    case 0:  $statusNote = '';                          break; # normal beendet
+    case 0:  $statusNote = ''; break; # terminated normally
     case 1:  $statusNote = 'client connection aborted'; break;
     default: $statusNote = 'script timeout reached';
   }
@@ -117,7 +117,7 @@ function exit_and_log()
   exit;
 }
 
-# Aktivierung der Beendigungsprotokollierung
+# activating the exit logging
 register_shutdown_function('exit_and_log');
 
 
@@ -315,7 +315,7 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
   # collect actions actually changing data for real-time backup
   if ( $oData )
     switch ( $activity ) {
-      # diese Auflistung nochmal durchsehen, was wirklich vorkommt
+      # todo: review this listing again about what ever occurs really
       case 'view': # these do not ...
       case 'edit': # ... change any data
 	break;
@@ -380,7 +380,7 @@ function flush_realtime_backup() {
 			preg_replace('/^/m', '  ',
 				     $oData->writeRealtimeBackup($oPrefValues));
   
-	# Ursprungsdatensatz f¸r ƒnderungsanzeige bei 'changeafter' merken
+	# memorize the source record for change display at 'changeafter'
 	if ( $data_record['action'] == 'changebefore' ) $oPrefValues = $oData;
       }
       else { # should not happen
@@ -531,7 +531,7 @@ function flush_realtime_backup() {
 	      CURLOPT_SSL_VERIFYPEER => FALSE,
 	      CURLOPT_SSL_VERIFYHOST => FALSE,
 	      #CURLOPT_HEADERFUNCTION => 'curlResponseHeaderCallback',
-	      # verm. ¸berfl¸ssig, wenn CURLOPT_POSTFIELDS gegeben
+	      # presumably unneeded if CURLOPT_POSTFIELDS specified
 	      CURLOPT_POST           => TRUE,
 	      CURLOPT_POSTFIELDS     =>
 		array('data[Ride][xml]' => $bookingXml)));
@@ -564,12 +564,14 @@ function flush_realtime_backup() {
   
       if ( isset($curlErrmsg) ) {
 	# prepare error information message
+        # (TODO: reasonable language choice with regard to the error mail
+        # recipient; simplest default: english only)
 	$mail_body =
-	  "Bei der ‹bertragung von Buchungsdaten nach\n" .
+	  "Bei der √úbertragung von Buchungsdaten nach\n" .
 	  "  $external_booking_system[url]\n" .
 	  "ist soeben folgender Fehler aufgetreten:\n\n" .
 	  $curlErrmsg .
-	  "\n\n‹bertragene XML-Daten:\n\n" .
+	  "\n\n√úbertragene XML-Daten:\n\n" .
 	  $bookingXml;
 	if ( $errmsgIncludeResponse )
 	  $mail_body .= "\n\nAntwort auf den HTTP-Request" .

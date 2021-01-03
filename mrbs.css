@@ -54,11 +54,11 @@ TD.white {background-color:#FFFFFF;}
 .calendar        { border: 0px; font-size: 11px; }
 .calendarHeader  { border: 0px; font-size: 13px; }
 
-/* Maus-Hervorhebung der aktuellen Kalenderzeile:
-   normale Browser können dies so */
+/* mouse-over highlighting for the current calendar row:
+   normal browsers do it this way */
 tr.weekrow:hover { background-color: #ccccdd; }
 
-/* dies hier braucht und kann nur der IE - grrr ... */
+/* this is needed by IE only - grrr ... */
 tr.weekrow {
   hover:expression(
     this.onmouseover = new Function("this.style.background = '#ccccdd';"),

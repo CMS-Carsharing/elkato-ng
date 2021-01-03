@@ -54,6 +54,7 @@ $lang['seconds_abbr']       = 'Sek.';
 $lang['minutes_abbr']       = 'Min.';
 $lang['hours_abbr']         = 'Std.';
 $lang['days_abbr']          = 'Tg.';
+$lang['time_spec_invalid']  = 'Zeitangabe "&1" ung&uuml;ltig';
 
 # Used in trailer.inc.php
 $lang['viewday']            = 'Zeige Tag';
@@ -61,6 +62,8 @@ $lang['viewweekfrom']       = 'Zeige Woche ab';
 
 # Used in show_booking.inc.php, edit_entry.php, edit_entry_handler.php,
 # partially in admin.php, edit_area_room.php, advanced_search.php, search.php
+$lang['leave_page_warning'] =
+    'Wenn Sie die Seite jetzt verlassen, wird die Buchung NICHT gespeichert!';
 $lang['created_hd']         = 'Erstellt / zuletzt ge&auml;ndert';
 $lang['description']        = 'Beschreibung';
 $lang['booking_no']         = 'Buchungs-Nr.';
@@ -79,18 +82,18 @@ $lang['booking_replaced']   = 'Buchung wurde ersetzt';
 $lang['display_order']      = 'Sortiernummer';
 $lang['bg_color']           = 'Hintergrundfarbe';
 $lang['fg_color']           = 'Schriftfarbe';
-$lang['hover_color']        = 'Schriftfarbe für Hervorhebung';
+$lang['hover_color']        = 'Schriftfarbe f&uuml;r Hervorhebung';
 $lang['color_explanation']  =
    '(HTML-Farbangaben, z.B.&nbsp;"ff0000" f&uuml;r rot,<br>'.
    'f&uuml;r Darstellung des Namens in der Kalendersicht;<br>'.
    'keine Angabe = Standardfarben)';
-$lang['area_font_spacing']  = 'Schrifttyp für Ressourcennamen';
+$lang['area_font_spacing']  = 'Schrifttyp f&uuml;r Ressourcennamen';
 $lang['font_spacing_p']     = 'proportional';
 $lang['font_spacing_m']     = 'feste Breite';
 $lang['area_resname_align'] = 'Ausrichtung der Ressourcennamen';
-$lang['align_l']            = 'linksbündig';
+$lang['align_l']            = 'linksb&uuml;ndig';
 $lang['align_c']            = 'zentriert';
-$lang['align_r']            = 'rechtsbündig';
+$lang['align_r']            = 'rechtsb&uuml;ndig';
 $lang['not_available']      = '&ndash;&nbsp;nicht verf&uuml;gbar&nbsp;&ndash;';
 $lang['i_accept']           = 'Ich akzeptiere';
 $lang['usage_hints_link']   = 'Was ist bei der Quernutzung zu beachten?';
@@ -135,6 +138,13 @@ $lang['save_msg1']        = 'Buchung ';
 $lang['save_msg2']        = $lang['chg_save_msg2'];
 $lang['bookmsg_canc']     = 'storniert';
 $lang['bookmsg_cancfee']  = 'Stornogeb&uuml;hr';
+
+
+# used in zemtu.inc.php
+$lang['curl_error']       = 'cURL-Fehler &1: &2';
+$lang['http_error']       = 'HTTP-Fehler &1: &2';
+$lang['no_zemtu_id']      = 'Keine Buchungs-ID in "&1"';
+$lang['response_no_token'] = 'Konnte Token nicht aus HTTP-Response extrahieren';
 
 
 switch ( basename($_SERVER['PHP_SELF']) ) {
@@ -187,8 +197,11 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['cancelinfo_hd']      = 'Information &uuml;ber Buchungs-Stornierung';
     $lang['changeinfo_hd']
       = 'Stornogeb&uuml;hren durch Buchungs-Korrektur';
-    $lang['view_detail']      = 'Buchung: Detailansicht';
+    $lang['view_detail']        = 'Buchung: Detailansicht';
     $lang['editentry']          = 'Buchung &auml;ndern';
+    $lang['zemtu_not_editable']
+      = 'Bei Autos mit Bordcomputer derzeit leider noch nicht m&ouml;glich ' .
+        '&ndash; bitte stattdessen l&ouml;schen und neu anlegen!';
     $lang['deleteentry']        = 'Buchung l&ouml;schen (stornieren)';
     $lang['confirmdel']
       = "Sind Sie sicher,\\ndass Sie diese Buchung\\n" .
@@ -202,15 +215,28 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
 		'dass sie im Rahmen der regelm&auml;&szlig;en ' .
 		"Altdatenentsorgung gel&ouml;scht wurde.\n" .
 	"    <li>Die Buchungsnummer wurde noch nicht vergeben.\n" .
-
 	'</ul>';
-    $lang['cancel_info_can1'] =
-    $lang['cancel_info_rep1']
-      = 'Diese Buchung wurde innerhalb der Karenzzeit von';
-    $lang['cancel_info_can2'] = 'storniert';
-    $lang['cancel_info_rep2'] = 'durch eine korrigierte Buchung ersetzt';
-    $lang['cancel_info']      = ', weswegen m&ouml;glicherweise ' .
-				'Stornogeb&uuml;hren f&auml;llig werden.';
+    $lang['cancel_fee_info_header']
+      = 'Stornogeb&uuml;hrenpflicht (derzeitiger Stand)';
+    $lang['cancel_fee_info_from_hd']     = 'Von';
+    $lang['cancel_fee_info_to_hd']       = 'bis';
+    $lang['cancel_fee_info_status_hd']   = 'Status/&Uuml;berdeckungen';
+    $lang['cancel_fee_info_duration_hd'] = 'geb.-pfl. Dauer';
+    $lang['cancel_fee_info_no_overlap']  = 'keine &Uuml;berdeckungen';
+    $lang['cancel_fee_info_not_billable']
+      = 'geb&uuml;hrenfrei, da nach Stornofrist';
+    $lang['cancel_fee_info_total_hd']    = 'Gesamt';
+    $lang['cancel_info']
+      = 'Diese Buchung wurde innerhalb der Karenzzeit von &2 &1, ' .
+        'weswegen m&ouml;glicherweise Stornogeb&uuml;hren f&auml;llig werden.';
+    $lang['cancel_info_cancelled'] = 'storniert';
+    $lang['cancel_info_replaced']  = 'durch eine korrigierte Buchung ersetzt';
+    break;
+
+  case 'del_entry.php':
+    $lang['no_zemtu_token']        = 'Nutzer &1 hat kein Zemtu-Auth-Token';
+    $lang['zemtu_deletion_failed'] = 'Zemtu-Buchung &1 konnte nicht ' .
+                                     'gel&ouml;scht werden:';
     break;
 
   case 'edit_entry_handler.php':
@@ -220,10 +246,12 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
 	'Versuchen Sie es in wenigen Augenblicken nochmal.';
     $lang['conflict']
       = 'Buchung st&ouml;&szlig;t auf folgende Terminkonflikte:';
+    $lang['old_id_invalid']       = 'alte Buchungsnummer &1 ung&uuml;ltig';
     $lang['room_invalid']
       = 'Bitte ' . ($club == 'vat' ? 'eine g&uuml;ltige Ressource'
 				   : 'ein g&uuml;ltiges Fahrzeug') .
 	' ausw&auml;hlen';
+    $lang['user_invalid']         = 'Ung&uuml;ltiger Nutzer: "&1"';
     $lang['start_invalid']        = 'Das Anfangsdatum ist ung&uuml;ltig';
     $lang['end_invalid']          = 'Das Enddatum ist ung&uuml;ltig';
     $lang['start_end_equal']      = 'Anfangs- und Endezeit sind gleich';
@@ -256,8 +284,12 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['confirm_booking_long']
       = 'Ja, ich bin sicher. Zu lange Buchung trotzdem akzeptieren';
     $lang['number_assignment_failed']
-      = 'Es konnte keine Nummer für die Buchung reserviert werden. ' .
+      = 'Es konnte keine Nummer f&uuml;r die Buchung reserviert werden. ' .
 	'Versuchen Sie es in wenigen Augenblicken nochmal.';
+    $lang['zemtu_booking_failed']
+      = 'Zemtu-Buchung konnte nicht angelegt werden';
+    $lang['storing_zemtu_booking_number_failed']
+      = 'Zemtu-Buchungs-ID &1 konnte nicht in Buchung &2 vermerkt werden';
    /*
     * obsolet
     *
@@ -310,9 +342,11 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['priv_bookers']       = 'Privilegierte Bucher';
     $lang['cross_booking_allowed']
       = 'Quernutzung erlaubt f&uuml;r andere CSO(s)';
-    # anscheinend setzt PHP den Umlaut im mailto:-URL selbsttätig
-    # in den richtigen URL-Character-Code um -> gut
-    $lang['change_req_subj']    = 'Änderungswunsch';
+    # Subject fÃ¼r Ã„nderungswunsch-mailto-Link: Umlaut darin UTF-8-, dann
+    # URL-codiert - so setzen es die meisten aktuellen Mail-Clients richtig um
+    # TODO: URL-Encoding noch nicht hier, sondern im PHP-Programm der Seite,
+    # die den Link ausgibt
+    $lang['change_req_subj']    = '%C3%84nderungswunsch';
     #$lang['change_req_subj']    = 'Aenderungswunsch';
     $lang['change_req']         = '&Auml;nderungswunsch';
     $lang['cs_communication']   = 'Kommunikationsdaten';
@@ -345,12 +379,26 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['add_room']             = "$car hinzuf&uuml;gen";
     break;
 
+  case 'add.php':
+  case 'add_user.php':
+    $lang['enter_name_first']     = 'Bitte zuerst einen Namen eingeben!';
+    break;
+
+  case 'admin_infolink.php':
+    $lang['timestamp_set']        = 'Zeitpunkt gesetzt';
+    $lang['prev_msg_at']          = 'Letzte Info-Nachricht von:';
+    $lang['set_timestamp_to_now'] = 'Zeitpunkt der letzten Nachricht ' .
+                                    'auf "jetzt" setzen';
+    break;
+
   case 'edit_area_room.php':
     $lang['edit_area_room_hd']
       = ($club == 'vat' ? 'Bereichs- oder Ressourcenbeschreibung'
 			: 'Bereichs- oder Fahrzeugbeschreibung') . 
 	' bearbeiten';
     $lang['info_url']             = 'Info-URL';
+    $lang['zemtu_id']             = 'Zemtu-ID';
+    $lang['with_obc_only']        = 'nur f&uuml;r Autos mit Borcomputer';
     $lang['edit_area']            = 'Bereich bearbeiten';
     $lang['edit_room']            = "$car bearbeiten";
     $lang['change']               = '&Auml;ndern';
@@ -387,6 +435,8 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
 
   case 'edit_user.php':
     $lang['edit_user']            = 'Nutzer bearbeiten';
+    $lang['demo_password_unchangeable']
+      = 'Demo-Passw&ouml;rter k&ouml;nnen nicht ge&auml;ndert werden';
     $lang['pwd_changed']          = 'Passwort ge&auml;ndert';
     $lang['pwd_change_fail']
       = 'Passwort&auml;nderung fehlgeschlagen! ' .
@@ -398,6 +448,13 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['account']              = 'Mitgliedsnummer:';
     $lang['change']               = '&Auml;ndern';
     $lang['back_to_admin']        = 'Zur&uuml;ck zur &Uuml;bersicht';
+    $lang['zemtu_token_error']
+      = 'Fehler beim Beschaffen des Zemtu-Auth-Tokens';
+    $lang['zemtu_auth_token']     = 'Zemtu-Auth-Token';
+    $lang['not_present']          = '&ndash; nicht vorhanden &ndash;';
+    $lang['zemtu_password']       = 'Zemtu-Passwort';
+    $lang['only_for_token_retrieval']
+      = 'nur angeben, um Auth-Token<br>erstmalig zu holen';
     break;
 
   case 'del_user.php':
@@ -544,6 +601,20 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'Daten der Erzeugung/&Auml;nderung/Stornierung anzeigen';
     $lang['search_number_hd']   = 'Suchen nach einzelner Buchung';
     $lang['search_number']      = 'Buchungsnummer:';
+    break;
+
+  case 'info_link.php':
+    $lang['title']               = 'Carsharing-Buchungszentrale';
+    $lang['click_for_info_page']
+      = 'Wenn Ihr Browser Sie nicht automatisch zur Infoseite ' .
+        'weiterleitet, klicken Sie bitte <a href="&1">hier</a>.';
+    break;
+
+  case 'start.php':
+    $lang['title']               = 'Carsharing-Buchungszentrale';
+    $lang['click_for_homepage']
+      = 'Wenn Ihr Browser Sie nicht automatisch zur Buchungs-Startseite ' .
+        'weiterleitet, klicken Sie bitte <a href="&1">hier</a>.';
 }
 
 ?>

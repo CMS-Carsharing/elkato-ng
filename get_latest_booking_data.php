@@ -30,7 +30,7 @@ if ( ! $isUserAuthenticated ) {
   ?>
     <html>
       <body>
-        Anmeldung fehlgeschlagen!
+        Login failed!
       </body>
     </html>
   <?php

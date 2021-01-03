@@ -14,7 +14,7 @@ set_date_if_unset();
 if ( check_arg('change_done') )
 {
 #  if ( $room )
-#  sollte nicht mehr nötig sein ...
+#  should no longer be necessary ...
 #  {  // Get the area the room is in
 #    $sql = "SELECT * FROM `room`
 #	     WHERE club = '$club'
@@ -97,7 +97,7 @@ if ( $room )
 ?>
 
 <h3 ALIGN=CENTER><?= $lang['edit_room'] ?></h3>
-<form action="<?= $_SERVER[PHP_SELF] ?>">
+<form action="<?= $_SERVER['PHP_SELF'] ?>">
 <?= $std_input ?>
 <input type=hidden name="area" value="<?= $area      ?>">
 <input type=hidden name="room" value="<?= $row['id'] ?>">
@@ -148,10 +148,10 @@ if ( $room )
   </TR>
   <?php if ( isset($zemtu->active) ) { ?>
     <TR>
-      <TD>Zemtu-ID:</TD>
+      <TD><?= $lang['zemtu_id'] ?>:</TD>
       <TD><input type=text name=zemtu_id maxlength=5 size=5
 		 value="<?= $row['zemtu_id'] ? $row['zemtu_id'] : '' ?>">
-       <TD><em>(nur für Autos mit Borcomputer)</em></TD>
+       <TD><em>(<?= $lang['with_obc_only'] ?>)</em></TD>
     </TR>
   <?php } ?>
   <TR>
@@ -175,7 +175,7 @@ if ( $room )
 	       value="<?= $row['hover_color'] ?>">
     </TD>
   </TR>
-  <!--
+  <!-- unfinished new deactivation function
   <TR>
     <TD><?= 'Aktiv ab' ?>:</TD>
     <TD><input type=text name=active size=10 maxlength=10
@@ -248,7 +248,7 @@ if ( $area )
 ?>
 
 <h3 ALIGN=CENTER><?= $lang['edit_area'] ?></h3>
-<form action="<?= $_SERVER[PHP_SELF] ?>">
+<form action="<?= $_SERVER['PHP_SELF'] ?>">
 <?= $std_input ?>
 <input type=hidden name="area" value="<?=$row['id']?>">
 <CENTER>

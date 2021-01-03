@@ -1,7 +1,7 @@
 #! /bin/sh
 
 #
-# Löschen einer Gruppe aus allen Datenbanktabellen
+# Deleting a club from all database tables
 #
 # set paths and read DB config
 ELBU_BASEDIR="`readlink -m $0/../..`"

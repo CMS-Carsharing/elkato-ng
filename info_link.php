@@ -20,16 +20,13 @@ header("Location: $info_link");
 <html>
 
 <head>
-  <title>
-    Carsharing-Buchungszentrale
-  </title>
+  <title><?= $lang['title'] ?></title>
 </head>
 
 
 <body>
-
-Wenn Ihr Browser Sie nicht automatisch zur Infoseite
-weiterleitet, klicken Sie bitte <a href="<?= $info_link ?>">hier</a>.
-
+  <p>
+    <?= langMsg('click_for_info_page', $info_link) ?>
+  </p>
 </body>
 </html>

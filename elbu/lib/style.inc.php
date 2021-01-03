@@ -17,8 +17,8 @@ if ( ! isset($noss) ) {
   
 <META HTTP-EQUIV="Content-Type" content="text/html; charset=<?= $lang["charset"]?>">
 <?php
-  # Firefox für Android besteht hierbei auf HTTP, nicht HTTPS;
-  # dies gelegentlich als Browserabhängigkeit hier berücksichtigen
+  # for this, Firefox for Android insists on HTTP instead of HTTPS;
+  # some time, take this into account here as Browser dependency
 ?>
 <link rel="shortcut icon" href="favicon.ico">
 <!-- alle 32 Bit/Pixel, ZIP-Kompression, 72 dpi -->

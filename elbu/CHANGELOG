@@ -7,34 +7,34 @@
 
 2019-10-26
 ----------
-- unvollst‰ndige Weiterentwicklungen ausger‰umt; gesamte Systemkette wieder
+- unvollst√§ndige Weiterentwicklungen ausger√§umt; gesamte Systemkette wieder
   auf einheitlichen Stand gebracht
 - Verzeichnis ".git" vom Systemtransport ausgeschlossen
     - transport
 
 2019-09-16
 ----------
-- Unterst¸tzung f¸r PHP 7
-- Zemtu-Anbindung (funktionsf‰hig, aber noch unvollst‰ndig)
+- Unterst√ºtzung f√ºr PHP 7
+- Zemtu-Anbindung (funktionsf√§hig, aber noch unvollst√§ndig)
 
 2015-07-19
 ----------
-- PHP-Fehlermeldung "Creating default object from empty value" unterdr¸ckt
-- SQL-Fehler bei ung¸ltiger order(1,2,3)-Suchoption beseitigt
+- PHP-Fehlermeldung "Creating default object from empty value" unterdr√ºckt
+- SQL-Fehler bei ung√ºltiger order(1,2,3)-Suchoption beseitigt
     - config.inc.php
     - search.php
 
 2015-05-03
 ----------
 - Jahresauswahl in Kalender und Buchungen: immer mindestens vom vergangenen Jahr
-  bis in drei Jahren (wg. Problem, von der ersten Jahresh‰lfte aus ins
+  bis in drei Jahren (wg. Problem, von der ersten Jahresh√§lfte aus ins
   Folgejahr zu buchen)
     - functions.inc.php
 
 2015-03-01
 ----------
 - Quernutzung: Akzeptieren der Nutzungsordnung, Weitere-Hinweise-Link
-- Korrektur: DOS-Zeilenumbr¸che beim Logfile-Herunterladen auf Windows-Client
+- Korrektur: DOS-Zeilenumbr√ºche beim Logfile-Herunterladen auf Windows-Client
 - Transport-Skript mit Testmodus (Argument "-test")
     - edit_entry.php
     - print_logfile.php
@@ -52,9 +52,9 @@
 ----------
 - E-Auto-Ladezeitangabe im Echtzeit-Backup
 - E-Auto-Ladezeit im Wochenkalender farblich abgesetzt
-- Auswahlliste f¸r Quernutzungsgruppen im Kalenderkopf
-- Einschr‰nkung der Anzeigerechte mˆglich:
-  Buchungsnutzer und -beschreibung nur f¸r Nutzer selbst sichtbar
+- Auswahlliste f√ºr Quernutzungsgruppen im Kalenderkopf
+- Einschr√§nkung der Anzeigerechte m√∂glich:
+  Buchungsnutzer und -beschreibung nur f√ºr Nutzer selbst sichtbar
     - config.inc.php
     - include.inc.php
     - logging.inc.php
@@ -68,7 +68,7 @@
 
 2014-07-02
 ----------
-- Erstfassung der Ladezeitbehandlung f¸r E-Fahrzeuge
+- Erstfassung der Ladezeitbehandlung f√ºr E-Fahrzeuge
     - edit_entry.php
     - edit_entry_handler.php
     - print_report.php
@@ -81,13 +81,13 @@
 
 2014-05-29
 ----------
-- Stunden-Buchungsraster mˆglich
+- Stunden-Buchungsraster m√∂glich
     - week.php
     - img/*3600*.gif
 
 2014-04-19
 ----------
-- Fehlerkorrektur: Suche mit Eingrenzung des Anlege-/ƒnderungsdatums
+- Fehlerkorrektur: Suche mit Eingrenzung des Anlege-/√Ñnderungsdatums
   ergab immer leere Treffermenge
 - Datenbank-Backup senden/importieren: uudecode/-encode durch base64 ersetzt
     - search.php
@@ -97,12 +97,12 @@
 2014-03-18
 ----------
 - Fehlerkorrektur: Nutzer mit Tabulatorzeichen im Namen
-  lieﬂen sich nicht lˆschen
+  lie√üen sich nicht l√∂schen
     - del_user.php
 
 2014-01-15
 ----------
-- Lˆschung alter Buchungsdaten mit fest vorgegebener, aber je Gruppe
+- L√∂schung alter Buchungsdaten mit fest vorgegebener, aber je Gruppe
   individuell definierbarer Haltefrist
 - Anschluss an externes Mitfahrzentrale-System, je Gruppe zuschaltbar;
   erster Prototyp
@@ -112,8 +112,8 @@
 
 2013-12-29
 ----------
-- mailto:-Link f¸r ƒnderungswunsch: Subject um Gruppenk¸rzel erweitert,
-  Umlaut in "ƒnderungswunsch" richtig behandelt
+- mailto:-Link f√ºr √Ñnderungswunsch: Subject um Gruppenk√ºrzel erweitert,
+  Umlaut in "√Ñnderungswunsch" richtig behandelt
 - Suchergebnisliste mit Dauer-Angabe sowie Von- und Bis-Angabe mit
   Wochentag
     - admin_index.php
@@ -125,8 +125,8 @@
 2013-11-28
 ----------
 - Fehler im Aktionsprotokoll korrigiert: Bereichsname fehlte in
-  Bereichs-Lˆschzeilen
-- Echtzeit-Backup von Admin-Aktionen eingef¸hrt
+  Bereichs-L√∂schzeilen
+- Echtzeit-Backup von Admin-Aktionen eingef√ºhrt
     - include.inc.php
     - logging.inc.php
     - classes.inc.php
@@ -141,7 +141,7 @@
 2013-11-14
 ----------
 - Problem mit Kalenderdarstellung von Buchungen behoben, die genau
-  am Sommerzeitende enden; Lˆsung: Wochensicht zeigt jetzt die wirklichen
+  am Sommerzeitende enden; L√∂sung: Wochensicht zeigt jetzt die wirklichen
   Stunden jedes Tages, also am Sommerzeitanfang und -ende 23 bzw. 25 Stunden
     - week.php
     - timerow1800dststart.gif
@@ -153,9 +153,9 @@
 
 2013-10-13
 ----------
-- Fehler im Aktionsprotokoll korrigiert: Lˆsch- und Storno-Zeilen
-  enthielten leeren Ressourcennamen sowie ƒnderungsdatum
-- Echtzeit-Backup von Buchungsaktionen eingef¸hrt
+- Fehler im Aktionsprotokoll korrigiert: L√∂sch- und Storno-Zeilen
+  enthielten leeren Ressourcennamen sowie √Ñnderungsdatum
+- Echtzeit-Backup von Buchungsaktionen eingef√ºhrt
     - edit_entry_handler.php
     - del_entry.php
     - mrbs_sql.inc.php
@@ -167,31 +167,31 @@
 ----------
 - programminterne Umbauten
     - Umstellung auf MySQLi-Interface
-    - Vorbereitung auf PHP 5.4.0: ƒnderung des Default-Encoding f¸r
+    - Vorbereitung auf PHP 5.4.0: √Ñnderung des Default-Encoding f√ºr
       htmlentities()
     - Beseitigung aller PHP-Shorttags
     - paar kleine sonstige Korrekturen
-- "versteckte" Bereiche in Buchungs-Ressourcenauswahl unterdr¸ckt
+- "versteckte" Bereiche in Buchungs-Ressourcenauswahl unterdr√ºckt
 - Fehler in der Einfach-Suche korrigiert: Suchergebnis enthielt passende
   Buchungen aller Gruppen
     - fast alle Dateien
 
 2013-06-26
 ----------
-- Abrechnung f¸r Quernutzung: optional Kontonummer der Nutzergruppe
+- Abrechnung f√ºr Quernutzung: optional Kontonummer der Nutzergruppe
   anstelle der des Quernutzers
     - print_report.php
 
 2013-01-18
 ----------
-- nur noch ein Tabellensatz f¸r alle Gruppen statt eines Tabellensatzes
+- nur noch ein Tabellensatz f√ºr alle Gruppen statt eines Tabellensatzes
   je Gruppe
     - fast alle Dateien
 
 2013-01-13
 ----------
-- Nummernverwaltung f¸r Buchungen, Bereiche und Ressourcen produktiv
-- Buchungsbeschreibung: maximale L‰nge = 80
+- Nummernverwaltung f√ºr Buchungen, Bereiche und Ressourcen produktiv
+- Buchungsbeschreibung: maximale L√§nge = 80
     - add.php
     - edit_entry.php
     - mrbs_sql.inc.php
@@ -199,10 +199,10 @@
 
 2013-01-06
 ----------
-- allgemeiner Sperrmechanismus f¸r Datenbank-Aktionen eingef¸hrt
-- Sperrmechanismus auf Einf¸gen von Buchungen angewendet
-- Nummernverwaltung eingef¸hrt
-- Vorbereitung der Nummernverwaltung f¸r Buchungen, Bereiche und Ressourcen:
+- allgemeiner Sperrmechanismus f√ºr Datenbank-Aktionen eingef√ºhrt
+- Sperrmechanismus auf Einf√ºgen von Buchungen angewendet
+- Nummernverwaltung eingef√ºhrt
+- Vorbereitung der Nummernverwaltung f√ºr Buchungen, Bereiche und Ressourcen:
   verwaltete Nummern werden parallel abgerufen, aber noch nicht angewendet
     - add.php
     - edit_entry_handler.php
@@ -215,8 +215,8 @@
 
 2013-01-01
 ----------
-- Magic Quotes, addslashes, stripslashes aufger‰umt
-- admin_users.php gelˆscht (identisch mit user_admin.php, nirgends benutzt)
+- Magic Quotes, addslashes, stripslashes aufger√§umt
+- admin_users.php gel√∂scht (identisch mit user_admin.php, nirgends benutzt)
 - exit_and_log() zu impliziter Beendigungsroutine umfunktioniert;
   explizite exit_and_log()-Aufrufe ausgebaut
 - Superuser separat von echtem User
@@ -229,12 +229,12 @@
 
 2012-10-14
 ----------
-- Fehlerkorrektur: falsche Erfassung der ‹berdeckungszeiten, wenn von
-  zwei ¸berdeckenden Buchungen eine sowohl sp‰ter beginnt als auch fr¸her
+- Fehlerkorrektur: falsche Erfassung der √úberdeckungszeiten, wenn von
+  zwei √ºberdeckenden Buchungen eine sowohl sp√§ter beginnt als auch fr√ºher
   endet als die andere
-- neue Stornoregel (zuschaltbar): Berechnung der Stornogeb¸hrenpflicht
+- neue Stornoregel (zuschaltbar): Berechnung der Stornogeb√ºhrenpflicht
   endet nach Ablauf der Stornofrist - nicht mehr bis zum Ende der Buchung,
-  falls dieses sp‰ter liegt
+  falls dieses sp√§ter liegt
     - print_report.php
     - admin_index.php
     - config.inc.php
@@ -247,8 +247,8 @@
 2011-10-12
 ----------
 - Buchung-Speichern-Link nach erstem Klick ausgeblendet (perJavaScript);
-  vermeidet f‰lschliche Konfliktmeldung bei Doppelklick
-- Formatwahl f¸r Ressourcennamen im Wochenkalender: Fonttyp, Ausrichtung, Farben
+  vermeidet f√§lschliche Konfliktmeldung bei Doppelklick
+- Formatwahl f√ºr Ressourcennamen im Wochenkalender: Fonttyp, Ausrichtung, Farben
     - edit_area_room.php
     - edit_entry_handler.php
     - functions.inc.php
@@ -260,10 +260,10 @@
 
 2011-01-18
 ----------
-- Fehlerkorrektur: Anmeldename mit anh‰ngenden Leerzeichen
+- Fehlerkorrektur: Anmeldename mit anh√§ngenden Leerzeichen
 - Fehlerkorrektur: ISO/UTF-Problem mit Nicht-ASCII-Zeichen in
   Basic-Authentication-Daten
-- Maximale Passwortl‰nge 16 --> 50
+- Maximale Passwortl√§nge 16 --> 50
     - auth_sql.inc.php
     - mrbs_auth.inc.php
     
@@ -283,7 +283,7 @@
 
 2010-10-18
 ----------
-- Wochenkalenderzeilen-Hervorhebung beim Maus-‹berfahren
+- Wochenkalenderzeilen-Hervorhebung beim Maus-√úberfahren
     - mrbs.css
     - week.php
 
@@ -293,12 +293,12 @@
 - PHP-Shorttag entfernt
     - functions.inc.php
 
-- neuer Konfig-Parameter $report_line_sep, um browserunabh‰ngig
-  betriebssystemspezifische Zeilentrenner f¸r Buchungsdatei vorzuw‰hlen
+- neuer Konfig-Parameter $report_line_sep, um browserunabh√§ngig
+  betriebssystemspezifische Zeilentrenner f√ºr Buchungsdatei vorzuw√§hlen
     - config.inc.php
     - print_report.php
 
-- Bereichszuordnung einer Ressource ‰nderbar
+- Bereichszuordnung einer Ressource √§nderbar
     - edit_area_room.php
     - lang.{de,en}
 
@@ -308,7 +308,7 @@
 
 2008-03-14
 ----------
-- Fehler bei "Zur¸ck zur letzten Seite"-Links behoben
+- Fehler bei "Zur√ºck zur letzten Seite"-Links behoben
     - mrbs_auth.inc.php
     - edit_entry.php
     - view_entry.php
@@ -316,11 +316,11 @@
 
 2008-03-04
 ----------
-- Problem mit CR-Zeilenumbr¸chen in Buchungsdatei beseitigt
+- Problem mit CR-Zeilenumbr√ºchen in Buchungsdatei beseitigt
   (nicht mehr globale Variable HTTP_USER_AGENT)
     - functions.inc.php
 
-- Fehler bei R¸cksprung aus Buchungsbearbeitung in Kalender behoben
+- Fehler bei R√ºcksprung aus Buchungsbearbeitung in Kalender behoben
   (retarea-Parameter; Behandlung von "area=" im Query-String)
     - functions.inc.php
     - edit_entry.php
@@ -330,13 +330,13 @@
 2008-02-27
 ----------
 - Darstellung deutscher Wochentagsnamen korrigiert (nicht mehr globale
-  Variable HTTP_ACCEPT_LANGUAGE; systemabh‰ngige Locale-Namen)
+  Variable HTTP_ACCEPT_LANGUAGE; systemabh√§ngige Locale-Namen)
     - config.inc.php
 
 
 2008-02-25
 ----------
-- "Register_globals = Off"-f‰hig gemacht
+- "Register_globals = Off"-f√§hig gemacht
     - alle Dateien, in denen jetzt check_arg() vorkommt
 
 - Aktiv- und Inaktivdatums-Eingabefelder wieder verborgen
@@ -351,7 +351,7 @@
     - week_day.inc.php
     - week.php
 
-- Button "Speichern" beim Buchungbearbeiten durch "Weiter zur Best‰tigung"
+- Button "Speichern" beim Buchungbearbeiten durch "Weiter zur Best√§tigung"
   ersetzt
     - edit_entry.php
 
@@ -368,15 +368,15 @@
 
 2006-09-11
 ----------
-- Vergleichszeit f¸r "Buchung in Vergangenheit"-Warnungen von "time()"
-  in "$now" ge‰ndert
+- Vergleichszeit f√ºr "Buchung in Vergangenheit"-Warnungen von "time()"
+  in "$now" ge√§ndert
     - edit_entry_handler.php
 
-- Ab irgendwann (PHP-Update?) wurden Tages- und Monatsabk¸rzungen immer
-  englisch angezeigt. Lˆsung: Locale-Werte: English -> en_US, German -> de_DE
+- Ab irgendwann (PHP-Update?) wurden Tages- und Monatsabk√ºrzungen immer
+  englisch angezeigt. L√∂sung: Locale-Werte: English -> en_US, German -> de_DE
     - config.inc.php
 
-- In Admin-‹bersicht, Systemdaten-Liste: Servername und Uhrzeit erg‰nzt
+- In Admin-√úbersicht, Systemdaten-Liste: Servername und Uhrzeit erg√§nzt
     - admin_index.php
 
 
@@ -392,7 +392,7 @@
     - logging.inc.php
 
 - Reportformat "VAT neu" bei selektierter Ressource dem Format bei
-  nicht gew‰hlter Ressource ("Alle Ressourcen") angeglichen
+  nicht gew√§hlter Ressource ("Alle Ressourcen") angeglichen
   (mit Ress.-Name und Nummer)
     - print_report.php
 
@@ -408,11 +408,11 @@
 
 2005-04-11
 ----------
-- Schriftgrˆﬂe des Gruppennamens im Seitenkopf = 14pt
+- Schriftgr√∂√üe des Gruppennamens im Seitenkopf = 14pt
     - functions.inc.php
 
-- Paﬂwort-Bug (Anf¸hrungszeichen + Backslash gehen nicht) repariert;
-  stripslashes() bei Paﬂwort‰nderung sowie bei Abfrage via mod_php
+- Pa√üwort-Bug (Anf√ºhrungszeichen + Backslash gehen nicht) repariert;
+  stripslashes() bei Pa√üwort√§nderung sowie bei Abfrage via mod_php
     - auth_sql.inc.php
     - edit_user.php
 
@@ -422,6 +422,6 @@
     - lang.en
 
 
-ƒltere Versionen
+√Ñltere Versionen
 ----------------
 -- undokumentiert --

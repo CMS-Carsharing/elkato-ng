@@ -97,7 +97,7 @@ if ( ! isset($_SESSION['last_visited']) ) {
 # bis hierher gekommen -> die Session wurde nicht gerade erst erzeugt,
 # sondern war schon gespeichert -> Cookies sind also in Betrieb
 if ( isset($_GET['check_new_session']) ) {
-  # dieser Aufruf dient nur dazu, die Funktion des Session-Cookies zu prüfen  
+  # dieser Aufruf dient nur dazu, die Funktion des Session-Cookies zu prÃ¼fen  
   # -> Seite nochmal ohne Cookie-Check-Parameter aufrufen
   unset($_GET['check_new_session']);
   $qs_separator = # geht das nicht eleganter?
@@ -111,13 +111,13 @@ if ( isset($_GET['check_new_session']) ) {
 # -> weiter mit Session-Timeout und Benutzeranmeldung
 
 function logoutAndExit($logoutMessage) {
-  # Login-Daten vergessen - nicht nötig, wenn Session gleich eh gelöscht wird
+  # Login-Daten vergessen - nicht nÃ¶tig, wenn Session gleich eh gelÃ¶scht wird
   #if ( isset($_SESSION['auth']) ) unset($_SESSION['auth']);
   
-  session_destroy(); # dies löscht die Session-Datei
-  # HIER NOCH: auf Fehler beim Session-Löschen reagieren
+  session_destroy(); # dies lÃ¶scht die Session-Datei
+  # HIER NOCH: auf Fehler beim Session-LÃ¶schen reagieren
 
-  # HIER NOCH: Session-Cookie löschen
+  # HIER NOCH: Session-Cookie lÃ¶schen
   # (s. http://de2.php.net/manual/en/function.session-destroy.php)
   
   ?>
@@ -166,25 +166,25 @@ if ( $_REQUEST['action'] == 'logout' ) # Logout verlangt
 else # kein Logout verlangt
   if ( isset($_SESSION['auth']) ) # angemeldet
     if ( $_SESSION['last_visited'] < $now - $sessionTimeout ) # Session-Timeout
-      logoutAndExit('Ihre Sitzung ist wegen längerer Inaktivität abgelaufen.');
-    else # Session noch gültig
+      logoutAndExit('Ihre Sitzung ist wegen lÃ¤ngerer InaktivitÃ¤t abgelaufen.');
+    else # Session noch gÃ¼ltig
       $_SESSION['last_visited'] = $now; # Session-Zeitstempel aktualisieren
       # (dies ist der einzige Zweig, nach dem es unten weitergeht)
   else { # nicht angemeldet -> Login-Prozedur
-    # egal, wie's ausgeht: zunächst S.-Zeitstempel aktualisieren
+    # egal, wie's ausgeht: zunÃ¤chst S.-Zeitstempel aktualisieren
     $_SESSION['last_visited'] = $now;
     if ( $_POST['auth_action'] == 'user_login' ) {
-      # Login-Daten gesendet -> Anmeldung prüfen
+      # Login-Daten gesendet -> Anmeldung prÃ¼fen
       if ( $_POST['auth_user']   == 'asdf' &&
 	   $_POST['auth_passwd'] == 'qwer' ) {
-	# Login gültig -> in Sessiondaten schreiben
+	# Login gÃ¼ltig -> in Sessiondaten schreiben
 	$_SESSION['auth'] = array('user' => $_POST['auth_user']);
 	
 	# nochmal auf aufgerufene Seite umleiten,
 	# sodass ein Browser-Refresh die POST-Daten nicht nochmal sendet
 	header("Location: $_SERVER[REQUEST_URI]");
 	exit;
-      } else # Login ungültig (aus verschiedenen Gründen ...)
+      } else # Login ungÃ¼ltig (aus verschiedenen GrÃ¼nden ...)
 	     # -> Anmeldeseite mit entsprechender Meldung erneut zeigen
 	showLoginPageAndExit('Anmeldung fehlgeschlagen');
     }
@@ -222,7 +222,7 @@ if ( isset($_POST['auth_action']) ) {
   <?php
 }
 
-# alle Anmelde- und Sessionformalitäten erledigt - jetzt geht's erst richtig los
+# alle Anmelde- und SessionformalitÃ¤ten erledigt - jetzt geht's erst richtig los
 
 ?>
 

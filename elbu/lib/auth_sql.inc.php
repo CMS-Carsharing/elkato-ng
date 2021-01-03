@@ -108,7 +108,7 @@ function authCheckGivenUser(&$user, $pass)
 
   # are we superuser?
   if ( $user == $auth['su_id'] ) {
-    # Superuser-Passwort ist per Konfiguration fest vorgegeben
+    # superuser password is specified in config file
     if ( md5($pass . $auth['su_pwd_salt']) == $auth['su_pwd_enc'] ) {
       logmsg(aut, 1, 'Superuser login succeeded.');
       logmsg(ent, 2, '<-- authCheckGivenUser(true)');
@@ -120,7 +120,7 @@ function authCheckGivenUser(&$user, $pass)
     }
   }
 
-  # kein Superuser, normale Anmeldung
+  # No superuser, normal login
   # Get user from table.
   # Apparently, the basic authentication data can be supplied either
   # ISO-8859-1 or UTF-8 encoded and we can't enforce a specific one of them.

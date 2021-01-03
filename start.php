@@ -17,16 +17,13 @@ header("Location: $loc_string");
 <html>
 
 <head>
-  <title>
-    Carsharing-Buchungszentrale
-  </title>
+  <title><?= $lang['title'] ?></title>
 </head>
 
 
 <body>
-
-Wenn Ihr Browser Sie nicht automatisch zur Buchungs-Startseite
-weiterleitet, klicken Sie bitte <a href="<?=$loc_string?>">hier</a>.
-
+  <p>
+    <?= langMsg('click_for_homepage', $loc_string) ?>
+  </p>
 </body>
 </html>

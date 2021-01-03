@@ -10,12 +10,16 @@
 # To maintain club-specific settings, create a file conf/<club>.inc.php.
 
 
-# diese PHP-Standardobjekte werden später in den verschiedenen Konfig-Dateien
-# mit Attributen gefüllt; da eine PHP-Warnung entsteht, falls die Objekte
-# dabei implizit erzeugt werden, und unser eigener Fehlerbehandler währenddessen
-# noch nicht aktiv ist, diese Objekte hier lieber vorweg explizit erzeugen,
-# um die PHP-Warnung im vorgegebenen PHP-Logfile zu unterdrücken
-# (vgl. auch http://stackoverflow.com/questions/13323993/php-5-4-disable-warning-creating-default-object-from-empty-value)
+# preparation for Unicode-based environment
+#ini_set('default_charset', 'UTF-8');
+
+
+# These PHP standard objects will be filled with attributes later on in the
+# diverse config files. Since creating such objects implicity raises a PHP
+# warning and our own error handler is not yet active at that time,
+# rather explicitly create these objects here in advance in order to
+# suppress that PHP warning in the default PHP logfile
+# (see also http://stackoverflow.com/questions/13323993/php-5-4-disable-warning-creating-default-object-from-empty-value)
 $systemInfo            = new stdClass();
 $extAccess             = new stdClass();
 $extAccess->usageCond  = new stdClass();
@@ -200,7 +204,8 @@ $info_link = FALSE;
 # Inclusion of more specific configuration files
 # (Would be nice to have a function for that recurring
 # "if ( file_exists(...) ) include ...", but that way, all config variables set
-# within the file would be local, and there's no easy way to circumvent this - alas!
+# within the file would be local, and there's no easy way to circumvent
+# this--alas!
 # The loop over the config files is only second choice but hopefully still more
 # elegant and efficient than writing out the conditional include for every file
 # separately.)

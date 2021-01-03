@@ -48,6 +48,7 @@ $lang['seconds_abbr']       = 's';
 $lang['minutes_abbr']       = 'm';
 $lang['hours_abbr']         = 'h';
 $lang['days_abbr']          = 'd';
+$lang['time_spec_invalid']  = 'Time specification "&1" invalid';
 
 # Used in trailer.inc.php
 $lang['viewday']            = 'View day';
@@ -55,6 +56,8 @@ $lang['viewweekfrom']       = 'View week from';
 
 # Used in show_booking.inc.php, edit_entry.php, edit_entry_handler.php,
 # partially in admin.php, edit_area_room.php, search.php
+$lang['leave_page_warning'] =
+               'If you leave this page now, the booking woll NOT be saved!';
 $lang['created_hd']         = 'Created / last update';
 $lang['description']        = 'Description';
 $lang['booking_no']         = 'Booking no.';
@@ -68,8 +71,8 @@ $lang['charge_to']          = 'Charging until';
 $lang['duration']           = 'Duration';
 $lang['createdby']          = 'By';
 $lang['lastupdate']         = 'When';
-$lang['booking_cancelled']  = 'Booking has been cancelled';
-$lang['booking_replaced']   = 'Booking has been replaced';
+$lang['booking_cancelled']  = 'Booking is cancelled';
+$lang['booking_replaced']   = 'Booking is replaced';
 $lang['display_order']      = 'Sort order';
 $lang['bg_color']           = 'Background color';
 $lang['fg_color']           = 'Font color';
@@ -128,6 +131,14 @@ $lang['save_msg2']          = $lang['chg_save_msg2'];
 $lang['bookmsg_canc']       = 'cancelled';
 $lang['bookmsg_cancfee']    = 'cancellation fee';
 
+
+# used in zemtu.inc.php
+$lang['curl_error']         = 'cURL error &1: &2';
+$lang['http_error']         = 'HTTP error &1: &2';
+$lang['no_zemtu_id']        = 'No booking ID in "&1"';
+$lang['response_no_token']  = 'Could not extract token from HTTP response';
+
+
 switch ( basename($_SERVER['PHP_SELF']) ) {
   case 'day.php':
     $lang['time']               = 'Time';
@@ -166,7 +177,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['not_found_msg']
       = 'The chosen booking has not been found in the database. ' .
 	'Possible reasons are:\n' .
-	'<ul><li>The booking has been cancelled or replaced without ' .
+	'<ul><li>The booking was cancelled or replaced without ' .
 		'cancellation fee.\n' .
 	'    <li>The booking lies far in the past so that it has been ' .
 		'removed during the regular deletion of old data.\n' .
@@ -179,6 +190,9 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['changeinfo_hd']      = 'Cancellation Fee Due to Booking Change';
     $lang['view_detail']        = 'Booking Detail View';
     $lang['editentry']          = 'Edit booking';
+    $lang['zemtu_not_editable']
+      = 'Regrettably, for vehicles with on-board computer not yet possible' .
+        '&mdash;please delete and create newly instead!';
     $lang['deleteentry']        = 'Delete (cancel) booking';
     $lang['confirmdel']
       = 'Are you sure you want \\nto cancel this booking?\\n\\n';
@@ -186,20 +200,32 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['not_found_msg']
       = 'The chosen booking has not been found in the database. ' .
 	'Possible reasons are:\n' .
-	'<ul><li>The booking has been cancelled or replaced without ' .
+	'<ul><li>The booking was cancelled or replaced without ' .
 		'cancellation fee.\n' .
 	'    <li>The booking lies far in the past so that it has been ' .
 		'removed during the regular deletion of old data.\n' .
 	'    <li>The booking number is not yet used.\n' .
 	'</ul>';
-    $lang['cancel_info_can1']
-      = 'This booking has been cancelled within';
-    $lang['cancel_info_rep1']
-      = 'This booking has been replaced by a new one within';
-    $lang['cancel_info_can2'] =
-    $lang['cancel_info_rep2'] = 'before it started';
+    $lang['cancel_fee_info_header']
+      = 'Cancellation fee (current status)';
+    $lang['cancel_fee_info_from_hd']     = 'From';
+    $lang['cancel_fee_info_to_hd']       = 'to';
+    $lang['cancel_fee_info_status_hd']   = 'status/overlaps';
+    $lang['cancel_fee_info_duration_hd'] = 'billable duration';
+    $lang['cancel_fee_info_no_overlap']  = 'no overlaps';
+    $lang['cancel_fee_info_not_billable']
+      = 'non-billable because after cancellation period end';
+    $lang['cancel_fee_info_total_hd']    = 'Total';
     $lang['cancel_info']
-      = '; therefore, a cancellation fee will possibly be due.';
+      = 'This booking was &1 within &2 before it started; ' .
+        'therefore, a cancellation fee will possibly be due.';
+    $lang['cancel_info_cancelled'] = 'cancelled';
+    $lang['cancel_info_replaced']  = 'replaced by a new one';
+    break;
+
+  case 'del_entry.php':
+    $lang['no_zemtu_token']        = 'User &1 does not have a Zemtu auth token';
+    $lang['zemtu_deletion_failed'] = 'Deleting Zemtu booking &1 failed:';
     break;
 
   case 'edit_entry_handler.php':
@@ -208,7 +234,9 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
 	'Please try again shortly.';
     $lang['conflict']
       = 'The new booking will conflict with the following entry(s):';
+    $lang['old_id_invalid']       = 'old booking ID &1 invalid';
     $lang['room_invalid']         = 'Please choose a valid resource';
+    $lang['user_invalid']         = 'User "&1" is invalid';
     $lang['start_invalid']        = 'Start date is invalid';
     $lang['end_invalid']          = 'End date is invalid';
     $lang['start_end_equal']      = 'Start and end time are equal';
@@ -240,8 +268,12 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['number_assignment_failed']
       = 'Reservation of a booking number failed (internal error). ' .
 	'Please try again shortly.';
+    $lang['zemtu_booking_failed']
+      = 'Zemtu booking could not be created';
+    $lang['storing_zemtu_booking_number_failed']
+      = 'Zemtu booking ID &1 could not be stored in booking &2';
    /*
-    * obsolet
+    * obsolete
     *
     $lang['concur_booking_msg']
       = 'Somebody else tried to book the resource for the same period ' .
@@ -310,8 +342,8 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
   case 'admin.php':
     $lang['administration']       = 'Administration';
     $lang['admin_area_room']      = 'Areas and resources';
-    $lang['areas']              = 'Areas';
-    $lang['rooms']              = 'Resources';
+    $lang['areas']                = 'Areas';
+    $lang['rooms']                = 'Resources';
     $lang['no_areas']             = 'No areas';
     $lang['no_rooms']             = 'No rooms';
     $lang['no_area_selected']     = 'No area selected';
@@ -321,9 +353,22 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['add_room']             = 'Add Resource';
     break;
 
+  case 'add.php':
+  case 'add_user.php':
+    $lang['enter_name_first']     = 'Please enter a name first!';
+    break;
+
+  case 'admin_infolink.php':
+    $lang['timestamp_set']        = 'Timestamp set';
+    $lang['prev_msg_at']          = 'Last message at:';
+    $lang['set_timestamp_to_now'] = 'Set timestamp of last message to "now"';
+    break;
+
   case 'edit_area_room.php':
     $lang['edit_area_room_hd']    = 'Edit Area or Room Description';
     $lang['info_url']             = 'Info URL';
+    $lang['zemtu_id']             = 'Zemtu ID';
+    $lang['with_obc_only']        = 'for vehicles with on-board computer only';
     $lang['edit_area']            = 'Edit Area';
     $lang['edit_room']            = 'Edit Room';
     $lang['id_number']            = 'ID number';
@@ -357,6 +402,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
 
   case 'edit_user.php':
     $lang['edit_user']            = 'Edit User';
+    $lang['demo_password_unchangeable'] = 'Demo passwords may not be changed';
     $lang['pwd_changed']          = 'Password changed';
     $lang['pwd_change_fail']
       = 'Password confirmation failed! Password unchanged.';
@@ -367,6 +413,12 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['account']              = 'Member number:';
     $lang['change']               = 'Change';
     $lang['back_to_admin']        = 'Back to Admin';
+    $lang['zemtu_token_error']    = 'Error retrieving the Zemtu auth token';
+    $lang['zemtu_auth_token']     = 'Zemtu auth token';
+    $lang['not_present']          = '&mdash;not present&mdash;';
+    $lang['zemtu_password']       = 'Zemtu password';
+    $lang['only_for_token_retrieval']
+      = 'enter only for initially<br>retrieving the auth token';
     break;
 
   case 'del_user.php':
@@ -510,6 +562,20 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'Show data about creation/change/cancellation';
     $lang['search_number_hd']   = 'Search for single booking';
     $lang['search_number']      = 'Booking number:';
+    break;
+
+  case 'info_link.php':
+    $lang['title']               = 'Carsharing Booking Center';
+    $lang['click_for_info_page']
+      = 'If your browser does not redirect you to the info page ' .
+        'automatically, please click <a href="&1">here</a>.';
+    break;
+
+  case 'start.php':
+    $lang['title']               = 'Carsharing Booking Center';
+    $lang['click_for_homepage']
+      = 'If your browser does not redirect you to the booking start page ' .
+        'automatically, please click <a href="&1">here</a>.';
 }
 
 ?>

@@ -7,24 +7,11 @@ require 'edit_entry.inc.php';
 if ( isset($zemtu->active) ) require 'zemtu.inc.php';
 
 
-# JavaScript-Code für Warnung beim unvorgesehenen Seitenverlassen
-if ( browserType('MSIE|Firefox\/[1-3]\.') )
-  $unloadMessage
-    = "Buchung ist noch nicht gespeichert!\\n"
-    . "Wenn Sie \"OK\" wählen, verlassen Sie die Seite"
-    . " und die Buchung wird NICHT gespeichert!\\n"
-    . "Wählen Sie \"Abbrechen\", wenn Sie auf der Seite bleiben"
-    . " und die Buchung noch speichern wollen.\\n\\n"
-    . "(Der nachfolgende Text ist etwas irreführend,"
-    . " lässt sich jedoch nicht unterdrücken;"
-    . " Tatsache ist: Um die Buchung noch speichern zu können, müssen Sie"
-    . " hier \"Abbrechen\" wählen.)";
-else # alle anderen Browser, v.a. Chrome und Safari
-  $unloadMessage
-    = 'Wenn Sie die Seite jetzt verlassen, wird die Buchung NICHT gespeichert!';
+# JavaScript code for warning at unintended page leaving
+$unloadMessage = $lang['leave_page_warning'];
 
 $javascript = <<<EOT
-  /* erstmal nicht ...
+  /* not, for the time being ...
   function warnMsgOnPageTop() {
     var div_unload = document.createElement("div");
     div_unload.innerHTML
@@ -64,7 +51,7 @@ set_date_if_unset();
 
 
 #
-# alle Formulardaten holen
+# get all form data
 #
 /*
 if ( isset($all_day) && ($all_day == 'yes') )
@@ -75,7 +62,7 @@ if ( isset($all_day) && ($all_day == 'yes') )
 else
 {
 */
-  # muss noch verbessert werden ...
+  # yet to be improved ...
   $name        = check_arg('name', '/^.+$/', $user);
   $room_id     = check_arg('room_id',   '/^\d+$/',     -1);
   $description = check_arg('description');
@@ -101,26 +88,26 @@ else
   $confirmed   = check_arg('confirmed',     '/^1?$/',      0);
   $cond_acc    = check_arg('acc',           '/^on$/',      FALSE);
 
-  # Obacht - hierbei wird implizit auch die Sommerzeit berücksichtigt;
-  # es gilt (laut Beobachtung):
-  #   - letzter Märzsonntag: 2 Uhr = 3 Uhr
-  #   - letzter Oktobersonntag: ab 2 Uhr ist Winterzeit - in einer
-  #     Endezeit ab 2 Uhr steckt also die erste 2-bis-3-Uhr-Stunde
-  #     immer mit drin
+  # Caution - here, daylight saving time is respected implicitly,
+  # obeying these rules (according to own observation):
+  #   - last Sunday of March:   2:00 AM = 3:00 AM
+  #   - last Sunday of October: winter time starts at 2:00 AM - a booking
+  #     ending at or after 2:00 AM thus always comprises the first
+  #     2:00 to 3:00 AM hour
   $starttime = mktime($starthour,  $startminute, 0,
 		      $startmonth, $startday,    $startyear);
   $trip_end  = mktime($endhour,    $endminute,   0,
 		      $endmonth,   $endday,      $endyear);
 
-  # E-Auto-Ladezeitberechnung (später noch verfeinern)
-  # diese Initialisierung kann später auch zentraler geschehen
+  # e-car charging duration calculation (yet to be amended later)
+  # this initialization can also be done more centrally later
   if ( ! isset($ecar_charge_duration) ) $ecar_charge_duration = 0;
   $endtime = $trip_end + $ecar_charge_duration;
 // }
 
 $duration = $trip_end - $starttime;
 
-# die Fahrzeug- und User-Stammdaten brauchen wir in jedem Fall
+# room and user master data is always needed
 $room      = db_query("SELECT * FROM `room`
 			WHERE club = '$club'
 			  and id   = $room_id",
@@ -132,14 +119,16 @@ $entryUser = db_query("SELECT * FROM `user`
 
 
 if ( $oldId ) {
-  # Details der alten Buchung holen
+  # retrieve details of old booking
   if ( ! $b_old = selectSingleBooking($oldId) )
-    # SPÄTER: sprachabhängige Meldung
-    printError("alte Buchungsnummer $oldId ungültig");
+    # as soon as the Unicode transition is done (and the message text
+    # no longer contains HTML entities), the
+    # ['msgHtml' => ...] construct can be removed
+    printError(['msgHtml' => langMsg('old_id_invalid', $oldId)]);
   
-  # unfertig - was sollte das?!
-#  # im Fall einer Buchungsänderung auch die die Fahrzeug- und User-Stammdaten
-#  # der alten Buchung, soweit von der neuen abweichend
+  # incomplete - what was that for?!
+#  # in the case of a booking change: room and user master data of the old
+#  # booking also, as far as they differ from the new ones
 #  if ( $b_old['name'] == $name )
 #    $entryUserOld = $entryUser;
 #  else
@@ -188,7 +177,7 @@ if ( $oldId ) {
 }
 
 
-# Sequenz von Prüfungen mit leerer Fehlermeldung initialisieren
+# initialize check sequence with empty error message
 $errmsg = '';
 
 #
@@ -198,9 +187,9 @@ if     ( $room == NULL )
   $errmsg = $lang['room_invalid'];
 
 elseif ( $entryUser == NULL )
-  $errmsg = "Ungültiger Nutzer: \"$name\"";
+  $errmsg = langMsg('user_invalid', $name);
 
-# ob die gewählte Tageszahl zum gewählten Monat passt
+# chosen day number matching chosen month?
 elseif ( date('m', $starttime) != $startmonth )
   $errmsg = $lang['start_invalid'] . ": $startday.$startmonth.$startyear";
 
@@ -223,23 +212,22 @@ elseif ( $duration > $max_booking_period &&
                     durationString($max_booking_period));
 
 #elseif ( isset($zemtu->active) && $room['zemtu_id'] ) {
-#  # Fahrzeug mit Bordcomputer -> einige zusätzliche Voraussetzungen
+#  # vehicle with on-board computer -> some additional preconditions
 #  if ( $entryUser[zemtu_auth_token] == '' )
-#    $errmsg = "Nutzer \"$name\" hat kein Zemtu-Auth-Token";
+#    $errmsg = "User \"$name\" has no Zemtu auth token";
 #
 #  elseif ( isset($b_old)
 
 #
-# vor der Terminkonfliktprüfung Sperre setzen, falls keine
-# Bestätigung anhängig ist
+# before checking for time conflicts, set lock unless confirmation pending
 #
 if ( ! $errmsg )
   if ( $confirm_booking && ! $confirmed ) 
-    # Bestätigung anhängig -> nicht sperren
+    # confirmation pending -> don't lock
     $roomLockSet = false;
   else
-    # keine Bestätigung anhängig ->
-    # Buchung soll in diesem Durchlauf getätigt werden, also Sperre setzen
+    # no confirmation pending ->
+    # booking is to be made in this run, thus set lock
     if ( ! ($roomLockSet = setLock(LOCK_ROOM_FOR_BOOKING, $room_id)) )
       $errmsg = $lang['locking_failed'];
 
@@ -257,15 +245,15 @@ if ( ! $errmsg ) {
 # for external access, check that user has accepted the usage conditions
 #
 if ( ! $errmsg ) {
-  if ( $club != $userclub                 && # Quernutzung
-       isset($extAccess->usageCond->link) && # Nutzungsordnung bekannt
-       ! $cond_acc ) {                       # NO nicht aktzeptiert
+  if ( $club != $userclub                 && # external access
+       isset($extAccess->usageCond->link) && # usage conditions known
+       ! $cond_acc ) {                       # usage conditions not accepted
     $errmsg = $lang['err_use_acc'];
   }
 }
 
 #
-# finally check for plausibility (ab hier nur noch Warnungen, keine Fehler)
+# finally check for plausibility (from now on only warnings, no more errors)
 #
 if ( ! $errmsg ) {
   if     ( $trip_end   < $now ) {
@@ -295,10 +283,9 @@ if ( ! $errmsg ) {
 
 if ( $errmsg ||
      (($wrnmsg || $confirm_booking) && ! $confirmed) ) {
-  # normale Bestätigung, Warnung oder Fehler ist anhängig
-  # -> entsprechendes Formular zeigen
+  # normal confirmation, warning or error pending -> display according form
   #
-  # zunächst Buchungssperre lösen, falls gesetzt
+  # release booking lock first if set
   if ( $roomLockSet ) releaseLock(LOCK_ROOM_FOR_BOOKING, $room_id);
 
   print_header(1, 1, $javascript);
@@ -320,7 +307,7 @@ if ( $errmsg ||
 		$wrnmsg <b>$lang[are_you_sure]</b>
 	      </td></tr></table>\n";
   else
-    # normale Bestätigung ohne Warnung
+    # normal confirmation without warning
     echo "<H2>$lang[confirm_booking_hd]</H2>\n";
 
   # the booking data summary
@@ -460,12 +447,11 @@ if ( $errmsg ||
   else
     logmsg(inf, 1, 'Booking data requires confirmation');
   exit;
-} # Fehler, Warnung oder Bestätigung anhängig
+} # error, warning, or confirmation pending
 
 
 #
-# bis hierher gekommen -> keine Benutzerinteraktion mehr nötig,
-# Buchung jetzt vornehmen
+# arrived here -> no more user interaction necessary, make booking now
 #
 /*
  * all this repetition stuff is unnecessary for us
@@ -564,13 +550,13 @@ if ( empty($err) )
 					$name, $type, $description,
 					$oldId ? $oldId : -1);
 
-    # Sperre lösen - egal, wie es ausgegangen ist
+    # release lock, irrespective of result
     releaseLock(LOCK_ROOM_FOR_BOOKING, $room_id);
 
-    # auf Probleme reagieren, die beim Anlegen der Buchung entstanden sind
+    # react on problems that arose during booking creation
     if ( $created_id == -1 )
-      # nicht mehr: concurrent booking problem
-      # jetzt: Nummernvergabe gescheitert
+      # no longer: concurrent booking problem
+      # now: number assignment failed
       printError($lang['number_assignment_failed']);
   /*
   }
@@ -578,7 +564,7 @@ if ( empty($err) )
 
 
   #
-  # Zemtu-Buchung darunterlegen, wo erforderlich
+  # create according Zemtu booking where necessary
   #
   if ( isset($zemtu->active) && $room['zemtu_id'] ) {
     list($zemtuEntryId, $zemtuErrMsg) =
@@ -588,22 +574,22 @@ if ( empty($err) )
 				    $created_id,
 				    $entryUser['zemtu_auth_token']);
     if ( $zemtuErrMsg ) {
-      # Zemtu-Buchung konnte nicht angelegt werden -> unsere eigene,
-      # neu angelegte Buchung erstmal spurlos wieder löschen
+      # could not create Zemtu booking -> delete our own previously
+      # created booking tracklessly
       db_query("DELETE FROM `entry`
 		 WHERE club = '$club'
 		   AND id   = $created_id");
       logmsg(err, 1, "creating Zemtu reservation failed: \"$zemtuErrMsg\" " .
 		     "-- newly created booking $created_id deleted");
-      # hier später einfügen:
-      # - Fehlerbehandlung
-      # - Logging (in beiden Protokollen)
+      # insert here later:
+      # - error handling
+      # - logging (in both protocols)
 
-      # Fehlermeldung
+      # error message
       #printError($lang['number_assignment_failed']);
       print_header();
       echo '<h2>' . $lang['problem'] . '</h2>' .
-	   '<p>Zemtu-Buchung konnte nicht angelegt werden:</p>' .
+	   '<p>' . $lang['zemtu_booking_failed'] . ':</p>' .
 	   '<p>' . $htmlEntit($zemtuErrMsg) . '</p>' .
 	   "<p><a href=\"$viewphp$club_url&area=$room[area_id]" .
 	   '&day='   . date('d', $starttime) .
@@ -615,26 +601,26 @@ if ( empty($err) )
       exit;
     }
 
-    # bis hierher gekommen -> Zemtu-Buchung erfolgreich angelegt;
-    # jetzt noch deren Nummer in unserer eigenen Buchung vermerken
+    # arrived here -> Zemtu booking created successfully;
+    # now store its number in our own booking
     logmsg(inf, 1, "created Zemtu reservation $zemtuEntryId");
     if ( db_query("update `entry`
 		      set zemtu_id = $zemtuEntryId
 		    where club = '$club'
 		      and id   = $created_id") ) {
-      # alles gut, hat geklappt
+      # everything okay
     } else {
       logmsg(err, 1, "couldn't store Zemtu reservation ID $zemtuEntryId" .
 		     " in booking $created_id");
       print_header();
       echo '<h2>' . $lang['problem'] . '</h2>' .
-	   "<p>Zemtu-Buchungs-ID $zemtuEntryId " .
-	   "konnte nicht in Buchung $created_id vermerkt werden</p>";
+	   '<p>' . langMsg('storing_zemtu_booking_number_failed',
+                           $zemtuEntryId, $created_id) . '</p>';
       require 'trailer.inc.php';
       echo "</body></html>\n";
       exit;
     }
-  } # Zemtu-Buchung darunterlegen, wo erforderlich
+  } # create according Zemtu booking where necessary
   
   
   # Delete the original entry

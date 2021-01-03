@@ -4,13 +4,13 @@
 <h3>Diese Hilfeseite lebt von Ihren Fragen!</h3>
 
 <p>
-Für die Bedienung des Carsharing-Buchungssystems wird im Idealfall
-wenig Hilfe nötig sein. Anstatt an dieser Stelle einen umfangreichen
+F&uuml;r die Bedienung des Carsharing-Buchungssystems wird im Idealfall
+wenig Hilfe n&ouml;tig sein. Anstatt an dieser Stelle einen umfangreichen
 Hilfetext zu erstellen, den niemand liest, lade ich Sie ein,
-<a href="mailto:<?= $mrbs_admin_email
-?>?subject=Carsharing-Buchungssystem">sich mit Ihren Fragen direkt an mich zu wenden.</a>
+<a href="mailto:<?= $mrbs_admin_email ?>?subject=Carsharing-Buchungssystem">sich
+mit Ihren Fragen direkt an mich zu wenden.</a>
 Ihre Fragen und meine Antworten werde ich dann auf dieser
-Seite sammeln, um sie allen Nutzern des Systems zur Verfügung zu
+Seite sammeln, um sie allen Nutzern des Systems zur Verf&uuml;gung zu
 stellen. Auf diese Weise wird eine Hilfe entstehen, die sich an den
 konkreten Fragen und Problemen der Nutzer orientiert.
 </p>
@@ -54,8 +54,8 @@ konkreten Fragen und Problemen der Nutzer orientiert.
   <li><a href=#booking_shifted>Meine neue Buchung erscheint im
       Kalender zu einer anderen Tageszeit, als ich sie gebucht habe.</a>
   <li><a href=#search_cancelled>Die erweiterte Suchfunktion zeigt meine
-      gelöschten Buchungen nicht an, obwohl ich die Suchoption
-      "Storniert oder ersetzt" ausgewählt habe.</a>
+      gel&ouml;schten Buchungen nicht an, obwohl ich die Suchoption
+      "Storniert oder ersetzt" ausgew&auml;hlt habe.</a>
 </ul>
 
 
@@ -68,21 +68,21 @@ konkreten Fragen und Problemen der Nutzer orientiert.
 springen?</h4></a>
 
 <ol>
-  <li>Öffnen Sie die bevorzugte Kalenderseite (Wochen- oder
+  <li>&Ouml;ffnen Sie die bevorzugte Kalenderseite (Wochen- oder
       Tagessicht).
   <li>Wenn die Ressourcen Ihrer Gruppe in mehrere Bereiche eingeteilt
-      sind (aufgelistet oben links über der Kalendertabelle), wählen
+      sind (aufgelistet oben links &uuml;ber der Kalendertabelle), w&auml;hlen
       Sie denjenigen Bereich, der beim Aufrufen des Lesezeichens
       zuerst angezeigt werden soll.
   <li>Folgen Sie dann dem Link <strong>Diese Woche</strong>
       (bzw. <strong>Heute</strong> in der Tagessicht) in der Mitte
-      über der Kalendertabelle.
+      &uuml;ber der Kalendertabelle.
   <li>Benutzen Sie dann die Lesezeichen-Funktion Ihres Browsers, um
       ein Lesezeichen auf die angezeigte Kalenderseite anzulegen.
 </ol>
 
-Nur so ist gewährleistet, daß der Kalender bei
-jedem Betreten des Systems zunächst das jeweils aktuelle Datum zeigt.
+Nur so ist gew&auml;hrleistet, dass der Kalender bei
+jedem Betreten des Systems zun&auml;chst das jeweils aktuelle Datum zeigt.
 <p>
 <a href=#top>Nach oben</a><hr>
 
@@ -91,31 +91,31 @@ jedem Betreten des Systems zunächst das jeweils aktuelle Datum zeigt.
 
 Gar nicht! Beenden Sie einfach Ihre Arbeit im Buchungssystem, indem
 Sie sich anderen Dingen zuwenden, z.B.&nbsp;eine andere WWW-Seite in Ihrem
-Browser aufrufen oder den Browser schließen.
+Browser aufrufen oder den Browser schlie&szlig;en.
 <p>
-Sie brauchen nicht zu befürchten, daß eine nicht ordnungsgemäß
-beendete Sitzung "hängenbleibt" und Ihnen oder anderen Nutzern den
+Sie brauchen nicht zu bef&uuml;rchten, dass eine nicht ordnungsgem&auml;&szlig;
+beendete Sitzung "h&auml;ngenbleibt" und Ihnen oder anderen Nutzern den
 Zugang zum Buchungssystem versperrt.
 <br>
-<font size=2>(Für fortgeschrittene Internet-Benutzer zum Verständnis:
-Während Sie mit dem Buchungssystem arbeiten, existiert keine "stehende
-Verbindung" zum Buchungsserver, die Sie ausdrücklich beenden
-müßten. Für den Server ist es so, als ob Sie sich bei jedem einzelnen
+<font size=2>(F&uuml;r fortgeschrittene Internet-Benutzer zum Verst&auml;ndnis:
+W&auml;hrend Sie mit dem Buchungssystem arbeiten, existiert keine "stehende
+Verbindung" zum Buchungsserver, die Sie ausdr&uuml;cklich beenden
+m&uuml;ssten. F&uuml;r den Server ist es so, als ob Sie sich bei jedem einzelnen
 Seitenaufruf kurz an- und danach sofort wieder abmelden.)</font>
 <p>
 <b>Beachten Sie jedoch:</b>
 <ul>
-  <li>Wenn Sie - wie die meisten Nutzer - von zuhause aus über eine
-      vorübergehende Internerverbindung (Modem, ISDN, DSL) arbeiten,
-      müssen Sie diese nach der Arbeit im Buchungssystem
+  <li>Wenn Sie - wie die meisten Nutzer - von zuhause aus &uuml;ber eine
+      vor&uuml;bergehende Internerverbindung (Modem, ISDN, DSL) arbeiten,
+      m&uuml;ssen Sie diese nach der Arbeit im Buchungssystem
       wieder trennen (es sei denn, Sie wollen danach im Internet
       weiterarbeiten). Tun Sie dies auf dieselbe Weise wie immer, wenn
       Sie eine Internet-Sitzung beenden.
   <li>Wenn Sie dagegen von einem Computer aus buchen, zu dem auch
       <b>andere Personen Zugang haben</b> (z.B.&nbsp;Arbeitsstelle,
-      Internet-Café), dann müssen Sie dafür sorgen, daß nachfolgende
-      Computerbenutzer keinen Zugang zum Buchungssystem bekommen. Tun
-      Sie dies, indem Sie den <b>Browser schließen</b> (und zwar alle
+      Internet-Caf&eacute;), dann m&uuml;ssen Sie daf&uuml;r sorgen, dass
+      nachfolgende Computerbenutzer keinen Zugang zum Buchungssystem bekommen.
+      Tun Sie dies, indem Sie den <b>Browser schlie&szlig;en</b> (und zwar alle
       offenen Fenster davon).
 </ul>
 <p>
@@ -126,12 +126,12 @@ Seitenaufruf kurz an- und danach sofort wieder abmelden.)</font>
 Wochensichten (Text + Grafik)?</h4></a>
 
 Beide Sichten zeigen dieselbe Information. Prinzipiell sollte daher
-die Text-Wochensicht ausreichen. Es hat sich jedoch gezeigt, daß die
+die Text-Wochensicht ausreichen. Es hat sich jedoch gezeigt, dass die
 Wochentabelle auf manchen WWW-Browsern nicht korrekt dargestellt wird;
-Buchungen erscheinen dann gegenüber der Zeitachse verschoben, scheinen
-also früher oder später zu liegen, als sie gebucht wurden.
+Buchungen erscheinen dann gegen&uuml;ber der Zeitachse verschoben, scheinen
+also fr&uuml;her oder sp&auml;ter zu liegen, als sie gebucht wurden.
 <p>
-Als Lösung für dieses Problem ist die grafische Wochensicht verfügbar,
+Als L&ouml;sung f&uuml;r dieses Problem ist die grafische Wochensicht verf&uuml;gbar,
 die die Buchungen korrekt anzeigt. Allerdings sind auch Browsertypen
 bekannt, die diese Sicht nicht korrekt anzeigen, so da&szlig; die
 Text-Wochensicht auch weiterhin notwendig ist.
@@ -142,11 +142,11 @@ anzeigt. (Alle bekannten Browser stellen zumindest eine der beiden
 Sichten richtig dar.)
 <p>
 Die meisten Browser kommen jedoch mit beiden Sichten
-problemlos zurecht. Wenn dies für Sie zutrifft, haben Sie die freie Wahl
-und können die Sicht verwenden, die Ihnen besser gefällt. Bedenken Sie
-jedoch, daß die grafische Wochensicht aufwendiger ist und daher
-(insbesondere bei Internetverbindung via Modem) eine längere Ladezeit
-benötigt. Kurzum: Die grafische Sicht ist eleganter, die
+problemlos zurecht. Wenn dies f&uuml;r Sie zutrifft, haben Sie die freie Wahl
+und k&ouml;nnen die Sicht verwenden, die Ihnen besser gef&auml;llt. Bedenken Sie
+jedoch, dass die grafische Wochensicht aufwendiger ist und daher
+(insbesondere bei Internetverbindung via Modem) eine l&auml;ngere Ladezeit
+ben&ouml;tigt. Kurzum: Die grafische Sicht ist eleganter, die
 Text-Sicht hingegen schneller.
 <p>
 <a href=#top>Nach oben</a><hr>
@@ -155,18 +155,18 @@ Text-Sicht hingegen schneller.
 <a name=create_booking_dayview><h4>Wie lege ich eine Buchung in der
 Tagessicht an?</h4></a>
 
-Voraussetzung für das Anlegen einer Buchung ist, daß die gewünschte
-Ressource zur fraglichen Zeit frei ist. Dies erkennen Sie am weißen
+Voraussetzung f&uuml;r das Anlegen einer Buchung ist, dass die gew&uuml;nschte
+Ressource zur fraglichen Zeit frei ist. Dies erkennen Sie am wei&szlig;en
 Hintergrund der jeweiligen Tabellenzelle und am dort gezeigten
 <img src="img/new.gif" border=0 alt="Plus">-Symbol. Klicken Sie dann
-einfach auf dieses Symbol in der Zeile, die der gewünschten
+einfach auf dieses Symbol in der Zeile, die der gew&uuml;nschten
 Anfangszeit der Buchung entspricht, und lassen Sie sich durch die
-Buchungseingabe führen.
+Buchungseingabe f&uuml;hren.
 <p>
 Wenn das <img src="img/new.gif" border=0 alt="Plus">-Symbol an der
-gewünschten Stelle nicht sichtbar und der Tabellenhintergrund hellgrün
+gew&uuml;nschten Stelle nicht sichtbar und der Tabellenhintergrund hellgr&uuml;n
 ist, dann ist die fragliche Ressource bereits anderweitig gebucht;
-hier können Sie keine neue Buchung anlegen.
+hier k&ouml;nnen Sie keine neue Buchung anlegen.
 <p>
 <a href=#top>Nach oben</a><hr>
 
@@ -200,14 +200,14 @@ oben beschrieben!
 <a name=fixed_date><h4>Der Kalender beginnt immer mit einem bestimmten
 Datum, anstatt zuerst das jeweils aktuelle Datum anzuzeigen.</h4></a>
 
-Wahrscheinlich rufen Sie das Buchungssystem über ein Lesezeichen
+Wahrscheinlich rufen Sie das Buchungssystem &uuml;ber ein Lesezeichen
 (oder Bookmark oder Favorit) auf, das Sie selbst vorher definiert
-haben. Dieses Lesezeichen weist das System fälschlicherweise an, mit
+haben. Dieses Lesezeichen weist das System f&auml;lschlicherweise an, mit
 dem Kalender an einem bestimmten Tag zu beginnen.
 <br>
-<font size=2>(Für fortgeschrittene Internet-Benutzer: Sie erkennen
-dies daran, daß die URL des Lesezeichens eine Zeichenfolge ähnlich wie
-<code>day=05&amp;month=10&amp;year=2002</code> enthält.)</font>
+<font size=2>(F&uuml;r fortgeschrittene Internet-Benutzer: Sie erkennen
+dies daran, dass die URL des Lesezeichens eine Zeichenfolge &auml;hnlich wie
+<code>day=05&amp;month=10&amp;year=2002</code> enth&auml;lt.)</font>
 <p>
 Folgen Sie <a href=#create_bookmark>diesem Hinweis,</a> um dieses
 Fehlverhalten zu korrigieren.
@@ -229,14 +229,14 @@ Wochensichten (Text + Grafik)?</a> als L&ouml;sung hierf&uuml;r.
 
 <a name=search_cancelled><h4>Die erweiterte Suchfunktion zeigt meine
       stornierten Buchungen nicht an, obwohl ich die Suchoption
-      "Storniert oder ersetzt" ausgewählt habe.</h4></a>
+      "Storniert oder ersetzt" ausgew&auml;hlt habe.</h4></a>
 
 Das Buchungssystem unterscheidet, ob eine Buchung innerhalb oder
-außerhalb der <i>Karenzzeit</i> storniert wurde, d.h.&nbsp;ob die
-stornierte Buchung weiterhin gebührenpflichtig ist oder
-nicht. Gebührenpflichtig stornierte Buchungen werden in der
-erweiterten Suche angezeigt; gebührenfrei stornierte Buchungen dagegen
-werden aus der Datenbank vollständig gelöscht, so daß sie auch
+au&szlig;erhalb der <i>Karenzzeit</i> storniert wurde, d.h.&nbsp;ob die
+stornierte Buchung weiterhin geb&uuml;hrenpflichtig ist oder
+nicht. Geb&uuml;hrenpflichtig stornierte Buchungen werden in der
+erweiterten Suche angezeigt; geb&uuml;hrenfrei stornierte Buchungen dagegen
+werden aus der Datenbank vollst&auml;ndig gel&ouml;scht, so dass sie auch
 in Suchergebnislisten nicht mehr erscheinen.
 
 <p>

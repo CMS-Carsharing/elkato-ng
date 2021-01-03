@@ -1,6 +1,6 @@
 <?php
 
-# Konstanten für Varianten der DB-Ergebnisrückgabe
+# constants for variants of returning DB query results
 define('DB_RETURN_DEFAULT',          0);
 define('DB_RETURN_RESULT_AS_ARRAY',  1);
 define('DB_RETURN_SINGLE_ROW',       2);
@@ -9,24 +9,24 @@ define('DB_RETURN_SINGLE_VALUE',     4);
 define('DB_RETURN_NUM_ROWS'    ,     5);
 define('DB_RETURN_DUP_KEY_CHECK',    6);
 
-# für interne Verwendung in db_query()
+# for internal use in db_query()
 define('DB_QUERY_TYPE_SELECT',       0);
 define('DB_QUERY_TYPE_MODIFY',       1);
 define('DB_DUPLICATE_KEY_ERROR',  1062);
 
 
-# Klasse für Abfrageergebnisse; einziger Zweck:
-# implizites free() beim Destruieren
-# (geht nicht als Unterklasse von mysqli_result, weil mysqli::query
-#  schon das fertige Result-Objekt zurückgibt)
+# class for query results; sole purpose:
+# implicit free() on destruction
+# (not feasible as subclass of mysqli_result because mysqli::query
+#  returns the readymade result object already)
 class DbQueryResult {
   protected $mysqliResult;
   protected $queryString;
 
   function __construct(mysqli_result $io_res, $iv_query) {
-    # Abfrageergebnis wird schon fertig übergeben, hier nur speichern
+    # query result is returned in readymade state; store here only as-is
     $this->mysqliResult = $io_res;
-    # Abfrage selbst nur für späteres Logging
+    # the query string itself for later logging only
     $this->queryString  = $iv_query;
   }
 
@@ -35,7 +35,7 @@ class DbQueryResult {
     logmsg(dbs, 2, "Freeing result set of mysql query \"$this->queryString\"");
   }
 
-  # Wrapper-Funktionen für die benötigten MySQLi-Result-Methoden
+  # wrapper functions for the needed MySQLi result methods
   function fetch_row()   { return $this->mysqliResult->fetch_row();   }
   function fetch_assoc() { return $this->mysqliResult->fetch_assoc(); }
   
@@ -51,9 +51,8 @@ class DbQueryResult {
   }
 }
 
-# Klasse für Abfrageformulierungen; einziger Zweck:
-# Erzeugung der leerraumbereinigten Version der Abfrage (für Protokollierung)
-# nur, wenn benötigt
+# class for query formulations; sole purpose:
+# creating the space-tidied up version of the query (for logging) only if needed
 class DbQueryString {
   protected $queryStringRaw;
   protected $queryStringCooked;
@@ -69,13 +68,13 @@ class DbQueryString {
 
       case 'cooked':
 	if ( ! isset($this->queryStringCooked) )
-	  # leerraumbereinigte Abfrageformulierung erstmals erzeugen
+	  # create space-tidied up query text the first time
 	  $this->queryStringCooked =
 	    preg_replace('/\s+/', ' ', $this->queryStringRaw);
 	return $this->queryStringCooked;
 
       default:
-	# unbekannter Attributname (sollte nicht vorkommen ...)
+	# unknown attribute name (should not happen ...)
 	return '';
     }
   }
@@ -84,10 +83,10 @@ class DbQueryString {
 function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
   global $logtype, $db_conn;
 
-  # Abfragestring für Logging merken
+  # store query string for logging
   $queryString = new DbQueryString($iv_query);
 
-  # Analyse, um welche Art von Abfrage es sich handelt  
+  # detect query type
   if ( preg_match('/^select/i', $queryString->raw) ) {
     $queryType = DB_QUERY_TYPE_SELECT; $loglevel = 2;
   } else {
@@ -95,49 +94,49 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
     $queryType = DB_QUERY_TYPE_MODIFY; $loglevel = 1;
   }
 
-  # Vorweg-Logging
+  # logging in advance
   if ( $logtype[dbs] >= $loglevel )
     logmsg(dbs, $loglevel, "Executing DB query: \"$queryString->cooked\"");
 
-  # die Abfrage selbst, fehlerunterdrückt
-  # (Fehler behandeln wir im nächsten Schritt selbst)
+  # execute the query itself, errors suppressed
+  # (we'll handle errors ourselves in the next step)
   $queryResult = @$db_conn->query($queryString->raw);
 
-  # Ergebnis analysieren
+  # analyze result
   if ( $db_conn->errno )
     if (    $db_conn->errno == DB_DUPLICATE_KEY_ERROR
 	 && $iv_resultType  == DB_RETURN_DUP_KEY_CHECK ) {
-      # nur Probe gewünscht, ob INSERT an Duplicate Key
-      # scheitert (um Sperre zu setzen), und genau dies ist geschehen;
-      # diese Situation ist also kein echter Fehler, daher
-      # reicht es, einfach FALSE zurückzugeben (wohlgemerkt nicht NULL,
-      # was einen Laufzeitfehler ausdrücken soll)
+      # only check requested whether INSERT fails due to a duplicate key
+      # (to set a lock), and just that happened;
+      # this is thus no real error--it's therefore sufficient to simply
+      # return FALSE (notably not NULL which is meant to express a runtime
+      # error)
       logmsg(dbg, 2, 'INSERT failed due to duplicate key');
       $retVal = FALSE;
     } else {
-      # echter Programm- oder DB-Fehler -> protokollieren
+      # real program or DB error -> write to log
       logmsg(err, 1, "MySQL error $db_conn->errno " .
 		     "\"$db_conn->error\" at query \"$queryString->cooked\"");
-      # hier später mal eine Exception verwenden;
-      # vorerst nur NULL zurückgeben
+      # use exception here later;
+      # for the time being, just return NULL
       $retVal = NULL;
     }
-  # bis hierher gekommen -> Abfrage fehlerfrei beendet
+  # arrived here -> finished query successfully
   elseif ( $queryType == DB_QUERY_TYPE_MODIFY )
   {
-    # Zahl der betroffenen Zeilen zurückgeben
-    # (ist auch für DB_RETURN_DUP_KEY_CHECK ein sinnvoller Erfolgs-
-    #  Rückgabewert, weil im Fall eines erfolgreichen INSERT immer > 0)
+    # return number of affected lines
+    # (is a reasonable return value for DB_RETURN_DUP_KEY_CHECK also
+    # since > 0 for all successful INSERTs)
     $retVal = $db_conn->affected_rows;
     
     logmsg(dbs, 1, "Rows affected by DB query: $db_conn->affected_rows");
-    # hier gibt es keine Ergebnismenge, für die free() ausgeführt werden könnte
+    # here, no result set exists for which free() could be performed
   }
   else # $queryType == DB_QUERY_TYPE_SELECT
   {
     logmsg(dbs, 2, "Result has $queryResult->num_rows rows");
     
-    # Fallunterscheidung, was zurückgeliefert werden soll
+    # distinction on what is supposed to be returned
     switch ( $iv_resultType ) {
       case DB_RETURN_NUM_ROWS:
 	$retVal = $queryResult->num_rows;
@@ -145,17 +144,17 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
 	break;
   
       case DB_RETURN_SINGLE_ROW:
-	# bleibt NULL, wenn keine Zeile selektiert
-	# (das sollte in diesem Fall auch als Anwendungsfehler gelten;
-	#  später hier eine Exception verwenden)
+	# remains NULL if no row selected
+	# (in this case, this should be regarded as an application error;
+	#  later, use an exception here)
 	$retVal = $queryResult->fetch_row();
 	$queryResult->free();
 	break;
   
       case DB_RETURN_SINGLE_ROW_ASSOC:
-	# bleibt NULL, wenn keine Zeile selektiert
-	# (das sollte in diesem Fall auch als Anwendungsfehler gelten;
-	#  später hier eine Exception verwenden)
+	# remains NULL if no row selected
+	# (in this case, this should be regarded as an application error;
+	#  later, use an exception here)
 	$retVal = $queryResult->fetch_assoc();
 	$queryResult->free();
 	break;
@@ -164,23 +163,23 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
 	if ( $row = $queryResult->fetch_row() )
 	  $retVal = $row[0];
 	else
-	  # das sollte in diesem Fall als Anwendungsfehler gelten;
-	  # später hier eine Exception verwenden
+          # in this case, this should be regarded as an application error;
+          # later, use an exception here
 	  $retVal = NULL;
 	$queryResult->free();
 	break;
 
       case DB_RETURN_RESULT_AS_ARRAY:
-	# Abfrageergebnis in Array stecken
-	$retVal = array(); # damit es, wenn leer, ungleich NULL ist
-			   # (denn das ist hier im allgemeinen kein Fehler)
+	# store query result in array
+	$retVal = array(); # so that, if empty, it's not NULL
+			   # (since that's generally no error here)
 	while ( $row = $queryResult->fetch_assoc() )
 	  $retVal[] = $row;
 	$queryResult->free();
 	break;
 
       default:
-	# ganzes Abfrageergebnis "roh" als Result-Objekt zurückliefern
+	# return whole query result "raw" als result object
 	$retVal = new DbQueryResult($queryResult, $queryString->cooked);
     }
   }
@@ -191,17 +190,20 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
 
 
 # Establish a database connection.
-# "persistent" geht schneller und ist für uns bzgl. Tabellensperrungen etc.
-# unproblematisch, weil wir solche nicht benutzen
+# "persistent" is faster and--regarding table locks etc.--
+# uncritical for us since we don't use them
 $db_conn = new mysqli("p:$db_host", $db_login, $db_password, $db_database);
 
 if ( $db_conn->connect_error ) {
   user_error("Failed to connect to database: $db_conn->connect_error",
 	     E_USER_ERROR);
-  unset($db_conn); # verhindert, dass nachher explizit geschlossen wird
+  unset($db_conn); # prevents explicit closing later
   exit;
 }
 
 $db_conn->set_charset('latin1');
+# preparation for Unicode-based replacement
+#$db_conn->set_charset('utf8mb4');
+# if necessary, also set collation via SET NAMES ...
 
 ?>

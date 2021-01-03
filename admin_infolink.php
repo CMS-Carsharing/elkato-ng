@@ -20,7 +20,7 @@ if ( check_arg('activate_link', '/^1$/') ) {
 
   ?>
     <center><strong><font color=blue>
-      <?= 'Zeitpunkt gesetzt' ?>
+      <?= $lang['timestamp_set'] ?>
     </font></strong></center>
   <?php
 
@@ -33,7 +33,7 @@ if ( check_arg('activate_link', '/^1$/') ) {
 <input type=hidden name="activate_link" value="1">
 <TABLE align=center>
  <TR>
-   <TD><?= 'Letzte Info-Nachricht von:' ?></TD>
+   <TD><?= $lang['prev_msg_at'] ?></TD>
    <TD><input type=text name=news_time maxlength=25
 	      value="<?= timeString(getParam('info_timestamp'), 1) ?>"
 	      readonly>
@@ -42,7 +42,7 @@ if ( check_arg('activate_link', '/^1$/') ) {
 </TABLE>
 
 <center>
-<input type=submit value='<?= 'Zeitpunkt der letzten Nachricht auf "jetzt" setzen' ?>'>
+<input type=submit value='<?= $lang['set_timestamp_to_now'] ?>'>
 </center>
 </FORM>
 

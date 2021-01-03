@@ -184,36 +184,36 @@ function printError($arg) {
   global $gl;
   
   if ( is_array($arg) )
-    # Argument = Array mit differenzierten Fehlermerkmalen
+    # argument = array with error details
     $argArray = $arg;
   else
-    # vereinfachter Aufruf: Argument = Fehlermeldung in Plain Text
+    # simplified call: argument = error message as plain text
     $argArray = ['msgPlain' => $arg];
 
-  # Defaultwerte
+  # default values
   $argArray += ['msgPlain' => null,
 		'msgHtml'  => null,
 		'heading'  => null];
-  extract($argArray, EXTR_REFS); # Strukturelemente in Variablen auspacken
+  extract($argArray, EXTR_REFS); # unpack structure elements into variables
 
-  # Fehlerseite ausgeben
+  # output error page
   print_header();
   
   echo '<h2>' . ($heading ? htmlEntit($heading) : 'Problem') . "</h2>\n";
   if ( $msgHtml ) echo "$msgHtml\n";
   if ( $msgPlain ) {
-    # in dem Fall auch gleich Fehler ins Logfile - entlastet den Aufrufer
+    # in this case, also error to logfile--relieves the caller
     logmsg(err, 1, $msgPlain);
 
-    # Fehlermeldung ausgeben
+    # output error message
     echo '<p>' . htmlEntit($msgPlain) . "</p>\n";
   }
   
-  # "zurück zur letzten Seite" ausgeben
+  # output "back to previous page"
   echo "<p><a href=\"$gl->viewphp$gl->url_args\">" .
-       "{$gl->lang[returncal]}</a></p>";
+       "{$gl->lang['returncal']}</a></p>";
 
-  # Seite und Verarbeitung abschließen
+  # finish page and processing
   require 'trailer.inc.php';
   ?>
     </body>
@@ -295,7 +295,7 @@ function getDateTimeObjFromShortStr($timeStr) {
     return $oDateTime;
 
   else # error in source time spec
-    printError("Zeitangabe \"$timeStr\" ungültig.");
+    printError(['msgHtml' => langMsg('time_spec_invalid', $timeStr)]);
 }
 
 function formatTimeFromShortStr($timeStr, $formatArg) {
@@ -503,7 +503,7 @@ function encode_string ( $instr ) {
 
 function timeString($t, $format = 0)
 # format time according to language choice
-# -> muss gelegentlich mal modularer steuerbar gemacht werden
+# -> on occasion, this has to be made controllable more modularly
 {
   global $lang, $lang_set;
 
@@ -857,7 +857,7 @@ function do_storno($start_time, $end_time, $new_id = -1, $room_id = -1) {
 
 function set_date_if_unset() {
   global $gl;
-  # diese können später lokal werden, sobald $gl flächendeckend genutzt wird
+  # these can be made local as soon as $gl is used throughout
   global $day, $month, $year, $date_url, $date_input;
 
   # first check for day/month/year arguments; they're valid only in combination
@@ -902,7 +902,7 @@ function set_date_if_unset() {
 
 function set_area_if_unset() {
   global $gl;
-  # diese können später lokal werden, sobald $gl flächendeckend genutzt wird
+  # these can be made local as soon as $gl is used throughout
   global $area, $area_url, $area_input;
 
   if ( $area = check_arg('area', '/^\d+$/') ) {
@@ -933,7 +933,7 @@ function set_area_if_unset() {
 function set_standard_params() {
   # prepare combined club, area, and date specification as URL arguments
   global $gl;
-  # diese können später lokal werden, sobald $gl flächendeckend genutzt wird
+  # these can be made local as soon as $gl is used throughout
   global $url_args, $std_input;
 
   $url_args  = "$gl->club_url$gl->area_url$gl->date_url";
@@ -970,18 +970,18 @@ function club_defined($c = '') {
 function selectSingleBooking($id) {
   global $club;
 
-  # erstmal auf irgendwie ungültige ID (NULL, FALSE, 0, '') prüfen
+  # first check for somehow invalid ID (NULL, FALSE, 0, '')
   if ( ! (isset($id) && $id) )
-    return NULL; # später hier Exception verwenden
+    return NULL; # use exception here later
 
   elseif ( $row = db_query("SELECT * from `entry_complete`
 			     WHERE club = '$club'
 			       AND id   = $id",
 			   DB_RETURN_SINGLE_ROW_ASSOC) ) {
-    # diese Sonderbehandlung eines leeren trip_end-Wertes
-    # kann wegfallen, sobald keine Altbuchungen mehr vorhanden sind
+    # this special action on an empty trip_end value
+    # can be dropped as soon as no old bookings exist any longer
     if ( empty($row['trip_end']) )
-      # kein separates Buchungsende angegeben -> auf Ladezeit-Ende setzen
+      # no separate booking end time specified -> set to e-charging end time
       $row['trip_end'] = $row['end_time'];
 
     return $row;
@@ -989,7 +989,7 @@ function selectSingleBooking($id) {
 
   else {
     logmsg(dbg, 1, "No booking found with id $id");
-    return NULL; # später hier Exception verwenden
+    return NULL; # use exception here later
   }
 }
 
@@ -1069,12 +1069,12 @@ function setParam($name, $value)
 {
   global $club;
 
-  # erst versuchen, den schon vorhandenen Eintrag zu setzen  
+  # first try to set the existing entry
   if ( db_query("UPDATE `param`
 		    SET value = '" . addslashes($value) . "'
 		  WHERE club  = '$club'
 		    AND name  = '$name'") == 0 )
-    # kein Eintrag geändert -> neu einfügen
+    # no entry changed -> insert newly
     db_query("INSERT INTO `param`
 		     (  club,    name,                   value)
 	      VALUES ('$club', '$name', '" . addslashes($value) . "')");
@@ -1111,17 +1111,19 @@ function check_arg($name, $regexp = FALSE, $default_value = NULL)
 }
 
 
-# ab PHP 5.4.0 ist UTF-8 das Default-Encoding für htmlentities(), daher ...
+# as of PHP 5.4.0, UTF-8 is the default encoding for htmlentities(), so ...
 function htmlEntit($str) {
-  # westeuropäisches Encoding explizit angeben
-  # (kann wieder wegfallen, sobald flächendeckend UTF-8 und
-  #  PHP >= 5.4.0 verwendet wird)
+  # specify Western European encoding explicitly
+  # (can be dropped again as soon as UTF-8 and PHP >= 5.4.0 are
+  # used throughout)
   return htmlentities($str, ENT_COMPAT | ENT_HTML401, 'ISO-8859-15');
+  # preparation for Unicode-based replacement
+  #return htmlspecialchars($str, ENT_NOQUOTES);
 }
 $htmlEntit = 'htmlEntit';
 
 
-# nach Umbenennung eines Gruppenkürzels (NACHHER WIEDER WEG)
+# when a club token has been renamed (REMOVE AFTERWARDS)
 function resolve_club_alias($iClub) {
   global $club_alias;
 

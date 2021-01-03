@@ -7,28 +7,28 @@
 
 set -o errexit
 
-# Fehlerhinweis und Abbruch
+# error hint an abortion
 exit_on_argument_error() {
-  echo "Aufruf: $0 [ -c | --config ] [ -t | --test ]" 1>&2
-  echo '  -c | --config: nur Konfiguration, keine Programme'  1>&2
-  echo '  -t | --test:   Testmodus: nur Änderungen auflisten'  1>&2
+  echo "Usage: $0 [ -c | --config ] [ -t | --test ]"     1>&2
+  echo '  -c | --config: configuration only, no programs' 1>&2
+  echo '  -t | --test:   test mode: list changes only'    1>&2
   exit 1
 }
 
-# Optionen einlesen; getopt-Returncode einfangen
+# retrieve options; fetch getopt return code
 getopt_result=`getopt --option ct --long config,test -- "$@"` && rc=$? || rc=$?
 
-# getopt-Fehlerbehandlung
+# getopt error handling
 [ $rc != 0 ] && exit_on_argument_error
 
-# Ergebnis leerzeichenrichtig in Shell-Argumente zurückschreiben
-eval set -- "$getopt_result" # in zsh auch ohne Anführungszeichen
+# write result back to shell arguments, respecting blanks
+eval set -- "$getopt_result" # in zsh without quotation marks also 
 
-# Default-Werte für Optionen
+# default values for options
 CONFIG_ONLY_OPT=
 RSYNC_TEST_OPT=
 
-# Optionsargumente durchgehen
+# process option arguments
 while true; do
   case "$1" in
     -c | --config ) CONFIG_ONLY_OPT=1;         shift ;;
@@ -38,7 +38,7 @@ while true; do
   esac
 done
 
-# Fehler, falls jetzt noch Argumente übrig sind
+# error if arguments still available
 [ -z "$*" ] || exit_on_argument_error
 
 
@@ -59,7 +59,8 @@ if [ -z "$TRANS_TRG_WEB" ] || [ -z "$TRANS_TRG_BASE" ]; then
 fi
 
 
-# Ausschlüsse, falls Basisverzeichnis im Web-Dateibaum liegt (lokal, remote)
+# exclusions if base directory is located within the web directory tree
+# (local, remote)
 if [ "$LOCAL_WEBDIR" = "${LOCAL_BASEDIR:0:${#LOCAL_WEBDIR}}" ]; then
   # local web dir path is prefix of local base dir path,
   # i.e. base dir is subdirectory of web dir
@@ -75,7 +76,7 @@ if [ "$TRANS_TRG_WEB" = "${TRANS_TRG_BASE:0:${#TRANS_TRG_WEB}}" ]; then
 fi
 
 
-# Programmdateien ausschließen, falls nur Konfiguration transp. werden soll
+# exclude program files if configuration only shall be transported
 if [ -n "$CONFIG_ONLY_OPT" ]; then
   CONFIG_ONLY_WEBDIR_EXCL_OPT='--include=/index.php
 			       --include=/logos
@@ -87,7 +88,7 @@ if [ -n "$CONFIG_ONLY_OPT" ]; then
 fi
 
 
-# allgemeine Optionen für rsync
+# general rsync options
 RSYNC_OPTS='--recursive --itemize-changes
 	    --times --omit-dir-times
 	    --delete-during
@@ -102,8 +103,7 @@ rsync $RSYNC_OPTS     \
       --exclude=/local \
       $CONFIG_ONLY_WEBDIR_EXCL_OPT \
       "$LOCAL_WEBDIR/"  "$TRANS_TRG_WEB"
-# später, bei Trennung zwischen Programmen und Gruppenkonfiguration,
-# auch noch exkludieren:
+# later, at separation of programs and club configuration, exclude also:
 #      --exclude=/logos \
 
 echo "--- syncing base directory ---"
@@ -115,6 +115,5 @@ rsync $RSYNC_OPTS           \
       --exclude=/conf/local \
       $CONFIG_ONLY_BASEDIR_EXCL_OPT \
       "$LOCAL_BASEDIR/" "$TRANS_TRG_BASE"
-# später, bei Trennung zwischen Programmen und Gruppenkonfiguration,
-# auch noch exkludieren:
+# later, at separation of programs and club configuration, exclude also:
 #      --exclude=/conf/clubs \

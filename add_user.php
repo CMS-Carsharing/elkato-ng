@@ -10,7 +10,7 @@ getAuthorised(USER_LEVEL_ADMIN);
 $userid = strtoupper(check_arg('userid'));
 
 if ( $userid == '' )
-  $err = 'Bitte zuerst einen Namen eingeben!';
+  $err = $lang['enter_name_first'];
 
 if ( empty($err) ) {
   $userid_q = addslashes($userid);
@@ -32,6 +32,7 @@ if ( empty($err) ) {
 		   urlencode($userid));
   
 } else {
+  # some time, a proper form should be set up here
   logmsg(adm, 1, "Add error: $err");
   echo $err;
 }

@@ -28,6 +28,7 @@ if ( ! $b = selectSingleBooking($id, true) )
 
 log_booking('view', $b);
 
+# TODO: refactor this to remove code duplicate
 echo '<h2>';
 if     ( $cancelinfo == 1 ) {
   echo $lang['cancelinfo_hd'];
@@ -44,17 +45,13 @@ else {
 echo "</h2>\n";
 
 
-if ( $cancelinfo ) {
-  ?>
-    <p>
-    <?= ( $cancelinfo == 1 ? $lang['cancel_info_can1']
-			   : $lang['cancel_info_rep1'] ) ?>
-    <?= durationString($storno_allowed_before) ?>
-    <?= ( $cancelinfo == 1
-	  ? $lang['cancel_info_can2']
-	  : $lang['cancel_info_rep2'] ) ?><?= $lang['cancel_info'] ?>
-  <?php
-}
+if ( $cancelinfo )
+  echo '<p>' .
+       langMsg('cancel_info',
+               $cancelinfo == 1 ? $lang['cancel_info_cancelled']
+                                : $lang['cancel_info_replaced'],
+               durationString($storno_allowed_before)) .
+       "</p>\n";
 
 echo "<p>\n";
 
@@ -65,16 +62,15 @@ if ( ! $b['storno'] )
 	    || ($auth['change_for_others'] >= 1 && $b['create_by'] == $user)
 	    ||  $b['name'] == $user
 	    ||  authGetUserLevel() >= USER_LEVEL_PRIVILEGED) )
-  # PROVISORISCH: Buchungen mit Bordcomputer nicht änderbar
+  # TEMPORARY: bookings with on-board computer not changeable
   if ( $b['zemtu_id'] ) {
-    # mit Zemtu-Buchung -> nicht änderbar
+    # with Zemtu booking -> not changeable
     ?>
-      <strong><?= $lang['editentry'] ?>:</strong> Bei Autos mit Bordcomputer
-      derzeit leider noch nicht m&ouml;glich &ndash; bitte stattdessen
-      l&ouml;schen und neu anlegen!<br>
+      <strong><?= $lang['editentry'] ?>:</strong>
+      <?= $lang['zemtu_not_editable'] ?><br>
     <?php
   } else
-    # keine Zemtu-Buchung -> normal änderbar
+    # without Zemtu booking -> changeable normally
     echo "<a href=\"edit_entry.php$club_url&id=$id&retarea=$area_id" .
 		  "&retday=$day&retmonth=$month&retyear=$year\">" .
 	     $lang['editentry'] . "</a>

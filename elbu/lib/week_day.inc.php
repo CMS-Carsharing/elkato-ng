@@ -102,7 +102,7 @@ function displayCalendarViewHeader($stylespec = '') {
   # club logo
   echo '</td><td style="vertical-align: middle; text-align: center"
 		 width="100%">';
-  # nur Bilddateiformate mit Transparenz
+  # image file formats with transparency only
   if     ( $logoPath = glob("logos/$club.{gif,png}", GLOB_BRACE)[0] )
     echo ( $club_home ? "<a href=\"$club_home\">" : '' ) .
 	 "<img src=\"$logoPath\" alt=\"Club logo\">" .
@@ -126,7 +126,7 @@ function displayCalendarViewHeader($stylespec = '') {
 	<td style="vertical-align: middle"><strong>
     <?php
     if ( $delroom )
-      # Buchung gelöscht
+      # booking deleted
       echo $lang['bookmsg_book'] . ' <em>' .
 	   $htmlEntit(getRoomName($delroom)) .
 	   $lang['bookmsg_for']
@@ -147,12 +147,12 @@ function displayCalendarViewHeader($stylespec = '') {
 #      } else
 #	echo $lang['save_msg'] . "\n";
 #    }
-#   NEU - Buchungs-Kurzbeschreibung auch bei Neuanlage oder Änderung
+#   NEW brief booking description at new creation and change also
     elseif ( $newid ) {
       $b             = selectSingleBooking($newid);
       $booking_descr = "<a href=\"view_entry.php$url_args&id=$newid\">" .
 		       $htmlEntit($b['room_name']) .
-		       # Nutzer nur nennen, wenn anderer als Bucher
+		       # mention user only if other than booker
 		       ( $b['name'] == $user
 			   ? ''
 			   : $lang['bookmsg_for'] . $htmlEntit($b['name']) ) .
@@ -160,20 +160,20 @@ function displayCalendarViewHeader($stylespec = '') {
 		       $lang['bookmsg_to']   . timeString($b['end_time']) .
 		       '</a>';
       if ( isset($cancelid) ) {
-	# Änderung einer bestehenden Buchung
+	# change of existing booking
 	echo $lang['chg_save_msg1'] . $booking_descr . $lang['chg_save_msg2'];
 	if ( $cancelid > 0 )
-	  # ursprüngliche Buchung storniert, nicht gelöscht
+	  # original booking cancelled, not deleted
 	  echo ", <a href=\"view_entry.php$url_args&id=$cancelid&" .
 	       "cancelinfo=2\">" .
 	       $lang['chg_save_msg3'];
 	echo "\n";
       } else
-	# Buchungs-Neuanlage
+	# creation of new booking
 	echo $lang['save_msg1'] . $booking_descr . $lang['save_msg2'] . "\n";
     }
     elseif ( $cancelid ) {
-      # Buchung storniert
+      # booking cancelled
       $b = selectSingleBooking($cancelid);
       echo $lang['bookmsg_book'] . ' <em>' . $htmlEntit($b['room_name']) .
 	   $lang['bookmsg_for']  . $htmlEntit($b['name']) .

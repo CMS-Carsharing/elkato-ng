@@ -53,8 +53,8 @@ $area  = $b['area_id'];
 
 
 if ( $zemtuEntryId = $b['zemtu_id'] ) {
-  # Zemtu-Buchung zuerst löschen (und zwar egal, ob unsere Buchung
-  # gelöscht oder storniert werden soll)
+  # delete Zemtu booking first (no matter whether our booking shall be
+  # deleted or cancelled)
   $zemtuErrMsg = '';
   
   $zemtuAuthToken =
@@ -63,20 +63,20 @@ if ( $zemtuEntryId = $b['zemtu_id'] ) {
 		 AND id   = '" . addslashes($b['name']) . "'",
 	     DB_RETURN_SINGLE_VALUE);
   if ( ! $zemtuAuthToken )
-    $zemtuErrMsg = "Nutzer $b[userclub]-$b[name] " .
-		   'hat kein Zemtu-Auth-Token';
+    $zemtuErrMsg = langMsg('no_zemtu_token',
+                           strtoupper($b['userclub']) . "-$b[name]");
 
   if ( ! $zemtuErrMsg )
     $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $zemtuAuthToken);
 
   if ( $zemtuErrMsg ) {
-    # Löschen der Zemtu-Buchung gescheitert (woran auch immer)
+    # deleting the Zemtu booking failed (for whatever reason)
     logmsg(err, 1, "deleting Zemtu reservation $zemtuEntryId failed: " .
 		   "\"$zemtuErrMsg\" " .
 		   "-- booking $id not deleted");
     print_header();
     echo '<h2>' . $lang['problem'] . '</h2>' .
-	 "<p>Zemtu-Buchung $zemtuEntryId konnte nicht gelöscht werden:</p>" .
+	 '<p>' . langMsg('zemtu_deletion_failed', $zemtuEntryId) . '</p>' .
 	 '<p>' . $htmlEntit($zemtuErrMsg) . '</p>' .
 	 "<p><a href=\"$viewphp$club_url&area=$room[area_id]" .
 	 "&day=$day&month=$month&year=$year\">$lang[returncal]</a>\n";
