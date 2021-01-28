@@ -88,36 +88,33 @@ $resolution = 60 * 15;
 #$max_rep_entrys = 365 + 1;
 
 #
-# our own locale selection mechanism
+# our own language and locale selection mechanism
 #
 $locale_list['de'] = array('german', 'German', 'de_DE', 'de_DE.Latin1');
 $locale_list['en'] = array('en_US', 'C');
 
-# this is the default value
+# this is the default language
 $lang_set['tag'] = 'de';
 #$lang_set['tag'] = 'en';
 
-$lang_list = ( isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ?
-		     $_SERVER['HTTP_ACCEPT_LANGUAGE']  : '' );
-while ( $lang_list )
-{
-  # split off first preferred language
-  list($lang_spec, $lang_list) = explode(',', $lang_list, 2);
-  # strip off all but the main language tag itself
-  preg_match('/^[a-z]+/i', $lang_spec, $match_array);
+if ( ! empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) )
+  # sift through list of preferred languages and pick first supported one
+  foreach ( explode(',', $_SERVER['HTTP_ACCEPT_LANGUAGE']) as $lang_spec ) {
+    # strip off all but the main language tag itself
+    $main_lang_spec_lc
+       = strtolower(preg_replace('/[^a-z].*/i', '', $lang_spec));
 
-  switch ( strtolower($match_array[0]) )  // this is the main language tag
-  {
-    case 'en':
-      $lang_set['tag'] = 'en'; break 2;
-    case 'de':
-      $lang_set['tag'] = 'de'; break 2;
+    # select supported languages  
+    switch ( $main_lang_spec_lc ) {
+      case 'en':
+      case 'de':
+        $lang_set['tag'] = $main_lang_spec_lc; break 2;
+    }
   }
-}
 
-require "lang.$lang_set[tag]";
+require "lang.$lang_set[tag]"; # import language-dependent texts
 setlocale(LC_ALL, $locale_list[$lang_set['tag']]);
-$gl->lang = $lang; # geht nicht als Referenz, aber hier als Kopie auch okay
+$gl->lang = $lang; # no reference possible, but a copy is okay here, too
 
 
 # set global "action number" for filtering concurrent log messages
