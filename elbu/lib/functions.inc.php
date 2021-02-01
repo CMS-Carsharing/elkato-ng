@@ -14,10 +14,7 @@ function send_http_header($add_header, $disable_caching = 1)
   }
 }
 
-function print_header($disable_caching = 1,
-		      $infohighlight   = 1,
-		      $javascript      = '',
-		      $styles          = '')
+function print_header($optionalArgs = [])
 {
   global $lang, $club_name, $club_home, $search_str, $club, $url_args,
 	 $club_input, $area_input, $std_input, $user,
@@ -25,6 +22,18 @@ function print_header($disable_caching = 1,
 	 $production_status, $production_msg_color, $production_msg_text,
 	 $info_link, $info_tstmp, $news_seen,
 	 $SCRIPT_NAME, $systemInfo;
+
+  # process optional arguments
+  # (as of PHP 8, this should be replaced by real named arguments)
+  #
+  # set defaults
+  $optionalArgs += [
+    'disable_caching' => true,
+    'infohighlight'   => true,
+    'javascript'      => '',
+    'styles'          => ''
+  ];
+  extract($optionalArgs, EXTR_REFS); # unwrap into local variables
 
   # ensure header is printed only once, even if this function is called
   # multiple times (e.g. during error processing)

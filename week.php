@@ -136,7 +136,7 @@ if ( count($rooms) > 0 )
 
 
 setCurrentViewtype();
-displayCalendarViewHeader($cal_hdr_style);
+displayCalendarViewHeader(['additionalStyle' => $cal_hdr_style]);
 
 # remember whether week table shall be displayed graphically
 $week_gr = ( $viewphp == 'week_gr.php' );

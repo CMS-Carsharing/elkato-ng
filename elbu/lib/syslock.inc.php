@@ -16,7 +16,7 @@ if ( file_exists($lockfile) ) {
   } else {
     set_date_if_unset();
     $area = 1;
-    print_header(TRUE, FALSE);
+    print_header(['infohighlight' => false]);
 
     echo "<H1>" . $lang["accessdenied"] . "</H1>\n";
 

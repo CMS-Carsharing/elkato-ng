@@ -34,7 +34,7 @@ function logfile_period_choice($selected_month, $selected_year) {
 }
 
 
-print_header(0);
+print_header(['disable_caching' => false]);
 
 ?>
 

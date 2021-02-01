@@ -288,7 +288,7 @@ if ( $errmsg ||
   # release booking lock first if set
   if ( $roomLockSet ) releaseLock(LOCK_ROOM_FOR_BOOKING, $room_id);
 
-  print_header(1, 1, $javascript);
+  print_header(['javascript' => $javascript]);
 
   # the heading and error/warning message, if present
   if     ( $errmsg )

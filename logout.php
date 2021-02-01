@@ -34,7 +34,7 @@ if ( $_REQUEST['do_logout'] ) {
     # logon data already invalid; seems we haven't been logged on at all
     $logout_successful = true;
 
-  print_header(TRUE, ! $logout_successful);
+  print_header(['infohighlight' => ! $logout_successful]);
 
   if ( $logout_successful ) {
     echo "<h2>$lang[logout_success_hd]</h2>

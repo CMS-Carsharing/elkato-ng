@@ -123,9 +123,10 @@ $retyear  = $year;
 
 #now that we know all the data to fill the form with we start drawing it
 
-print_header(0, # omit disabling caching on proxies and clients
-		# in order to keep form entries when stepping back
-	     1, $javascript);
+print_header([# omit disabling caching on proxies and clients
+              # in order to keep form entries when stepping back
+              'disable_caching' => false,
+              'javascript'      => $javascript]);
 ?>
 
 <h2><?= isset($id) ? $lang['editentry'] : $lang['addentry'] ?></H2>

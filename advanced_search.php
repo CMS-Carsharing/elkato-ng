@@ -13,7 +13,7 @@ $this_m = date('m');
 $this_y = date('Y');
 
 
-print_header(0);
+print_header(['disable_caching' => false]);
 
 ?>
 

@@ -27,10 +27,19 @@ function setCurrentViewtype() {
 }
 
 
-function displayCalendarViewHeader($stylespec = '') {
+function displayCalendarViewHeader($optionalArgs = []) {
   global $user, $club, $userclub, $url_args, $club_url, $date_url, $date_input,
 	 $lang, $area, $viewphp, $newid, $club_home, $htmlEntit, $auth,
 	 $extAccess;
+
+  # process optional arguments
+  # (as of PHP 8, this should be replaced by real named arguments)
+  #
+  # set defaults
+  $optionalArgs += [
+    'additionalStyle' => ''
+  ];  
+  extract($optionalArgs, EXTR_REFS); # unwrap into local variables
 
   # JavaScript for calendar views
   $javascript =
@@ -43,7 +52,8 @@ function displayCalendarViewHeader($stylespec = '') {
     ";
 
   # print the page header
-  print_header(1, 1, $javascript, $stylespec);
+  print_header(['javascript' => $javascript,
+                'styles'     => $additionalStyle]);
   
   
   echo '<table width="100%"><tr><td nowrap style="white-space: nowrap">';
