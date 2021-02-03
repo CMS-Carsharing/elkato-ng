@@ -92,7 +92,7 @@ fi
 RSYNC_OPTS='--recursive --itemize-changes
 	    --times --omit-dir-times
 	    --delete-during
-	    --exclude .git*'
+	    --exclude=.git*'
 
 echo "--- syncing web directory ---"
 echo "    from $LOCAL_WEBDIR"
