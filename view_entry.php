@@ -28,28 +28,21 @@ if ( ! $b = selectSingleBooking($id, true) )
 
 log_booking('view', $b);
 
-# TODO: refactor this to remove code duplicate
-echo '<h2>';
-if     ( $cancelinfo == 1 ) {
-  echo $lang['cancelinfo_hd'];
-  showBooking($b, TRUE);
-}
-elseif ( $cancelinfo == 2 ) {
-  echo $lang['changeinfo_hd'];
-  showBooking($b, TRUE);
-}
-else {
-  echo $lang['view_detail'];
-  showBooking($b, TRUE);
-}
-echo "</h2>\n";
+# headline, situation-dependent
+echo '<h2>' .
+     $lang[$cancelinfo == 1 ? 'cancelinfo_hd'
+                            : $cancelinfo == 2 ? 'changeinfo_hd'
+                                               : 'view_detail'] .
+     "</h2>\n";
 
+showBooking($b, TRUE);
 
 if ( $cancelinfo )
+  # cancellation fee notice
   echo '<p>' .
        langMsg('cancel_info',
-               $cancelinfo == 1 ? $lang['cancel_info_cancelled']
-                                : $lang['cancel_info_replaced'],
+               $lang[$cancelinfo == 1 ? 'cancel_info_cancelled'
+                                      : 'cancel_info_replaced'],
                durationString($storno_allowed_before)) .
        "</p>\n";
 
