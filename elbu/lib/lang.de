@@ -158,11 +158,16 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     break;
 
   case 'week.php':
-  case 'week_gr.php':
   case 'week_mob.php':
+  case 'week_gr.php':
+  case 'week_gr_mob.php':
+    $lang['search_go']          = 'Los';
     $lang['weekbefore']         = 'Eine Woche zur&uuml;ck';
     $lang['weekafter']          = 'Eine Woche vor';
-    $lang['gotothisweek']       = 'Diese Woche';
+    $lang['weekbeforeshort']    = 'Zur&uuml;ck';
+    $lang['weekaftershort']     = 'Vor';
+    $lang['gotothisweek']       =
+    $lang['gotothisweekshort']  = 'Diese Woche';
     $lang['no_rooms_defined']
       = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
     $lang['free_msg']           = 'Noch frei! Klicken, um Buchung ' .

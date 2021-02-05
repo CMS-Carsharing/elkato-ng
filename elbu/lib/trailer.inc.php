@@ -1,3 +1,8 @@
+<?php
+  # this DIV lines up the trailer within the vertical flex layout of the
+  # whole page (active only in mobile-friendly calendar view)
+?>
+<div class=mobileHidden>
 <P>
 <HR CLEAR="all">
 <B><?= ( preg_match('/^day.*\.php$/', $viewphp)
@@ -34,3 +39,4 @@ for ( $i = -7; $i <= 7; $i++ )
 ?>
 <HR>
 </P>
+</div>

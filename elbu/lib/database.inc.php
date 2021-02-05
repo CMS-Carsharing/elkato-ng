@@ -38,6 +38,9 @@ class DbQueryResult {
   # wrapper functions for the needed MySQLi result methods
   function fetch_row()   { return $this->mysqliResult->fetch_row();   }
   function fetch_assoc() { return $this->mysqliResult->fetch_assoc(); }
+  function fetch_all($resulttype) {
+    return $this->mysqliResult->fetch_all($resulttype);
+  }
   
   function __get($iv_AttrName) {
     switch ( $iv_AttrName ) {

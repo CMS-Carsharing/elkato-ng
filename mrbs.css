@@ -68,15 +68,30 @@ tr.weekrow {
 
 
 /* "wv" = week view (table), aligned by fixed character width */
-.wv, .wv A {vertical-align: middle; border:0px;
-	    font-family: Courier New,Courier,Courier [Adobe],monospace;
-	    font-size: 13px;
-	    white-space: pre}
+.wv, .wv A {
+  vertical-align: middle;
+  border:         0px;
+  /* padding:        0px; */
+  font-family:    Courier New,Courier,Courier [Adobe],monospace;
+  font-size:      13px;
+  white-space:    pre
+}
 
-.wvHdr    {vertical-align:middle; text-align:center;
-	   background-color:#eeeeff}
-.wvEndHdr {vertical-align:middle; text-align:center;
-	   background-color:#ccccdd}
+/* date header cells for weekdays and weekend days */
+.wvHdr, .wvEndHdr {
+  vertical-align:   middle;
+  text-align:       center;
+}
+.wvHdr {
+  /* bg color must override that of the non-opaque, sticky header column
+     of the scrolling calendar table */
+  background-color: #eeeeff !important;
+}
+.wvEndHdr {
+  /* bg color must override that of the non-opaque, sticky header column
+     of the scrolling calendar table */
+  background-color: #ccccdd !important;
+}
 
 
 .sitename
@@ -91,3 +106,19 @@ top:12}
 
 TD.CJ {border:0px; font-size: 27px}
 
+/* info message on top of calendar table about previous booking action */
+.bookMessage {
+  margin:      20pt 0;
+  display:     flex;
+  align-items: center;
+  flex-shrink: 0;  /* necessary for Safari - ?!? */
+}
+
+.bookMessage img { /* info icon */
+  margin-right: 0.5em;
+}
+
+.bookMessage p { /* the message text */
+  margin:      0;
+  font-weight: bold;
+}

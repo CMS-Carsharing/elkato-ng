@@ -31,7 +31,8 @@ function print_header($optionalArgs = [])
     'disable_caching' => true,
     'infohighlight'   => true,
     'javascript'      => '',
-    'styles'          => ''
+    'styles'          => '',
+    'additionalHead'  => ''
   ];
   extract($optionalArgs, EXTR_REFS); # unwrap into local variables
 
@@ -51,6 +52,7 @@ function print_header($optionalArgs = [])
     $styles .=
       "\nbody { background-image: url(img/$systemInfo->backgroundImg); }";
 ?>
+<!DOCTYPE HTML>
 <HTML>
  <HEAD>
    <?php  require 'style.inc.php';  ?>
@@ -69,123 +71,137 @@ function print_header($optionalArgs = [])
      //--></style>
    <?php } ?>
  </HEAD>
- 
+
  <BODY>
-   <TABLE WIDTH="100%">
-    <TR>
-      <TD BGCOLOR="#5B69A6">
-       <TABLE WIDTH="100%" BORDER=0>
+   <?php
+     # this DIV enables the vertical flex layout of the whole page
+     # (active only in mobile-friendly calendar view) and is closed in
+     # trailer.inc.php
+   ?>
+   <div id="whole_page">
+     <?php
+       # this DIV = the flex layout container for the page header
+     ?>
+     <div class=mobileHidden>
+       <TABLE WIDTH="100%">
         <TR>
-         <TD CLASS=banner rowspan=2>
-          <span style="font-size:14pt; font-weight:bold"
-	  ><?= $club_home ? "<a href=\"$club_home\">$club_name</a>"
-			  : $club_name ?><BR>
-	    <?php
-	      if ( $info_link )
-		if ( $infohighlight &&
-		     $news_seen < getParam('info_timestamp', 0) ) {
-		  # mark info link as "new"
-		  ?>
-		    <A HREF="info_link.php<?= $url_args ?>" style="color: red"
-		      ><img src="img/new_info.gif" alt="NEW">
-		       Infoseite
-		       <img src="img/new_info.gif" alt="NEW"></A>
-		  <?php
-		} else {
-		  ?>
-		    <A HREF="<?= $info_link ?>">Infoseite</A>
-		  <?php
-		}
-	      else
-		echo $lang['mrbs'];
-	    ?>
-          </span>
+          <TD BGCOLOR="#5B69A6">
+           <TABLE WIDTH="100%" BORDER=0>
+            <TR>
+             <TD CLASS=banner rowspan=2>
+              <span style="font-size:14pt; font-weight:bold"
+              ><?= $club_home ? "<a href=\"$club_home\">$club_name</a>"
+                              : $club_name ?><BR>
+                <?php
+                  if ( $info_link )
+                    if ( $infohighlight &&
+                         $news_seen < getParam('info_timestamp', 0) ) {
+                      # mark info link as "new"
+                      ?>
+                        <A HREF="info_link.php<?= $url_args ?>" style="color: red"
+                          ><img src="img/new_info.gif" alt="NEW">
+                           Infoseite
+                           <img src="img/new_info.gif" alt="NEW"></A>
+                      <?php
+                    } else {
+                      ?>
+                        <A HREF="<?= $info_link ?>">Infoseite</A>
+                      <?php
+                    }
+                  else
+                    echo $lang['mrbs'];
+                ?>
+              </span>
+             </TD>
+             <TD CLASS=banner VALIGN=MIDDLE colspan=2>
+              <FORM ACTION="<?= $viewphp ?>" METHOD=GET style="margin-bottom:0pt">
+               <FONT SIZE=2>
+                <?= $club_input . $area_input ?>
+                <?php genDateSelector('', $day, $month, $year); ?>
+                <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
+               </FONT>
+              </FORM>
+             </TD>
+             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
+             </TD>
+             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <FORM METHOD=GET ACTION="search.php" style="margin-bottom:0pt">
+               <?= $std_input ?>
+               <?= $lang['search'] ?>: 
+               <INPUT TYPE=TEXT NAME=search_str VALUE="<?= $search_str ?>" SIZE=10>
+              </FORM>
+             </TD>
+            </TR>
+            <TR>
+             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <?php
+                if ( basename($SCRIPT_NAME) != 'logout.php' ) {
+                  ?>
+                    <A HREF="logout.php<?= $url_args ?>&do_logout=0"><!--
+                      --><?= $lang['logout'] ?></A>
+                  <?php
+                }
+              ?>
+             </TD>
+             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="admin_index.php<?= $url_args ?>"
+                ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                       ? 'admin' : 'settings']?></A>
+             </TD>
+             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="search.php<?= $url_args ?>&sel_owner=<?= $user ?>&sel_room=all&s_from=0&s_to=0&e_from_day=<?= date('d') ?>&e_from_month=<?= date('m') ?>&e_from_year=<?= date('Y') ?>&e_from=1&e_to=0&search_descr=&active=on&sel_booker=all&d_from=0&d_to=0&order1=name&order2=start_time&order3=room_name"><?= $lang['mybookings'] ?></A>
+             </TD>
+             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="advanced_search.php<?= $url_args ?>"><!--
+                --><?= $lang['adv_search'] ?></A>
+             </TD>
+            </TR>
+    
+            <?php
+              # additional status information to be displayed in the header bar
+              if ( ! empty($systemInfo->pageHeaderLabel) ) {
+                ?>
+                  <TR>
+                    <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>
+                      <font color=#ff8000 size=4><b>
+                        <?= $systemInfo->pageHeaderLabel ?>
+                      </b></font>
+                    </TD>
+                  </TR>
+                <?php
+              }
+    
+              if ( $production_status ) {
+                echo "<TR>
+                      <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>\n";
+                switch ( $production_status ) {
+                  case 1:
+                    echo '<font color=#ff0000 size=4><b>' .
+                         $lang['test_phase'] . '</b></font>';
+                    break;
+                  case 2:
+                    echo '<font color=#008000 size=4><b>' .
+                         $lang['prod_phase_1'] . '</b></font>';
+                    break;
+                  default:
+                    echo "<font color=\"$production_msg_color\" size=4><b>" .
+                         $production_msg_text . '</b></font>';
+                    break;
+                }
+                echo "</TD></TR>\n";
+              }
+            ?>
+            
+           </TABLE>
+          </TR>
          </TD>
-         <TD CLASS=banner VALIGN=MIDDLE colspan=2>
-          <FORM ACTION="<?= $viewphp ?>" METHOD=GET style="margin-bottom:0pt">
-           <FONT SIZE=2>
-	    <?= $club_input . $area_input ?>
-	    <?php genDateSelector('', $day, $month, $year); ?>
-	    <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
-           </FONT>
-          </FORM>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <A HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <FORM METHOD=GET ACTION="search.php" style="margin-bottom:0pt">
-	   <?= $std_input ?>
-           <?= $lang['search'] ?>: 
-           <INPUT TYPE=TEXT NAME=search_str VALUE="<?= $search_str ?>" SIZE=10>
-          </FORM>
-         </TD>
-        </TR>
-	<TR>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-	  <?php
-	    if ( basename($SCRIPT_NAME) != 'logout.php' ) {
-	      ?>
-		<A HREF="logout.php<?= $url_args ?>&do_logout=0"><!--
-		  --><?= $lang['logout'] ?></A>
-	      <?php
-	    }
-	  ?>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <A HREF="admin_index.php<?= $url_args ?>"
-	    ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
-		   ? 'admin' : 'settings']?></A>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <A HREF="search.php<?= $url_args ?>&sel_owner=<?= $user ?>&sel_room=all&s_from=0&s_to=0&e_from_day=<?= date('d') ?>&e_from_month=<?= date('m') ?>&e_from_year=<?= date('Y') ?>&e_from=1&e_to=0&search_descr=&active=on&sel_booker=all&d_from=0&d_to=0&order1=name&order2=start_time&order3=room_name"><?= $lang['mybookings'] ?></A>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-	  <A HREF="advanced_search.php<?= $url_args ?>"><!--
-	    --><?= $lang['adv_search'] ?></A>
-	 </TD>
-	</TR>
-
-	<?php
-	  # additional status information to be displayed in the header bar
-	  if ( ! empty($systemInfo->pageHeaderLabel) ) {
-	    ?>
-	      <TR>
-		<TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>
-		  <font color=#ff8000 size=4><b>
-		    <?= $systemInfo->pageHeaderLabel ?>
-		  </b></font>
-		</TD>
-	      </TR>
-	    <?php
-	  }
-
-	  if ( $production_status ) {
-	    echo "<TR>
-		  <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>\n";
-	    switch ( $production_status ) {
-	      case 1:
-		echo '<font color=#ff0000 size=4><b>' .
-		     $lang['test_phase'] . '</b></font>';
-		break;
-	      case 2:
-		echo '<font color=#008000 size=4><b>' .
-		     $lang['prod_phase_1'] . '</b></font>';
-		break;
-	      default:
-		echo "<font color=\"$production_msg_color\" size=4><b>" .
-		     $production_msg_text . '</b></font>';
-		break;
-	    }
-	    echo "</TD></TR>\n";
-	  }
-	?>
-	
-       </TABLE>
-      </TR>
-     </TD>
-    </TABLE>
+        </TABLE>
+      </div>
 <?php
+  # alternative page header (may be empty), used for mobile-friendly
+  # calendar layout
+  echo $additionalHead;
 } # function print_header
 
 
@@ -283,9 +299,11 @@ function load_user_preferences() {
 		      AND id = '" . addslashes($user) . "'");
   if ( $row = $res->fetch_assoc() ) {
     switch ( $row['viewtype'] ) {
-      case 0:  $viewphp =  'day.php';      break;
-      case 1:  $viewphp =  'week.php';     break;
-      case 2:  $viewphp =  'week_gr.php';  break;
+      case 0:  $viewphp =  'day.php';          break;
+      case 1:  $viewphp =  'week.php';         break;
+      case 2:  $viewphp =  'week_gr.php';      break;
+      case 3:  $viewphp =  'week_mob.php';     break;
+      case 4:  $viewphp =  'week_gr_mob.php';  break;
       default: $viewphp =  'day.php';
     }
     $news_seen = $row['info_seen'];
@@ -616,6 +634,26 @@ function timeString($t, $format = 0)
 	  break;
 	default:
 	  return strftime ('%a', $t);
+      }
+      break;
+    case 10:
+      # format for day header in mobile-friendly week view table (see also 4)
+      $givenYear = strftime('%Y', $t);
+
+      switch ( $lang_set['tag'] ) {
+	case 'de':
+	  # two-letter day abbreviations in German
+	  return substr(strftime('%a', $t), 0, 2) .
+		 strftime ('.&nbsp;%d.&nbsp;%b.' .
+                           # display year unless current year
+                           ($givenYear == date('Y') ? '' : "&nbsp;$givenYear"),
+                           $t);
+	  break;
+	default:
+	  return strftime ('%a.&nbsp;%b.&nbsp;%d' .
+                           # display year unless current year
+                           ($givenYear == date('Y') ? '' : "&nbsp;$givenYear"),
+                           $t);
       }
       break;
   }
