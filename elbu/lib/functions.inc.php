@@ -290,21 +290,33 @@ function load_user_preferences () {
 */
 
 function load_user_preferences() {
-  global $club, $userclub, $user, $viewphp, $news_seen, $auth;
+  global $gl, $club, $userclub, $user, $viewphp, $news_seen, $auth;
 
   logmsg(ent, 2, '--> load_user_preferences()');
   
+  # load previously used view type
+  # (the opposite is done in setCurrentViewtype() in week_day.inc.php)
   $res = db_query("SELECT * FROM `user`
 		    WHERE club = '$userclub'
 		      AND id = '" . addslashes($user) . "'");
   if ( $row = $res->fetch_assoc() ) {
     switch ( $row['viewtype'] ) {
-      case 0:  $viewphp =  'day.php';          break;
-      case 1:  $viewphp =  'week.php';         break;
-      case 2:  $viewphp =  'week_gr.php';      break;
-      case 3:  $viewphp =  'week_mob.php';     break;
-      case 4:  $viewphp =  'week_gr_mob.php';  break;
-      default: $viewphp =  'day.php';
+      case 0:  $viewphp = 'day.php';     break;
+      case 1:  $viewphp = 'week.php';    break;
+      case 2:  $viewphp = 'week_gr.php'; break;
+      default:
+        $viewphp = 'week_mob.php';
+        # further distinguish the mobile-friendly time displays
+        switch ( $row['viewtype'] ) {
+          case 3:  $gl->weekViewType = 'text';    break;
+          case 4:  $gl->weekViewType = 'images';  break;
+          case 5:  $gl->weekViewType = 'imgBar';  break;
+          case 6:  $gl->weekViewType = 'imgBox';  break;
+          case 7:  $gl->weekViewType = 'svgBar';  break;
+          case 8:  $gl->weekViewType = 'svgBox';  break;
+          case 9:
+          default: $gl->weekViewType = 'ruler';
+        }
     }
     $news_seen = $row['info_seen'];
   }

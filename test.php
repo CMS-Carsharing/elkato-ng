@@ -1,7 +1,19 @@
-<?php
-#phpinfo(); exit;
+<HTML><BODY>
 
-#?> <HTML><BODY> <?php
+<form>
+<input type="date" name="page_date" value="2017-06-21" required="" data-submit="form_nav">
+</form>
+
+<?php
+
+$tz = new DateTimeZone('Europe/Berlin');
+$transitions = $tz->getTransitions(date('U', strtotime('2021-01-01')),
+                                   date('U', strtotime('2022-01-01')));
+
+#var_dump($transitions) ;
+echo timezone_version_get();
+exit;
+
 
 
 # dies abgekupfert aus:

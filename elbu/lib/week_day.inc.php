@@ -7,26 +7,50 @@ require 'mincals.inc.php';
 # common routines for all calendar views
 
 function setCurrentViewtype() {
-  global $userclub, $user, $viewphp;
+  global $gl, $userclub, $user, $viewphp;
   
   # store current view type as default if necessary
+  # (the opposite is done in load_user_preferences() in fucnctions.inc.php)
+  $viewTypeChanged = false;
   $active_viewphp = basename($_SERVER['PHP_SELF']);
   if ( $viewphp != $active_viewphp ) {
-    switch ( $active_viewphp ) {
-      case 'day.php';         $viewtype_no = 0;  break;
-      case 'week.php';        $viewtype_no = 1;  break;
-      case 'week_gr.php';     $viewtype_no = 2;  break;
-      case 'week_mob.php';    $viewtype_no = 3;  break;
-      case 'week_gr_mob.php'; $viewtype_no = 4;  break;
-      default:                $viewtype_no = 0; 
+    $viewTypeChanged = true;
+    $viewphp         = $active_viewphp;
+    switch ( $viewphp ) {
+      case 'day.php':         $viewtype_no = 0;  break;
+      case 'week.php':        $viewtype_no = 1;  break;
+      #case 'week_mob.php':   # see below
+      #case 'week_gr.php':    # is the default anyway
+      default:                $viewtype_no = 2;
     }
+  }
+  if ( $active_viewphp == 'week_mob.php' ) {
+    # further distinguish the mobile-friendly time displays
+    $requestedViewType = check_arg('weekViewType', '/^\w+$/');
+    if ( !  empty($requestedViewType) 
+         && $requestedViewType != $gl->weekViewType ) {
+      $viewTypeChanged  = true;
+      $gl->weekViewType = $requestedViewType;
+      switch ( $gl->weekViewType ) {
+        case 'text':    $viewtype_no = 3;  break;
+        case 'images':  $viewtype_no = 4;  break;
+        case 'imgBar':  $viewtype_no = 5;  break;
+        case 'imgBox':  $viewtype_no = 6;  break;
+        case 'svgBar':  $viewtype_no = 7;  break;
+        case 'svgBox':  $viewtype_no = 8;  break;
+        case 'ruler':   $viewtype_no = 9;  break;
+        default: # i.e. illegal value -> fallback
+          $gl->weekViewType = 'ruler';
+          $viewtype_no = 9;
+      }
+    }
+  }
+  if ( $viewTypeChanged )
     db_query("update `user`
 		 set viewtype = $viewtype_no
 	       where club = '$userclub'
 		 and id   = '" . addslashes($user) . "'");
-    $viewphp = $active_viewphp;
-  }
-}
+} # function setCurrentViewtype()
 
 
 function displayCalendarViewHeader($optionalArgs = []) {

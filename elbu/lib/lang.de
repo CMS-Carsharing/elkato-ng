@@ -158,9 +158,8 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     break;
 
   case 'week.php':
-  case 'week_mob.php':
   case 'week_gr.php':
-  case 'week_gr_mob.php':
+  case 'week_mob.php':
     $lang['search_go']          = 'Los';
     $lang['weekbefore']         = 'Eine Woche zur&uuml;ck';
     $lang['weekafter']          = 'Eine Woche vor';
@@ -172,6 +171,14 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
     $lang['free_msg']           = 'Noch frei! Klicken, um Buchung ' .
 				'einzuf&uuml;gen';
+    $lang['viewtype']           = 'Darstellung';
+    $lang['viewtype_text']      = 'Text';
+    $lang['viewtype_images']    = 'K&auml;stchen als Einzelbilder';
+    $lang['viewtype_imgBar']    = 'K&auml;stchen als 1 Bild + Balken';
+    $lang['viewtype_imgBox']    = 'K&auml;stchen als 1 Bild + K&auml;sten';
+    $lang['viewtype_svgBar']    = 'K&auml;stchen als SVG + Balken';
+    $lang['viewtype_svgBox']    = 'K&auml;stchen als SVG + K&auml;sten';
+    $lang['viewtype_ruler']     = 'Lineal (SVG)';
     break;
 
   case 'edit_entry.php':
@@ -264,6 +271,11 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'Anfangszeit (&1) liegt sp&auml;ter als Endezeit (&2).';
     $lang['duration_exceeds_limit']
       = 'Buchungsdauer (&1) &uuml;berschreitet Buchungsdauerbegrenzung (&2).';
+    $lang['timestamp_in_dst_end_hour']
+      = '&1 darf nicht in der letzten Stunde der Sommerzeit liegen.';
+    $lang['start_time']           = 'Buchungs-Startzeit';
+    $lang['end_time']             = 'Buchungs-Endezeit';
+    $lang['charge_end_time']      = 'E-Ladezeit-Ende';
     $lang['booking_past_compl']
       = 'Buchung liegt vollst&auml;ndig in der Vergangenheit!';
     $lang['booking_past_part']

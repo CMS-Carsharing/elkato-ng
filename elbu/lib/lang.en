@@ -150,9 +150,8 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     break;
     
   case 'week.php':
-  case 'week_mob.php':
   case 'week_gr.php':
-  case 'week_gr_mob.php':
+  case 'week_mob.php':
     $lang['search_go']            = 'Go';
     $lang['weekbefore']           = 'Go to previous week';
     $lang['weekafter']            = 'Go to following week';
@@ -249,6 +248,11 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'Start time (&1) is later than end time (&2).';
     $lang['duration_exceeds_limit']
       = 'Booking duration (&1) exceeds booking duration limit (&2).';
+    $lang['timestamp_in_dst_end_hour']
+      = '&1 must not lie within the last hour of daylight saving time.';
+    $lang['start_time']           = 'Booking start time';
+    $lang['end_time']             = 'Booking end time';
+    $lang['charge_end_time']      = 'E-charge end time';
     $lang['booking_past_compl']   = 'Booking is completely in the past!';
     $lang['booking_past_part']    = 'Booking is partially in the past!';
     $lang['booking_start_far_future']

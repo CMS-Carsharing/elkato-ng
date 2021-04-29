@@ -7,6 +7,27 @@ require 'edit_entry.inc.php';
 if ( isset($zemtu->active) ) require 'zemtu.inc.php';
 
 
+# helper function: check for forbidden booking times due to
+# missing DST end hour in certain calendar displays as well as
+# in reports (where time zone-less time specifications are used)
+function isTimestampInDstEndHour($t) {
+  # get symbolic local time spec without time zone spec
+  list($hr,  $min, $sec,
+       $mon, $day, $yr) = explode(' ', date('H i s m d Y', $t));
+
+  if ( $min == 0 && $sec == 0 )
+    # time is full hour -> does not count as "within DST end hour"
+    return false;
+  elseif ( $t == mktime($hr,  $min, $sec, $mon, $day, $yr) )
+    # converting local time back to timestamp yields same time -> no DST end
+    return false;
+  else
+    # converting local time back to timestamp yields different time
+    # -> within DST end hour
+    return true;
+} # function isTimestampInDstEndHour()
+
+
 # JavaScript code for warning at unintended page leaving
 $unloadMessage = $lang['leave_page_warning'];
 
@@ -84,7 +105,7 @@ else
   $retmonth    = check_arg('retmonth',    '/^\d{1,2}$/', $month);
   $retyear     = check_arg('retyear',     '/^\d{1,4}$/', $year);
   $retarea     = check_arg('retarea',     '/^\d{1,4}$/', 0);
-  
+   
   $confirmed   = check_arg('confirmed',     '/^1?$/',      0);
   $cond_acc    = check_arg('acc',           '/^on$/',      FALSE);
 
@@ -210,6 +231,16 @@ elseif ( $duration > $max_booking_period &&
   $errmsg = langMsg('duration_exceeds_limit',
                     durationString($duration),
                     durationString($max_booking_period));
+
+# inhibit start and end times that fall into the first of the two ambiguous
+# DST end hours, as to prevent problems with calendar displays
+# that pretend a 24 hours day
+elseif ( isTimestampInDstEndHour($starttime) )
+  $errmsg = langMsg('timestamp_in_dst_end_hour', $lang['start_time']);
+elseif ( isTimestampInDstEndHour($trip_end) )
+  $errmsg = langMsg('timestamp_in_dst_end_hour', $lang['end_time']);
+elseif ( isTimestampInDstEndHour($endtime) )
+  $errmsg = langMsg('timestamp_in_dst_end_hour', $lang['charge_end_time']);
 
 #elseif ( isset($zemtu->active) && $room['zemtu_id'] ) {
 #  # vehicle with on-board computer -> some additional preconditions
