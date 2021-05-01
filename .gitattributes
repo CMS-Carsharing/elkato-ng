@@ -1,0 +1,6 @@
+# ensure all text files are stored with LF line endings
+* text=auto
+
+# treat image files as binary
+*.gif binary
+*.png binary
