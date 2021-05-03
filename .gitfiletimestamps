@@ -1,6 +1,9 @@
 2021-05-01T22:28:56+02:00 .gitattributes
-2021-05-01T22:39:30+02:00 .gitfiletimestamps
+2021-05-03T22:08:50+02:00 .gitfiletimestamps
 2019-11-01T22:08:28+01:00 .gitignore
+2004-03-16T21:48:58+01:00 COPYING
+2021-05-03T22:04:03+02:00 INSTALL.de.txt
+2021-05-03T22:05:05+02:00 README.md
 2019-11-03T13:20:44+01:00 TEMPLATE.htaccess
 2021-01-02T17:49:24+01:00 TEMPLATE_index.html
 2020-12-19T18:17:49+01:00 add.php
@@ -40,7 +43,6 @@
 2019-09-15T21:47:24+02:00 elbu/conf/local/TEMPLATE_config.inc.php
 2019-09-15T21:32:40+02:00 elbu/conf/local/TEMPLATE_config.sh
 2004-03-16T21:48:58+01:00 elbu/lib/AUTHENTICATION
-2004-03-16T21:48:58+01:00 elbu/lib/COPYING
 2004-03-16T21:48:58+01:00 elbu/lib/ChangeLog
 2004-03-16T21:48:58+01:00 elbu/lib/INSTALL
 2004-03-16T21:48:58+01:00 elbu/lib/LANGUAGE
@@ -82,7 +84,7 @@
 2020-12-27T15:23:04+01:00 elbu/lib/system.lock.database
 2020-12-27T15:33:11+01:00 elbu/lib/system.unlock
 2018-01-11T20:12:50+01:00 elbu/lib/trailer.inc.php
-2021-05-01T22:39:30+02:00 elbu/lib/version_info.inc.php
+2021-05-03T22:08:50+02:00 elbu/lib/version_info.inc.php
 2021-02-01T19:29:56+01:00 elbu/lib/week_day.inc.php
 2020-12-27T21:36:42+01:00 elbu/lib/zemtu.inc.php
 2004-03-16T21:49:00+01:00 favicon.ico
