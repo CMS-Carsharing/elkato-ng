@@ -87,11 +87,11 @@ Installationsumgebung vorbereiten
     ... oder mittels phpMyAdmin
 
 - Verzeichnisse anlegen, falls nötig:
-  - öffentliches Verzeichnis (im folgenden "<public>" genannt), durch den
+  - öffentliches Verzeichnis (im Folgenden "<public>" genannt), durch den
     Webserver sichtbar; vorzugsweise das DocumentRoot-Verzeichnis Ihrer Domain
-  - internes Verzeichnis (im folgenden "<hidden>" genannt)
+  - internes Verzeichnis (im Folgenden "<hidden>" genannt)
     - sollte außerhalb der DocumentRoot sein
-    - darf aber auch ein Unterverzeichnis des öffentliches Verzeichnisses
+    - darf aber auch ein Unterverzeichnis des öffentlichen Verzeichnisses
       sein; wird mittels .htaccess vor direktem Zugriff von außen geschützt
      
 
@@ -111,7 +111,7 @@ Erstkonfiguration
 -----------------
 
 Das Installationsmaterial enthält einige Dateien mit Namen TEMPLATE_*.
-Führen Sie mit jeder solchen Datei, die im folgenden genannt wird, dies durch:
+Führen Sie mit jeder solchen Datei, die im Folgenden genannt wird, dies durch:
 
 - Kopieren Sie sie in eine Datei mit demselben Namen ohne TEMPLATE_.
 - Bearbeiten Sie die Datei und passen Sie die Einstellungen darin
@@ -143,7 +143,7 @@ Diese Datei muss nicht, könnte aber nützlich sein:
   - falls ein Aufruf der Buchungssystem-Startseite auch ohne direkte Angabe
     einer Carsharing-Gruppe möglich sein soll (s.u.)
 
-Diese TEMPLATE-Dateien können Sie im allgemeinen ignorieren; sie werden nur in
+Diese TEMPLATE-Dateien können Sie im Allgemeinen ignorieren; sie werden nur in
 spezielleren Situationen gebraucht:
 
 - <hidden>/conf/local/TEMPLATE_config.sh
