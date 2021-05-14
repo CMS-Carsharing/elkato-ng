@@ -14,7 +14,7 @@ Carsharing managers can:
 
 * maintain master data of users and resources
 * export booking data for billing
-* clarify cases of conflics (e.g., accidental use of a wrong resource) by review ing users' booking actions
+* clarify cases of conflicts (e.g., accidental use of a wrong resource) by review ing users' booking actions
 
 Link to [elkato homepage](http://www.elkato.de) (German only)
 
@@ -30,9 +30,9 @@ As client, just a web browser is needed.
 
 ## Installation
 
-Currently, an installation instruction is available in German only. See INSTALL.de.txt.
+Currently, an installation instruction is available in German only. See [INSTALL.de.txt](./INSTALL.de.txt).
 
 ## License
 
 elkato-Buchung is supplied under the GNU GENERAL PUBLIC LICENSE, Version 2, June 1991.
-See COPYING for details.
+See [COPYING](./COPYING) for details.
