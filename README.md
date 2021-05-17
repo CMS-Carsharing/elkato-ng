@@ -2,7 +2,7 @@
 
 ## Introduction
 
-*elkato* stands for "eine Lösung für kleine Autoteiler-Organisationen", German for: "a solution for small carsharing organisations". elkato-Buchung is the web-based booking system part of it. It is a simple solution for station-based (as opposed to free-floating) carsharing where geolocation of available cars is not needed. It is used for managing shared use of cars and other similar or related resources (trailers, bike carriers, e-bikes, ...).
+*elkato* stands for "eine Lösung für kleine Autoteiler-Organisationen", German for: "a solution for small carsharing organizations". elkato-Buchung is the web-based booking system part of it. It is a simple solution for station-based (as opposed to free-floating) carsharing where geolocation of available cars is not needed. It is used for managing shared use of cars and other similar or related resources (trailers, bike carriers, e-bikes, ...).
 
 Carsharing users can:
 
