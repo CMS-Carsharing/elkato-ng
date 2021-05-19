@@ -12,7 +12,7 @@ function setCurrentViewtype() {
   # store current view type as default if necessary
   # (the opposite is done in load_user_preferences() in fucnctions.inc.php)
   $viewTypeChanged = false;
-  $active_viewphp = basename($_SERVER['PHP_SELF']);
+  $active_viewphp  = basename($_SERVER['PHP_SELF']);
   if ( $viewphp != $active_viewphp ) {
     $viewTypeChanged = true;
     $viewphp         = $active_viewphp;
@@ -27,6 +27,12 @@ function setCurrentViewtype() {
   if ( $active_viewphp == 'week_mob.php' ) {
     # further distinguish the mobile-friendly time displays
     $requestedViewType = check_arg('weekViewType', '/^\w+$/');
+    
+    if ( $viewTypeChanged && empty($requestedViewType) )
+      # coming from a different viewphp and no mobile-friendly view variant
+      # requested -> ruler viewtype as default
+      $requestedViewType = 'ruler';
+         
     if ( !  empty($requestedViewType) 
          && $requestedViewType != $gl->weekViewType ) {
       $viewTypeChanged  = true;
@@ -48,8 +54,8 @@ function setCurrentViewtype() {
   if ( $viewTypeChanged )
     db_query("update `user`
 		 set viewtype = $viewtype_no
-	       where club = '$userclub'
-		 and id   = '" . addslashes($user) . "'");
+	       where club     = '$userclub'
+		 and id       = '" . addslashes($user) . "'");
 } # function setCurrentViewtype()
 
 

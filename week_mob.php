@@ -60,7 +60,8 @@ function print_free_url($roomid, $begintime, $endtime) {
 
 # same for new, booking-based display variant
 function drawFreePeriod($roomid, $begintime, $endtime) {
-  global $gl, $default_start_hour, $default_end_hour, $resolution;
+  global $gl, $default_start_hour, $default_end_hour, $resolution,
+         $linkBoxHeight;
 
   if ( $begintime >= $endtime )
     # no free period at all -> nothing to do
@@ -224,10 +225,10 @@ setCurrentViewtype();
 
 switch ( $gl->weekViewType ) {
   # for meaning of values: see below
-  case 'text':    $viewProp = ['raster',   'text',  'text',   null];    break;
-  case 'images':  $viewProp = ['raster',   'image', 'images', null];    break;
-  case 'imgBar':  $viewProp = ['bookings', 'image', 'bar', null];       break;
-  case 'imgBox':  $viewProp = ['bookings', 'image', 'box', null];       break;
+  case 'text':    $viewProp = ['raster',   'text',  'text',     null];  break;
+  case 'images':  $viewProp = ['raster',   'image', 'images',   null];  break;
+  case 'imgBar':  $viewProp = ['bookings', 'image', 'bar',      null];  break;
+  case 'imgBox':  $viewProp = ['bookings', 'image', 'box',      null];  break;
   case 'svgBar':  $viewProp = ['bookings', 'svg',   'bar', 'bgBoxes'];  break;
   case 'svgBox':  $viewProp = ['bookings', 'svg',   'box', 'bgBoxes'];  break;
   case 'ruler':
@@ -278,16 +279,27 @@ $widthDay            = 24 * $widthHourGross - $widthHourGap;
 
 # all sizes in px
 # (to be further elaborated ...)
-$rowHeight     = 18;
-$linkBoxHeight =
-$svgHeight     = 12;
-$boxHeight     = 12;
-$barHeight     = 12;  # predetermined by unit box image height
 $hourNumHeight = 12;
+# height of a table row altogether
+# - 17 = legacy graphical view
+# - 18 = min. height for completely visible dotted resource name underlines
+#        at font size 15 (= legacy)
+$rowHeight       = 18;
+$linkBoxHeight   =
+$svgHeight       =
+$boxHeight       = $rowHeight - 2; # always keep 1px margin above and below
+$barHeight       = 12;  # predetermined by legacy unit box image height
+$barThickness    = 4;
+$rulerUnitHeight = 4;
+$rulerHourHeight = 10;
+$boxFontSize     = 14; # seems to fit best to chosen box height
 
 # some derived vertical metrics
-$boxTopOffset  = intdiv($svgHeight - $boxHeight, 2);
-$boxTopOffset  = 0; # temporarily ...
+$boxTopOffset     = intdiv($svgHeight - $boxHeight, 2);
+$barTopOffset     = intdiv($svgHeight - $barHeight, 2);
+$barVertCenter    = intdiv($barHeight, 2);
+$bgBoxTopOffset   =
+$bgRulerTopOffset = intdiv($svgHeight, 2);
 
 
 #
@@ -818,13 +830,13 @@ if ( count($rooms) == 0 )
       }
       .bgRulerHour {
         stroke:           rgb(91,105,166);
-        stroke-width:     10px;
+        stroke-width:     <?= $rulerHourHeight ?>px;
         stroke-dasharray: <?= $widthHourSep ?>,<?=
                                           $widthHourGross - $widthHourSep ?>;
       }
       .bgRulerUnit {
         stroke:           rgb(91,105,166);
-        stroke-width:     4px;
+        stroke-width:     <?= $rulerUnitHeight ?>px;
         stroke-dasharray: <?= str_repeat(sprintf('%d,%d,',
                                                  $widthUnitSep,
                                                  $widthUnitGross
@@ -876,7 +888,9 @@ if ( count($rooms) == 0 )
 
       <!-- variant 2: 1/4 hour boxes as a single "dotted" line -->
       <g id="bgBoxes">
-        <line class="bgBoxes" x1="0" x2="<?= $widthDay ?>" y1="6" y2="6" />
+        <line class="bgBoxes" x1="0" x2="<?= $widthDay ?>"
+                              y1="<?= $bgBoxTopOffset ?>"
+                              y2="<?= $bgBoxTopOffset ?>" />
       </g>
 
       <!-- variant 3: a ruler composed of some "dotted" lines -->
@@ -884,12 +898,16 @@ if ( count($rooms) == 0 )
         <!-- sequence of hour separators centered in the inter-hour gaps -->
         <line class="bgRulerHour"
               x1="<?= $widthHour + $widthHourSepPad ?>"
-              x2="<?= $widthDay ?>" y1="6" y2="6" />
+              x2="<?= $widthDay ?>"
+              y1="<?= $bgRulerTopOffset ?>"
+              y2="<?= $bgRulerTopOffset ?>" />
         <?php if ( $unitsPerHour > 1 ) { ?>
           <!-- sequence of raster unit separators centered in the gaps -->
           <line class="bgRulerUnit"
-                x1="<?= $widthUnit + $widthUnitSepPad
-                    ?>" x2="<?= $widthDay ?>" y1="6" y2="6" />
+                x1="<?= $widthUnit + $widthUnitSepPad ?>"
+                x2="<?= $widthDay ?>"
+                y1="<?= $bgRulerTopOffset ?>"
+                y2="<?= $bgRulerTopOffset ?>" />
         <?php } ?>
       </g>
 
@@ -1454,18 +1472,19 @@ for ( $daystart = $begindate;
       case 'bookings':
         # parent container for absolute-positioned background image and
         # booking and free-time boxes
-        echo "<div style=\"position: relative\">\n";
+        echo "<div style=\"position: relative; height: {$svgHeight}px\">\n";
         
         # the different background images or patterns
         switch ( $viewtypeBackgroundAndHourCount ) {
           case 'image':
             echo "<img src=\"img/hourRow$resolution.png\" " .
-                 "style=\"display: block\">\n";
+                 "style=\"display: block; padding-top: {$barTopOffset}px\">\n";
             break;
 
           case 'svg':
             ?>
-              <svg class="dayBg<?= $dstWidthClass ?>">
+              <svg class="dayBg<?= $dstWidthClass ?>"
+                   style="height: <?= $svgHeight ?>px">
                 <use xlink:href="#<?= "$viewtypeBackgroundId" ?>" />
               </svg>
             <?php
@@ -1574,7 +1593,7 @@ for ( $daystart = $begindate;
                               background-color: <?= $bookingBgColor ?>">
                   </div>
                   <div style="position: absolute;
-                              top:     0px;
+                              top:    <?= $boxTopOffset   ?>px;
                               height: <?= $boxHeight      ?>px;
                               left:   <?= $chargeStartPos ?>px;
                               width:  <?= $endPos - $chargeStartPos ?>px;
@@ -1591,7 +1610,7 @@ for ( $daystart = $begindate;
                 if ( ! empty($labelText) ) {
                   ?>
                     <div style="position: absolute;
-                                top:     0px;
+                                top:    <?= $boxTopOffset ?>px;
                                 height: <?= $boxHeight ?>px;
                                 left:   <?= $startPos  ?>px;
                                 width:  <?= $width     ?>px;
@@ -1602,7 +1621,8 @@ for ( $daystart = $begindate;
                                 text-overflow: ellipsis;
                                 color:            rgb(192,224,255);
                                 background-color: transparent;
-                                font-size: 9px">
+                                font-size:     <?= $boxFontSize ?>px;
+                                font-weight:   normal">
                       <?= $labelText ?>
                     </div>
                   <?php
@@ -1611,7 +1631,7 @@ for ( $daystart = $begindate;
                 # no charge time related color split display
                 ?>
                   <div style="position: absolute;
-                              top:     0px;
+                              top:    <?= $boxTopOffset ?>px;
                               height: <?= $boxHeight ?>px;
                               left:   <?= $startPos  ?>px;
                               width:  <?= $width     ?>px;
@@ -1626,7 +1646,8 @@ for ( $daystart = $begindate;
                               text-overflow: ellipsis;
                               color:            rgb(192,224,255);
                               background-color: <?= $bookingBgColor ?>;
-                              font-size: 9px">
+                              font-size:     <?= $boxFontSize ?>px;
+                              font-weight:   normal">
                     <?= $labelText ?>
                   </div>
                 <?php
@@ -1640,10 +1661,10 @@ for ( $daystart = $begindate;
 
               ?>
                 <svg style="position: absolute;
-                            top:     0px;
-                            height: <?= $barHeight ?>px;
-                            left:   <?= $startPos  ?>px;
-                            width:  <?= $width     ?>px">
+                            top:    <?= $barTopOffset ?>px;
+                            height: <?= $barHeight    ?>px;
+                            left:   <?= $startPos     ?>px;
+                            width:  <?= $width        ?>px">
               <?php
               if ( $splitDisplayForChargingTime ) {
                 # 1. the left half of the booking box in standard color
@@ -1651,28 +1672,35 @@ for ( $daystart = $begindate;
                 if ( $currBooking['start_time'] >= $daystart ) {
                   # left end bar only if booking starts today
                   ?>
-                    <rect x="0" y="0"
-                          width="<?= $widthBookingEndbar ?>"
-                          height="<?= $barHeight ?>"
-                          style="fill: <?= $bookingBgColor ?>"/>
+                    <line x1="0" x2="<?= $widthBookingEndbar ?>"
+                          y1="<?= $barVertCenter ?>"
+                          y2="<?= $barVertCenter ?>"
+                          style="stroke:           <?= $bookingBgColor ?>;
+                                 stroke-width:     <?= $barHeight ?>px" />
                   <?php
                 }
-                # duration bar, drawn always
+                # duration bar, always drawn
                 ?>
-                  <rect x="0" y="4"
-                        width="<?= $chargeStartPos - $startPos ?>" height="4"
-                        style="fill: <?= $bookingBgColor ?>"/>
-                  <rect x="<?= $chargeStartPos - $startPos ?>" y="4"
-                        width="<?= $endPos - $chargeStartPos ?>" height="4"
-                        style="fill: #ff8000"/>
+                  <line x1="0" x2="<?= $chargeStartPos - $startPos ?>"
+                        y1="<?= $barVertCenter ?>" y2="<?= $barVertCenter ?>"
+                        style="stroke:           <?= $bookingBgColor ?>;
+                               stroke-width:     <?= $barThickness ?>px" />
+                  <line x1="<?= $chargeStartPos - $startPos ?>"
+                        x2="<?= $endPos ?>"
+                        y1="<?= $barVertCenter ?>" y2="<?= $barVertCenter ?>"
+                        style="stroke:           #ff8000;
+                               stroke-width:     <?= $barThickness ?>px" />
                 <?php
                 if ( $currBooking['end_time'] <= $nextdaystart ) {
                   # right end bar only if booking ends today
                   ?>
-                    <rect x="<?= $endPos - $startPos - $widthBookingEndbar ?>"
-                          y="0" width="<?= $widthBookingEndbar ?>"
-                          height="<?= $barHeight ?>"
-                          style="fill: #ff8000"/>
+                    <line x1="<?= $endPos - $startPos -
+                                  $widthBookingEndbar ?>"
+                          x2="<?= $endPos - $startPos ?>"
+                          y1="<?= $barVertCenter ?>"
+                          y2="<?= $barVertCenter ?>"
+                          style="stroke:           #ff8000;
+                                 stroke-width:     <?= $barHeight ?>px" />
                   <?php
                 }
               } else {
@@ -1680,25 +1708,30 @@ for ( $daystart = $begindate;
                 if ( $currBooking['start_time'] >= $daystart ) {
                   # left end bar only if booking starts today
                   ?>
-                    <rect x="0" y="0"
-                          width="<?= $widthBookingEndbar ?>"
-                          height="<?= $barHeight ?>"
-                          style="fill: <?= $bookingBgColor ?>"/>
+                    <line x1="0" x2="<?= $widthBookingEndbar ?>"
+                          y1="<?= $barVertCenter ?>"
+                          y2="<?= $barVertCenter ?>"
+                          style="stroke:           <?= $bookingBgColor ?>;
+                                 stroke-width:     <?= $barHeight ?>px" />
                   <?php
                 }
-                # duration bar, drawn always
+                # duration bar, always drawn
                 ?>
-                  <rect x="0" y="4"
-                        width="<?= $endPos - $startPos ?>" height="4"
-                        style="fill: <?= $bookingBgColor ?>"/>
+                  <line x1="0" x2="<?= $endPos - $startPos ?>"
+                        y1="<?= $barVertCenter ?>" y2="<?= $barVertCenter ?>"
+                        style="stroke:           <?= $bookingBgColor ?>;
+                               stroke-width:     <?= $barThickness ?>px" />
                 <?php
                 if ( $currBooking['end_time'] <= $nextdaystart ) {
                   # right end bar only if booking ends today
                   ?>
-                    <rect x="<?= $endPos - $startPos - $widthBookingEndbar ?>"
-                          y="0" width="<?= $widthBookingEndbar ?>"
-                          height="<?= $barHeight ?>"
-                          style="fill: <?= $bookingBgColor ?>"/>
+                    <line x1="<?= $endPos - $startPos -
+                                  $widthBookingEndbar ?>"
+                          x2="<?= $endPos - $startPos ?>"
+                          y1="<?= $barVertCenter ?>"
+                          y2="<?= $barVertCenter ?>"
+                          style="stroke:           <?= $bookingBgColor ?>;
+                                 stroke-width:     <?= $barHeight ?>px" />
                   <?php
                 }
               }
