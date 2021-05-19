@@ -1,0 +1,195 @@
+elkato-Buchung installieren
+===========================
+
+Dokument gültig ab Version 2019-09-16
+
+
+Übersicht
+---------
+
+- Voraussetzungen
+- Informationen zusammenstellen
+- Installationsumgebung vorbereiten
+- Software auspacken
+- Erstkonfiguration
+- Datenbank erstellen
+- Installation vervollständigen
+- Beispieldaten für die DEMO-Gruppe importieren
+
+
+Voraussetzungen
+---------------
+
+- Unix-artige Systemumgebung (Unix, Linux, Cygwin)
+- Apache 2.x
+- PHP 7.x als Apache-Modul oder via FastCGI
+- MySQL/MariaDB
+- Shell-Zugriff auf die Webserver-Maschine
+- Übliche Unix-Werkzeuge (bash, grep, sed, perl, ...)
+
+
+Informationen zusammenstellen
+-----------------------------
+
+Vor Beginn der Installation müssen die folgenden Parameter festgelegt werden:
+
+- Name der Datenbank
+- Datenbank-User/Passwort für Anwendung
+- Datenbank-User/Passwort für Administration
+  (kann derselbe User sein wie für die Anwendung)
+- Kürzel für "initiale" Carsharing-Gruppe
+- User/Passwort für Buchungsadministrator
+- Verzeichnisse:
+   - öffentliches Verzeichnis für PHP-Skripte
+     (im Dokumentenbaum des Webservers)
+   - internes Verzeichnis für Includes, Konfiguration usw.
+     (darf auch ein Unterverzeichnis des öffentlichen Verzeichnisses sein)
+
+
+Installationsumgebung vorbereiten
+---------------------------------
+
+- nötige PHP-Einstellungen (in /etc/php.ini):
+    date.timezone   = Europe/Berlin
+    extension       = php_mysqli.dll
+    extension       = php_curl.dll
+    default_charset = "iso-8859-15"
+    display_errors  = Off
+
+  Während der Installation kann es zur leichteren Fehlerbehandlung nützlich
+  sein, vorübergehend "display_errors = On" zu setzen; spätestens zum
+  Echtbetrieb sollte dies aber wieder zurückgenommen werden.
+
+- Datenbank-Administrationsbenutzer anlegen, falls nötig:
+    mysql -u root mysql <<EOT
+      delete from user where User = '<DBADMIN>';
+      grant create, drop, select, insert, update, delete
+	    on *.* to <DBADMIN> identified by '<DBADMINPWD>'
+	    with grant option;
+      exit
+    EOT
+
+    ... oder mittels phpMyAdmin
+
+- Datenbankbenutzer für Anwendung anlegen:
+    mysql -u <DBADMIN> -p <<EOT
+      grant select, insert, update, delete
+	 on <DBNAME>.*
+	 to <DBUSER>@<DBHOST>;
+      exit
+    EOT
+    
+    mysql -u <DBUSER> -p <<EOT
+      SET PASSWORD FOR <DBUSER>@<DBHOST> = PASSWORD('<DBUSERPWD>');
+      exit
+    EOT
+
+    ... oder mittels phpMyAdmin
+
+- Verzeichnisse anlegen, falls nötig:
+  - öffentliches Verzeichnis (im Folgenden "<public>" genannt), durch den
+    Webserver sichtbar; vorzugsweise das DocumentRoot-Verzeichnis Ihrer Domain
+  - internes Verzeichnis (im Folgenden "<hidden>" genannt)
+    - sollte außerhalb der DocumentRoot sein
+    - darf aber auch ein Unterverzeichnis des öffentlichen Verzeichnisses
+      sein; wird mittels .htaccess vor direktem Zugriff von außen geschützt
+     
+
+Software auspacken
+------------------
+
+- Kopieren Sie den Inhalt des Paketverzeichnisses "public"
+  in Ihr öffentliches Verzeichnis.
+- Kopieren Sie den Inhalt des Paketverzeichnisses "hidden"
+  in Ihr internes Verzeichnis.
+
+- Stellen Sie sicher, daß der Webserver-Prozess in das Verzeichnis
+  <hidden>/var/log schreiben darf.
+
+
+Erstkonfiguration
+-----------------
+
+Das Installationsmaterial enthält einige Dateien mit Namen TEMPLATE_*.
+Führen Sie mit jeder solchen Datei, die im Folgenden genannt wird, dies durch:
+
+- Kopieren Sie sie in eine Datei mit demselben Namen ohne TEMPLATE_.
+- Bearbeiten Sie die Datei und passen Sie die Einstellungen darin
+  an Ihre Umgebung an.
+
+Die so angelegten Konfigurationsdateien werden bei späteren
+Software-Aktualisierungen nicht überschrieben.
+
+Diese Dateien müssen Sie in jedem Fall so vorbereiten:
+
+- <public>/local/TEMPLATE_include.inc.php
+  - Verweis auf das interne Installationsverzeichnis
+
+- <public>/TEMPLATE.htaccess
+  - biegt HTTP-Requests automatisch auf HTTPS um
+  - ermöglicht Aufruf via Kurz-URL: <Domain>/[<Pfad>/]<Gruppenkürzel>
+
+- <hidden>/conf/global/TEMPLATE_config.inc.php
+  - Teil 1 der Systemkonfiguration (für alle Systeme identisch, sofern mehrere
+    in einer Kette betrieben werden)
+
+- <hidden>/conf/local/TEMPLATE_config.inc.php
+  - Teil 2 der Systemkonfiguration (für jedes von ggf. mehreren Systemen
+    individuell)
+
+Diese Datei muss nicht, könnte aber nützlich sein:
+
+- <public>/TEMPLATE_index.html
+  - falls ein Aufruf der Buchungssystem-Startseite auch ohne direkte Angabe
+    einer Carsharing-Gruppe möglich sein soll (s.u.)
+
+Diese TEMPLATE-Dateien können Sie im Allgemeinen ignorieren; sie werden nur in
+spezielleren Situationen gebraucht:
+
+- <hidden>/conf/local/TEMPLATE_config.sh
+- <hidden>/conf/clubs/TEMPLATE_club-admin.sh
+- <hidden>/conf/global/TEMPLATE_club_alias.inc.php
+
+
+Datenbank erstellen
+-------------------
+
+Führen Sie das Skript <hidden>/admin/create_database.sh aus; geben Sie
+an entsprechender Stelle das Passwort des MySQL-Users für die
+Datenbankadministration ein (s.o.).
+
+Alternativ können Sie die Datenbank auch mit phpMyAdmin erzeugen. Wählen Sie
+dann als Kollation "latin1_general_ci" aus.
+
+
+Carsharing-Gruppe anlegen und konfigurieren
+-------------------------------------------
+
+- Kopieren Sie die Datei <hidden>/conf/clubs/TEMPLATE_club.inc.php nach
+  <Gruppenkürzel>.inc.php im selben Verzeichnis und passen Sie die
+  Einstellungen darin an Ihre Umgebung an.
+  
+- Das Buchungssystem ist für Mitglieder dieser Gruppe dann unter dieser
+  Adresse erreichbar:
+    <Domain>/<Pfad>/<Gruppenkürzel>
+  Der <Pfad> fällt dabei weg, sofern elkato-Buchung direkt in der DocumentRoot
+  der Domain installiert ist.
+
+- Wenn das Buchungssystem auch ohne Angabe des Gruppenkürzels unter
+  <Domain>/<Pfad> (oder ohne <Pfad>) aufrufbar sein soll, so kopieren Sie
+  die Datei <public>/TEMPLATE_index.html nach index.html im selben Verzeichnis
+  und tragen Sie darin Ihr Gruppenkürzel und den Gruppennamen ein.
+
+- Wenn Ihre Carsharing-Gruppe ein Logo oder Emblem hat, können Sie es so im
+  Kopf der Kalendersicht einblenden:
+  - Erstellen Sie aus dem Logo oder Emblem eine Bilddatei im GIF- oder
+    PNG-Format.
+    - Das Bild sollte ca. 150 Pixel breit sein.
+    - Transparenter Hintergrund ist nützlich, um die blassgelbe Seiten-
+      Hintergrundfarbe durchscheinen zu lassen.
+  - Nennen Sie die Datei <Gruppenkürzel>.gif bzw. <Gruppenkürzel>.png.
+  - Legen Sie die Datei im Verzeichnis <public>/logos ab.
+
+- Legen Sie die Stammdaten der Gruppe (Bereiche, Fahrzeuge, Nutzer) an wie
+  hier beschrieben:
+    http://www.elkato.de/Buchung/Administration
