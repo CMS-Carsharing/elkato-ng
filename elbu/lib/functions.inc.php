@@ -1107,11 +1107,8 @@ function check_arg($name, $regexp = FALSE, $default_value = NULL)
 {
   if ( ! isset($_REQUEST[$name]) ) return $default_value;
 
-  # use stripslashes if magic quotes are active
   # trim surrounding whitespace
-  $value = trim( get_magic_quotes_gpc()
-		 ? stripslashes($_REQUEST[$name])
-		 :              $_REQUEST[$name] );
+  $value = trim($_REQUEST[$name]);
 
   if ( ! $regexp || preg_match($regexp, $value) )
     return $value;
