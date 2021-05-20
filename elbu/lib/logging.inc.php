@@ -12,7 +12,7 @@ define('inf', 'inf');
 define('log', 'log');
 define('lck', 'lck');
 define('php', 'php');
-
+define('trs', 'trs');
 
 # our own error handler, prevents writing errors to normal output
 function writeErrorToLogfile($errno, $errstr, $errfile, $errline)
