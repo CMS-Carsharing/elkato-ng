@@ -14,7 +14,7 @@ Carsharing managers can:
 
 * maintain master data of users and resources
 * export booking data for billing
-* clarify cases of conflicts (e.g., accidental use of a wrong resource) by review ing users' booking actions
+* clarify cases of conflicts (e.g., accidental use of a wrong resource) by reviewing users' booking actions
 
 Link to [elkato homepage](http://www.elkato.de) (German only)
 
