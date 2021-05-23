@@ -8,8 +8,7 @@
 # If you copied the repository from GitHub and did not move the non-public
 # directory "elbu" to a different location, you can keep the following setting
 # as-is; otherwise, specify the path to that directory here (may be a relative
-# path as seen from the application root directory, i.e. the <public>
-# directory as referred to in the installation description).
+# path as seen from the webserver's DocumentRoot).
 #
 $basepath_raw = 'elbu';
 
