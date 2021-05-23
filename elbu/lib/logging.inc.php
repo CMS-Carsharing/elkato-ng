@@ -12,7 +12,7 @@ define('inf', 'inf');
 define('log', 'log');
 define('lck', 'lck');
 define('php', 'php');
-define('trs', 'trs');
+define('trs', 'trs'); # don't remember what this was actually meant for ...
 
 # our own error handler, prevents writing errors to normal output
 function writeErrorToLogfile($errno, $errstr, $errfile, $errline)
@@ -371,7 +371,7 @@ function flush_realtime_backup() {
 			"  user        $b[name]\n" .
 			"  booked by   $b[create_by]\n" .
 			"  at          " . strftime('%a, %Y-%m-%d, %H:%M',
-						    $b[updated]) . "\n" .
+						    $b['updated']) . "\n" .
 			"  description $b[description]\n\n";
       }
       elseif ( ($oData = $data_record['dataObj']) != NULL ) {
