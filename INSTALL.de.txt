@@ -93,15 +93,26 @@ Installationsumgebung vorbereiten
     - sollte außerhalb der DocumentRoot sein
     - darf aber auch ein Unterverzeichnis des öffentlichen Verzeichnisses
       sein; wird mittels .htaccess vor direktem Zugriff von außen geschützt
+
+  Im Git-Repository sind die beiden Verzeichnisse so zugeordnet:
+  - <public> ist das Wurzelverzeichnis selbst
+  - <hidden> ist das Unterverzeichnis "elbu"
+
+  Im einfachsten Fall kann diese Struktur genauso beibehalten werden.
      
 
 Software auspacken
 ------------------
 
-- Kopieren Sie den Inhalt des Paketverzeichnisses "public"
-  in Ihr öffentliches Verzeichnis.
-- Kopieren Sie den Inhalt des Paketverzeichnisses "hidden"
-  in Ihr internes Verzeichnis.
+- Beim Installieren aus einem Tar-Paket:
+  - Kopieren Sie den Inhalt des Paketverzeichnisses "public"
+    in Ihr öffentliches Verzeichnis.
+  - Kopieren Sie den Inhalt des Paketverzeichnisses "hidden"
+    in Ihr internes Verzeichnis.
+
+- Beim Installieren von GitHub: Hier ist nach dem Herunterladen alles fertig
+  ausgepackt, sofern Sie das <hidden>-Verzeichnis (hier: "elbu") nicht aus dem
+  Webserver-Dateibaum entfernen wollen.
 
 - Stellen Sie sicher, daß der Webserver-Prozess in das Verzeichnis
   <hidden>/var/log schreiben darf.
