@@ -3,7 +3,7 @@ BODY {color:black; font-size: 15px; font-family: Arial,Helvetica;
 
 IMG  {border-style: none;}
 P    {font-family: Arial,Helvetica;}
-// A    {font-family: Arial,Helvetica;}
+/* A    {font-family: Arial,Helvetica;} */
 
 A:link {color:#5B69A6; font-weight: bold; text-decoration: none}
 A:visited {color:#5B69A6; font-weight: bold; text-decoration: none}
@@ -72,7 +72,7 @@ tr.weekrow {
   vertical-align: middle;
   border:         0px;
   /* padding:        0px; */
-  font-family:    Courier New,Courier,Courier [Adobe],monospace;
+  font-family:    "Courier New", Courier, "Courier [Adobe]", monospace;
   font-size:      13px;
   white-space:    pre
 }

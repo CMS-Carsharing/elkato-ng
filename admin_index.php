@@ -157,8 +157,7 @@ if ( $is_admin ) {
 <table border=1>
  <tr><th colspan=2><?= $lang['system_data'] ?></th></tr>
  <tr><td class=conflist><?= $lang['elbu_version'] ?></td>
-     <td class=conflist><?= $elbuReleaseNumber ?>,
-			Commit <?= $elbuCommitTimestamp ?></td></tr>
+     <td class=conflist><?= $elbuCommitInfo ?></td></tr>
  <tr><td class=conflist><?= $lang['php_version'] ?></td>
      <td class=conflist><?= phpversion() ?></td></tr>
  <tr><td class=conflist><?= $lang['hostname'] ?></td>
