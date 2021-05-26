@@ -16,6 +16,6 @@ $basepath_raw = 'elbu';
 # don't change this, however
 #
 $basepath = realpath($basepath_raw);
-require "$basepath/inc/include.inc.php";
+require "$basepath/lib/include.inc.php";
 
 ?>
