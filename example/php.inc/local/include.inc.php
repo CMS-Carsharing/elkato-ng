@@ -5,7 +5,7 @@
 # include.inc.php and maintain the path to the non-public
 # system base directory according to your directory structure.
 #
-$basepath_raw = 'elbu';
+$basepath_raw = '/var/www/html/elkato-buchung/elbu';
 
 #
 # don't change this, however
