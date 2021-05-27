@@ -834,21 +834,24 @@ if ( count($rooms) == 0 )
         stroke-dasharray: <?= $widthHourSep ?>,<?=
                                           $widthHourGross - $widthHourSep ?>;
       }
-      .bgRulerUnit {
-        stroke:           rgb(91,105,166);
-        stroke-width:     <?= $rulerUnitHeight ?>px;
-        stroke-dasharray: <?= str_repeat(sprintf('%d,%d,',
-                                                 $widthUnitSep,
-                                                 $widthUnitGross
-                                                           - $widthUnitSep),
-                                         $unitsPerHour - 2) .
-                              # omit unit separator in hour gap
-                              sprintf('%d,%d',
-                                      $widthUnitSep,
-                                      2 * ($widthUnit + $widthUnitSepPad)
-                                                            + $widthHourGap)
-                           ?>;
-      }
+      <?php # raster unit ruler lines only if more than 1 unit per hour
+            if ( $unitsPerHour > 1 ) { ?>
+        .bgRulerUnit {
+          stroke:           rgb(91,105,166);
+          stroke-width:     <?= $rulerUnitHeight ?>px;
+          stroke-dasharray: <?= str_repeat(sprintf('%d,%d,',
+                                                   $widthUnitSep,
+                                                   $widthUnitGross
+                                                             - $widthUnitSep),
+                                           $unitsPerHour - 2) .
+                                # omit unit separator in hour gap
+                                sprintf('%d,%d',
+                                        $widthUnitSep,
+                                        2 * ($widthUnit + $widthUnitSepPad)
+                                                              + $widthHourGap)
+                             ?>;
+        }
+      <?php } ?>
     ]]></style>
 
     <defs>
