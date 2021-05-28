@@ -3,21 +3,23 @@ services:
     www:
         build:
             context: ..
-            dockerfile: example/Dockerfile
+            dockerfile: example/php/Dockerfile
         ports: 
             - "8080:80"
         volumes:
             - ./www:/var/www/html/
             - ../:/var/www/html/elkato-buchung
-            - ./php.inc/conf:/var/www/html/elkato-buchung/elbu/conf
-            - ./php.inc/local:/var/www/html/elkato-buchung/local
+            - ./php/inc/conf:/var/www/html/elkato-buchung/elbu/conf
+            - ./php/inc/local:/var/www/html/elkato-buchung/local
             - ./log:/var/www/html/elkato-buchung/elbu/var/log
         links:
             - db
         networks:
             - default
     db:
-        image: docker.io/library/mariadb:10.3
+        build:
+            context: ..
+            dockerfile: example/db/Dockerfile
         ports: 
             - "3306:3306"
         command: --default-authentication-plugin=mysql_native_password
@@ -27,8 +29,6 @@ services:
             MYSQL_PASSWORD: elkato
             MYSQL_ROOT_PASSWORD: elkato
         volumes:
-            - ./db.initdb:/docker-entrypoint-initdb.d
-            - ./db.conf:/etc/mysql/conf.d
             - persistent:/var/lib/mysql
         networks:
             - default
