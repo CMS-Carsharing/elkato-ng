@@ -7,7 +7,7 @@ services:
         ports: 
             - "8080:80"
         volumes:
-            - ./www:/var/www/html/
+            - ./html:/var/www/html/
             - ../:/var/www/html/elkato-buchung
             - ./php/inc/conf:/var/www/html/elkato-buchung/elbu/conf
             - ./php/inc/local:/var/www/html/elkato-buchung/local
