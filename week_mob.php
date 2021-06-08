@@ -1622,9 +1622,11 @@ for ( $daystart = $begindate;
                                 white-space:   nowrap;
                                 overflow:      hidden;
                                 text-overflow: ellipsis;
-                                color:            rgb(192,224,255);
+                                color:         rgb(192,224,255);
                                 background-color: transparent;
+                                line-height:   1;
                                 font-size:     <?= $boxFontSize ?>px;
+                                font-family:   Arial, Helvetica, sans-serif;
                                 font-weight:   normal">
                       <?= $labelText ?>
                     </div>
@@ -1647,9 +1649,11 @@ for ( $daystart = $begindate;
                               white-space:   nowrap;
                               overflow:      hidden;
                               text-overflow: ellipsis;
-                              color:            rgb(192,224,255);
+                              color:         rgb(192,224,255);
                               background-color: <?= $bookingBgColor ?>;
+                              line-height:   1;
                               font-size:     <?= $boxFontSize ?>px;
+                              font-family:   Arial, Helvetica, sans-serif;
                               font-weight:   normal">
                     <?= $labelText ?>
                   </div>
