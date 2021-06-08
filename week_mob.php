@@ -736,15 +736,28 @@ $mobileCSS = "$cal_hdr_style\n" . ob_get_contents();
 ob_end_clean();
 
 
+# initially scroll calendar table right to about 8 AM
+# - so that the "most interesting" part of the daytime is visible
+# - the restriction "do it only unless table is already scrolled to somewhere"
+#   (e.g. when refreshing or stepping back to a page opened before)
+#   works in Firefox but not in Chrome
+$initialScrollOffset = 8 * $widthHourGross - $widthHourGap;
+
 $mobileJS =
-  'function openDropdownMenu(menuName) {
-     document.getElementById(menuName + "Wrapper")
-         .classList.add("dropdownMenuWrapperVisible");
+  "function openDropdownMenu(menuName) {
+     document.getElementById(menuName + 'Wrapper')
+         .classList.add('dropdownMenuWrapperVisible');
    }
    function closeDropdownMenu(menuName) {
-     document.getElementById(menuName + "Wrapper")
-         .classList.remove("dropdownMenuWrapperVisible");
-   }';
+     document.getElementById(menuName + 'Wrapper')
+         .classList.remove('dropdownMenuWrapperVisible');
+   }
+   window.addEventListener('load', function () {
+     if ( document.getElementsByClassName('tableFixHead')[0].scrollLeft == 0 ) {
+       document.getElementsByClassName('tableFixHead')[0].scrollLeft
+         = $initialScrollOffset
+     }
+   })";
 
 
 displayCalendarViewHeader(['additionalStyle' => $mobileCSS,
