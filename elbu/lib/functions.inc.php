@@ -54,41 +54,39 @@ function print_header($optionalArgs = [])
 ?>
 <!DOCTYPE HTML>
 <HTML>
- <HEAD>
-   <?php  require 'style.inc.php';  ?>
-   <TITLE><?= $club_name .
-	      ( empty($systemInfo->pageHeaderLabel)
-		  ? ''
-		  : " $systemInfo->pageHeaderLabel" ) ?></TITLE>
-   <?php if ( $javascript ) { ?>
-     <script type="text/javascript"><!--
-       <?= $javascript ?>
-     //--></script>
-   <?php } ?>
-   <?php if ( $styles ) { ?>
-     <style type="text/css"><!--
-       <?= $styles ?>
-     //--></style>
-   <?php } ?>
- </HEAD>
+  <HEAD>
+    <?php  require 'style.inc.php';  ?>
+    <TITLE><?= $club_name .
+               ( empty($systemInfo->pageHeaderLabel)
+                   ? ''
+                   : " $systemInfo->pageHeaderLabel" ) ?></TITLE>
+    <?php if ( $javascript ) { ?>
+      <script type="text/javascript"><!--
+        <?= $javascript ?>
+      //--></script>
+    <?php } ?>
+    <?php if ( $styles ) { ?>
+      <style type="text/css"><!--
+        <?= $styles ?>
+      //--></style>
+    <?php } ?>
+  </HEAD>
 
- <BODY>
-   <?php
-     # this DIV enables the vertical flex layout of the whole page
-     # (active only in mobile-friendly calendar view) and is closed in
-     # trailer.inc.php
-   ?>
-   <div id="whole_page">
-     <?php
-       # this DIV = the flex layout container for the page header
-     ?>
-     <div class=mobileHidden>
-       <TABLE WIDTH="100%">
-        <TR>
-          <TD BGCOLOR="#5B69A6">
-           <TABLE WIDTH="100%" BORDER=0>
-            <TR>
-             <TD CLASS=banner rowspan=2>
+  <BODY>
+    <?php
+      # this DIV enables the vertical flex layout of the whole page
+      # (active only in mobile-friendly calendar view) and is closed in
+      # trailer.inc.php
+    ?>
+    <div id="whole_page">
+      <!-- flex layout container for the desktop page header -->
+      <div class=mobileHidden>
+        <TABLE style="width:            100%;
+                      border:           1px solid #5B69A6;
+                      background-color: #5B69A6;
+                      border-spacing:   2px">
+          <TR>
+            <TD CLASS=banner rowspan=2>
               <span style="font-size:14pt; font-weight:bold"
               ><?= $club_home ? "<a href=\"$club_home\">$club_name</a>"
                               : $club_name ?><BR>
@@ -112,29 +110,29 @@ function print_header($optionalArgs = [])
                     echo $lang['mrbs'];
                 ?>
               </span>
-             </TD>
-             <TD CLASS=banner VALIGN=MIDDLE colspan=2>
-              <FORM ACTION="<?= $viewphp ?>" METHOD=GET style="margin-bottom:0pt">
-               <FONT SIZE=2>
-                <?= $club_input . $area_input ?>
-                <?php genDateSelector('', $day, $month, $year); ?>
-                <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
-               </FONT>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE colspan=2>
+              <FORM ACTION="<?= $viewphp ?>" style="margin-bottom:0pt">
+                <FONT SIZE=2>
+                  <?= $club_input . $area_input ?>
+                  <?php genDateSelector('', $day, $month, $year); ?>
+                  <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
+                </FONT>
               </FORM>
-             </TD>
-             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <A HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
-             </TD>
-             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-              <FORM METHOD=GET ACTION="search.php" style="margin-bottom:0pt">
-               <?= $std_input ?>
-               <?= $lang['search'] ?>: 
-               <INPUT TYPE=TEXT NAME=search_str VALUE="<?= $search_str ?>" SIZE=10>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <FORM ACTION="search.php" style="margin-bottom:0pt">
+                <?= $std_input ?>
+                <?= $lang['search'] ?>: 
+                <INPUT TYPE=TEXT NAME=search_str VALUE="<?= $search_str ?>" SIZE=10>
               </FORM>
-             </TD>
-            </TR>
-            <TR>
-             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+            </TD>
+          </TR>
+          <TR>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <?php
                 if ( basename($SCRIPT_NAME) != 'logout.php' ) {
                   ?>
@@ -143,61 +141,60 @@ function print_header($optionalArgs = [])
                   <?php
                 }
               ?>
-             </TD>
-             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <A HREF="admin_index.php<?= $url_args ?>"
                 ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
                        ? 'admin' : 'settings']?></A>
-             </TD>
-             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <A HREF="search.php<?= $url_args ?>&sel_owner=<?= $user ?>&sel_room=all&s_from=0&s_to=0&e_from_day=<?= date('d') ?>&e_from_month=<?= date('m') ?>&e_from_year=<?= date('Y') ?>&e_from=1&e_to=0&search_descr=&active=on&sel_booker=all&d_from=0&d_to=0&order1=name&order2=start_time&order3=room_name"><?= $lang['mybookings'] ?></A>
-             </TD>
-             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <A HREF="advanced_search.php<?= $url_args ?>"><!--
                 --><?= $lang['adv_search'] ?></A>
-             </TD>
-            </TR>
-    
-            <?php
-              # additional status information to be displayed in the header bar
-              if ( ! empty($systemInfo->pageHeaderLabel) ) {
-                ?>
-                  <TR>
-                    <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>
-                      <font color=#ff8000 size=4><b>
-                        <?= $systemInfo->pageHeaderLabel ?>
-                      </b></font>
-                    </TD>
-                  </TR>
-                <?php
-              }
-    
-              if ( $production_status ) {
-                echo "<TR>
-                      <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>\n";
-                switch ( $production_status ) {
-                  case 1:
-                    echo '<font color=#ff0000 size=4><b>' .
-                         $lang['test_phase'] . '</b></font>';
-                    break;
-                  case 2:
-                    echo '<font color=#008000 size=4><b>' .
-                         $lang['prod_phase_1'] . '</b></font>';
-                    break;
-                  default:
-                    echo "<font color=\"$production_msg_color\" size=4><b>" .
-                         $production_msg_text . '</b></font>';
-                    break;
-                }
-                echo "</TD></TR>\n";
-              }
-            ?>
-            
-           </TABLE>
+            </TD>
           </TR>
-         </TD>
+  
+          <?php
+            # additional status information to be displayed in the header
+            # bar
+            if ( ! empty($systemInfo->pageHeaderLabel) ) {
+              ?>
+                <TR>
+                  <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>
+                    <font color=#ff8000 size=4><b>
+                      <?= $systemInfo->pageHeaderLabel ?>
+                    </b></font>
+                  </TD>
+                </TR>
+              <?php
+            }
+  
+            if ( $production_status ) {
+              echo "<TR>
+                    <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER
+                        colspan=5>\n";
+              switch ( $production_status ) {
+                case 1:
+                  echo '<font color=#ff0000 size=4><b>' .
+                       $lang['test_phase'] . '</b></font>';
+                  break;
+                case 2:
+                  echo '<font color=#008000 size=4><b>' .
+                       $lang['prod_phase_1'] . '</b></font>';
+                  break;
+                default:
+                  echo "<font color=\"$production_msg_color\" size=4><b>" .
+                       $production_msg_text . '</b></font>';
+                  break;
+              }
+              echo "</TD></TR>\n";
+            }
+          ?>
+       
         </TABLE>
-      </div>
+      </div><!-- end of desktop page header -->
 <?php
   # alternative page header (may be empty), used for mobile-friendly
   # calendar layout
