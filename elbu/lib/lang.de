@@ -35,6 +35,7 @@ $lang['mrbs']               = 'elkato-Buchung';
 $lang['goto']               = 'Gehe zu';
 $lang['help']               = 'Hilfe';
 $lang['search']             = 'Suche';
+$lang['search_go']          = 'Los';
 $lang['adv_search']       = 'Erweiterte Suche';
 $lang['logout']           = 'Abmelden';
 $lang['settings']         = 'Pers.&nbsp;Einstellungen';
@@ -119,9 +120,19 @@ $lang['ext_access']         = 'Quernutzung';
 $lang['own_club']           = 'Eigener Verein';
 $lang['other_clubs']        = 'Andere Anbieter';
 $lang['areas']              = 'Bereiche';
+$lang['experim_views']      = 'Experimentelle Sichten';
+$lang['legacy_views']       = 'Alte Sichten';
 $lang['day_view']           = 'Tagessicht';
-$lang['week_view']          = 'Wochensicht (Text)';
-$lang['week_gr_view']       = 'Wochensicht (grafisch)';
+$lang['week_view_gr']       = 'Wochensicht (grafisch)';
+$lang['week_view_text']     = 'Wochensicht (Text)';
+$lang['viewtype']           = 'Darstellung';
+$lang['viewtype_text']      = 'Text';
+$lang['viewtype_images']    = 'K&auml;stchen als Einzelbilder';
+$lang['viewtype_imgBar']    = 'K&auml;stchen als 1 Bild + Balken';
+$lang['viewtype_imgBox']    = 'K&auml;stchen als 1 Bild + K&auml;sten';
+$lang['viewtype_svgBar']    = 'Grafisch; Buchungen als Balken';
+$lang['viewtype_svgBox']    = 'Grafisch; Buchungen als K&auml;sten';
+$lang['viewtype_ruler']     = 'Lineal';
 $lang['your_logo_here']   = 'Hier k&ouml;nnte Ihr<br>Vereinslogo prangen!';
 $lang['bookmsg_book']     = 'Buchung';
 $lang['bookmsg_for']      = ' f&uuml;r ';
@@ -159,8 +170,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
 
   case 'week.php':
   case 'week_gr.php':
-  case 'week_mob.php':
-    $lang['search_go']          = 'Los';
+  case 'week_text.php':
     $lang['weekbefore']         = 'Eine Woche zur&uuml;ck';
     $lang['weekafter']          = 'Eine Woche vor';
     $lang['weekbeforeshort']    = 'Zur&uuml;ck';
@@ -171,14 +181,6 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
     $lang['free_msg']           = 'Noch frei! Klicken, um Buchung ' .
 				'einzuf&uuml;gen';
-    $lang['viewtype']           = 'Darstellung';
-    $lang['viewtype_text']      = 'Text';
-    $lang['viewtype_images']    = 'K&auml;stchen als Einzelbilder';
-    $lang['viewtype_imgBar']    = 'K&auml;stchen als 1 Bild + Balken';
-    $lang['viewtype_imgBox']    = 'K&auml;stchen als 1 Bild + K&auml;sten';
-    $lang['viewtype_svgBar']    = 'K&auml;stchen als SVG + Balken';
-    $lang['viewtype_svgBox']    = 'K&auml;stchen als SVG + K&auml;sten';
-    $lang['viewtype_ruler']     = 'Lineal (SVG)';
     break;
 
   case 'edit_entry.php':

@@ -29,6 +29,7 @@ $lang['mrbs']               = 'elkato-Buchung';
 $lang['goto']               = 'Goto';
 $lang['help']                 = 'Help';
 $lang['search']               = 'Search';
+$lang['search_go']            = 'Go';
 $lang['logout']             = 'Logout';
 $lang['settings']           = 'Personal settings';
 $lang['admin']              = 'Administration';
@@ -112,9 +113,19 @@ $lang['ext_access']         = 'External access';
 $lang['own_club']           = 'Own club';
 $lang['other_clubs']        = 'Other providers';
 $lang['areas']              = 'Areas';
+$lang['experim_views']      = 'Experimental views';
+$lang['legacy_views']       = 'Legacy views';
 $lang['day_view']           = 'Day view';
-$lang['week_view']          = 'Week view (text)';
-$lang['week_gr_view']       = 'Week view (graphic)';
+$lang['week_view_gr']       = 'Week view (graphic)';
+$lang['week_view_text']     = 'Week view (text)';
+$lang['viewtype']             = 'View type';
+$lang['viewtype_text']        = 'Text';
+$lang['viewtype_images']      = 'Boxes as separate images';
+$lang['viewtype_imgBar']      = 'Boxes as single image + booking bars';
+$lang['viewtype_imgBox']      = 'Boxes as single image + booking boxes';
+$lang['viewtype_svgBar']      = 'Graphic; bookings as bars';
+$lang['viewtype_svgBox']      = 'Graphic; bookings as boxes';
+$lang['viewtype_ruler']       = 'Ruler';
 $lang['your_logo_here']     = 'Your club logo could be shown here!';
 $lang['bookmsg_book']       = 'Booking';
 $lang['bookmsg_for']        = ' for ';
@@ -151,8 +162,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     
   case 'week.php':
   case 'week_gr.php':
-  case 'week_mob.php':
-    $lang['search_go']            = 'Go';
+  case 'week_text.php':
     $lang['weekbefore']           = 'Go to previous week';
     $lang['weekafter']            = 'Go to following week';
     $lang['gotothisweek']         = 'Go to this week';

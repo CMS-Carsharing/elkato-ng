@@ -16,11 +16,11 @@ function send_http_header($add_header, $disable_caching = 1)
 
 function print_header($optionalArgs = [])
 {
-  global $lang, $club_name, $club_home, $search_str, $club, $url_args,
-	 $club_input, $area_input, $std_input, $user,
-	 $viewphp, $day, $month, $year, $area,
+  global $gl, $lang, $club_name, $club_home, $search_str, $club, $userclub,
+         $url_args, $club_input, $area_input, $std_input, $user,
+	 $viewphp, $day, $month, $year, $area, $extAccess,
 	 $production_status, $production_msg_color, $production_msg_text,
-	 $info_link, $info_tstmp, $news_seen,
+	 $info_link, $info_tstmp, $news_seen, $htmlEntit,
 	 $SCRIPT_NAME, $systemInfo;
 
   # process optional arguments
@@ -31,8 +31,7 @@ function print_header($optionalArgs = [])
     'disable_caching' => true,
     'infohighlight'   => true,
     'javascript'      => '',
-    'styles'          => '',
-    'additionalHead'  => ''
+    'styles'          => ''
   ];
   extract($optionalArgs, EXTR_REFS); # unwrap into local variables
 
@@ -55,11 +54,12 @@ function print_header($optionalArgs = [])
 <!DOCTYPE HTML>
 <HTML>
   <HEAD>
-    <?php  require 'style.inc.php';  ?>
     <TITLE><?= $club_name .
                ( empty($systemInfo->pageHeaderLabel)
                    ? ''
                    : " $systemInfo->pageHeaderLabel" ) ?></TITLE>
+    <script src="elbu.js"></script>
+    <?php  require 'style.inc.php';  ?>
     <?php if ( $javascript ) { ?>
       <script type="text/javascript"><!--
         <?= $javascript ?>
@@ -78,7 +78,7 @@ function print_header($optionalArgs = [])
       # (active only in mobile-friendly calendar view) and is closed in
       # trailer.inc.php
     ?>
-    <div id="whole_page">
+    <div id="wholePage">
       <!-- flex layout container for the desktop page header -->
       <div class=mobileHidden>
         <TABLE style="width:            100%;
@@ -195,10 +195,102 @@ function print_header($optionalArgs = [])
        
         </TABLE>
       </div><!-- end of desktop page header -->
+
+      <!-- flex layout container for the mobile page header -->
+      <div class="mobilePageHead mobileOnly">
+        <!-- invisible left-side dropdown menu button spacer -->
+        <div style="font-size: 1.7rem;
+                    line-height: 1.2;
+                    color: transparent">&#x2630;</div>
+        <div style="flex-grow: 1; text-align: center"><?= $club_name ?></div>
+        <div class=dropdownMenuButton>
+          <!-- the dropdown menu button -->
+          <div style="font-size: 1.7rem; line-height: 1.2"
+               onClick="openDropdownMenu('mainMenu')">&#x2630;</div>
+          <!-- wrapper for menu and page-covering curtain -->
+          <div id=mainMenuWrapper>
+            <!-- a "curtain" covering the page underneath the open header menu -->
+            <div class=dropdownMenuCurtain
+                 onClick="closeDropdownMenu('mainMenu')"></div>
+            <!-- the dropdown menu -->
+            <div class=dropdownMenu>
+              <FORM class=dateSelectForm
+                    onSubmit="closeDropdownMenu('mainMenu')"
+                    ACTION="<?= $viewphp ?>" METHOD=GET>
+                <?= "$club_input$area_input" ?>
+                <?php genDateSelector('', $day, $month, $year); ?>
+                <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
+              </FORM>
+              <?php
+                # calendar-related menu items only in calendar views
+                if ( function_exists('genCalendarSelections') )
+                  genCalendarSelections();
+              ?>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="search.php<?= $url_args ?>&sel_owner=<?= $user ?>&sel_room=all&s_from=0&s_to=0&e_from_day=<?= date('d') ?>&e_from_month=<?= date('m') ?>&e_from_year=<?= date('Y') ?>&e_from=1&e_to=0&search_descr=&active=on&sel_booker=all&d_from=0&d_to=0&order1=name&order2=start_time&order3=room_name"><?= $lang['mybookings'] ?></A>
+              </p>
+              <FORM onSubmit="closeDropdownMenu('mainMenu')"
+                    METHOD=GET ACTION="search.php"
+                    style="display:        flex;
+                           flex-direction: row;
+                           align-items:    center">
+                <?= $std_input ?>
+                <INPUT TYPE=TEXT size=1 NAME=search_str VALUE="<?= $search_str ?>"
+                       placeholder=<?= $lang['search'] ?>
+                       style="flex-grow: 1; flex-shrink: 1;
+                              overflow: hidden">
+                <span>&nbsp;</span>
+                <INPUT TYPE=SUBMIT VALUE="<?= $lang['search_go'] ?>">
+              </FORM>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="advanced_search.php<?= $url_args ?>"><!--
+                   --><?= $lang['adv_search'] ?></A>
+              </p>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="admin_index.php<?= $url_args ?>"
+                 ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                        ? 'admin' : 'settings']?></A>
+              </p>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
+              </p>
+              <?php
+                if ( basename($SCRIPT_NAME) != 'logout.php' ) {
+                  ?>
+                    <p>
+                      <A onClick="closeDropdownMenu('mainMenu')"
+                         HREF="logout.php<?= $url_args ?>&do_logout=0"><!--
+                        --><?= $lang['logout'] ?></A>
+                    </p>
+                  <?php
+                }
+              ?>
+            </div>
+          </div>
+        </div>
+      </div><!-- end of mobile page header -->
+      
+      <?php
+        if ( basename($_SERVER['PHP_SELF']) != 'week.php' ) {
+          # container for page "body", i.e. contents without header
+          # - needed for mobile-oriented layout with sticky page header
+          #   as to keep header in-place when scrolling the page horizontally
+          # - drawback if viewed in desktop browser: horizontal scrollbar
+          #   is directly beneath the page contents, not (as expected) at the
+          #   bottom of the browser window
+          # - serves as intermediate solution until really mobile-oriented
+          #   variants exist for all pages
+          # - is closed in trailer.inc.php
+          ?>
+            <div id="pageBody"><!-- page body -->
+          <?php
+        }
+      ?>
 <?php
-  # alternative page header (may be empty), used for mobile-friendly
-  # calendar layout
-  echo $additionalHead;
 } # function print_header
 
 
@@ -298,11 +390,11 @@ function load_user_preferences() {
 		      AND id = '" . addslashes($user) . "'");
   if ( $row = $res->fetch_assoc() ) {
     switch ( $row['viewtype'] ) {
-      case 0:  $viewphp = 'day.php';     break;
-      case 1:  $viewphp = 'week.php';    break;
-      case 2:  $viewphp = 'week_gr.php'; break;
+      case 0:  $viewphp = 'day.php';       break;
+      case 1:  $viewphp = 'week_text.php'; break;
+      case 2:  $viewphp = 'week_gr.php';   break;
       default:
-        $viewphp = 'week_mob.php';
+        $viewphp = 'week.php';
         # further distinguish the mobile-friendly time displays
         switch ( $row['viewtype'] ) {
           case 3:  $gl->weekViewType = 'text';    break;

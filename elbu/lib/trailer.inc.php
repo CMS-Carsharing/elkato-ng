@@ -1,4 +1,14 @@
 <?php
+  if ( basename($_SERVER['PHP_SELF']) != 'week.php' ) {
+    # container for page "body", i.e. contents without header,
+    # opened in print_header()
+    ?>
+      </div><!-- end of page body -->
+    <?php
+  }
+?>
+</div><!-- the whole page contents, incl. header and footer -->
+<?php
   # this DIV lines up the trailer within the vertical flex layout of the
   # whole page (active only in mobile-friendly calendar view)
 ?>

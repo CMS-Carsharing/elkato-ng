@@ -106,6 +106,9 @@ top:12}
 
 TD.CJ {border:0px; font-size: 27px}
 
+#calSelectColumn form             { margin-top: 0.5em;  }
+#calSelectColumn form:first-child { margin-top: initial }
+
 /* info message on top of calendar table about previous booking action */
 .bookMessage {
   margin:      20pt 0;
@@ -122,3 +125,135 @@ TD.CJ {border:0px; font-size: 27px}
   margin:      0;
   font-weight: bold;
 }
+
+
+/*
+ * switching between desktop and mobile page layout
+ */
+.mobileOnly { display: none; }
+
+@media only screen and (max-width: 850px) {
+  .mobileHidden { display: none;    }
+  .mobileOnly   { display: initial; }
+  
+  body {
+    margin: 8px; /* to enforce the default */
+  }
+
+  .mobilePageHead {
+    /* properties overridden in calendar pages */
+    margin:   -8px -8px 0 -8px; /* cancel top, left, right body margins */
+    position: sticky; /* Stay in place */
+    /* width:    100%; */
+    z-index:  2;     /* Sit on top */
+    top:      0;
+    left:     0;
+    
+    display:          flex;
+    flex-direction:   row;
+    /* border:           3px solid #5B69A6; */
+    border:           0;
+    color:            #5B69A6;
+    background-color: #C0E0FF;
+    font-weight:      bold;
+    font-size:        calc(1em + 0.5vw);
+    line-height:      1;
+    align-items:      center;
+    /* min-height:    2rem; */ /* perhaps for (mobile) Safari? */
+    padding:          0.2rem 0;
+    flex-shrink:      0;  /* necessary for Safari - ?!? */
+  }
+  .mobilePageHead > * {
+    /* border: 1px solid red; */ /* for testing only */
+    padding: 0 2mm;
+  }
+
+  .dropdownMenuCurtain {
+    display:  none;  /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index:  2;     /* Sit on top */
+    left:     0;
+    top:      0;
+    width:    100%;  /* Full width  */
+    height:   100%;  /* Full height */
+    background-color: white;                 /* fallback color */
+    background-color: rgba(255,255,255,0.5); /* white w/ opacity */
+    cursor:   default;
+  }
+
+  .dropdownMenuButton {
+    position: relative;
+    display:  inline-block;
+    cursor:   pointer;
+  }
+  
+  .dropdownMenu {
+    display:          none;
+    position:         absolute;
+    right:            0px;
+    background-color: #C0E0FF;
+    /* min-width:        30vw; */
+    max-width:        80vw;
+    max-height:       80vh;
+    overflow:         auto; /* scollbars as needed */
+    box-shadow:       -8px 8px 5px 0 rgba(0,0,0,0.2);
+    padding:          12px;
+    z-index:          2;
+    font-size:        15px;
+    white-space:      nowrap;
+    cursor:           default;
+  }
+
+  .dropdownMenu > * {
+    margin:       1em 0;
+    break-inside: avoid; /* necessary for two-column landscape layout */
+  }
+  
+  .dropdownMenu > *:first-child { margin-top:    0; }
+  .dropdownMenu > *:last-child  { margin-bottom: 0; }
+
+  /* helpful to remove the selectbox arrows so that
+   * the whole menu fits better onto small mobile screens
+   * (not yet thoroughly designed for all browsers);
+   * see https://css-tricks.com/almanac/properties/a/appearance/
+   */
+  .dropdownMenu form.dateSelectForm select {
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    appearance: none;
+    border:     1px solid #7a7a7a;
+    padding:    1px 2px;
+  }
+
+  /* mobile dropdown menu in landscape view: 2-column */
+  @media (orientation: landscape) {
+    .dropdownMenu {
+      column-count: 2;
+      column-rule:  2px solid rgb(91,105,166);
+      column-gap:   26px;
+    }
+  }
+
+  /* to make menu and covering curtain appear by assigning class
+     dropdownMenuWrapperVisible to the surrounding div */
+  .dropdownMenuWrapperVisible .dropdownMenu,
+  .dropdownMenuWrapperVisible .dropdownMenuCurtain {
+    display: block;
+  }
+
+
+  /* not needed if menu is opened by click/JavaScript
+  .dropdownMenuButton:hover .dropdownMenu {
+    display: block;
+  }
+  
+  .dropdownMenuButton:hover {
+    background-color: grey;
+  }
+  */
+
+  #pageBody {
+    /* in mobile leyout, enable horizontal scrolling with sticky header */
+    overflow: auto;
+  }
+} /* settings for mobile display */

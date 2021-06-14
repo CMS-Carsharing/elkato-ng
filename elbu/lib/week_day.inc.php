@@ -4,8 +4,9 @@ require 'mincals.inc.php';
 #require 'mrbs_sql.inc.php';
 
 
+#
 # common routines for all calendar views
-
+#
 function setCurrentViewtype() {
   global $gl, $userclub, $user, $viewphp;
   
@@ -18,13 +19,13 @@ function setCurrentViewtype() {
     $viewphp         = $active_viewphp;
     switch ( $viewphp ) {
       case 'day.php':         $viewtype_no = 0;  break;
-      case 'week.php':        $viewtype_no = 1;  break;
-      #case 'week_mob.php':   # see below
+      case 'week_text.php':   $viewtype_no = 1;  break;
+      #case 'week.php':   # see below
       #case 'week_gr.php':    # is the default anyway
       default:                $viewtype_no = 2;
     }
   }
-  if ( $active_viewphp == 'week_mob.php' ) {
+  if ( $active_viewphp == 'week.php' ) {
     # further distinguish the mobile-friendly time displays
     $requestedViewType = check_arg('weekViewType', '/^\w+$/');
     
@@ -62,7 +63,7 @@ function setCurrentViewtype() {
 function displayCalendarViewHeader($optionalArgs = []) {
   global $user, $club, $userclub, $url_args, $club_url, $date_url, $date_input,
 	 $lang, $area, $viewphp, $newid, $club_home, $htmlEntit, $auth,
-	 $extAccess;
+	 $extAccess, $gl;
 
   # process optional arguments
   # (as of PHP 8, this should be replaced by real named arguments)
@@ -70,8 +71,7 @@ function displayCalendarViewHeader($optionalArgs = []) {
   # set defaults
   $optionalArgs += [
     'additionalJS'    => '',
-    'additionalStyle' => '',
-    'additionalHead'  => ''
+    'additionalStyle' => ''
   ];  
   extract($optionalArgs, EXTR_REFS); # unwrap into local variables
 
@@ -87,84 +87,34 @@ function displayCalendarViewHeader($optionalArgs = []) {
 
   # print the page header
   print_header(['javascript'     => $javascript,
-                'styles'         => $additionalStyle,
-                'additionalHead' => $additionalHead]);
+                'styles'         => $additionalStyle]);
   
-  
+
   ?>
-    <table class=mobileHidden width="100%">
+    <!-- desktop view calendar header -->
+    <table class=mobileHidden style="width: 100%; margin-bottom: 1em">
       <tr>
-        <td nowrap style="white-space: nowrap">
+        <!-- choice lists for extenal access partners, areas, and view types -->
+        <td id=calSelectColumn>
+          <?= genCalendarSelections() ?>
+        </td>
+        <!-- club logo -->
+        <td style="vertical-align: middle; text-align: center" width="100%">
+          <?php
+            # image file formats with transparency only
+            if     ( $logoPath = glob("logos/$club.{gif,png}", GLOB_BRACE)[0] )
+              echo ( $club_home ? "<a href=\"$club_home\">" : '' ) .
+                   "<img src=\"$logoPath\" alt=\"Club logo\">" .
+                   ( $club_home ? '</a>' : '' );
+            else
+              echo $lang['your_logo_here'];
+          ?>
+        </td>
+        <!-- three month calendars -->
+        <?= minicals() ?>
+      </tr>
+    </table>
   <?php
-
-  # choice list for extenal access partners
-  if ( ! empty($extAccess->clubs) ) {
-    ?>
-      <form action="<?= $viewphp ?>">
-	<u><?= $lang['ext_access'] ?></u><br>
-	<select name="club" onchange="this.form.submit()">
-	  <optgroup label="<?= empty($extAccess->self_label)
-			       ? $lang['own_club']
-			       : $extAccess->self_label ?>">
-	    <option value="<?= $userclub ?>"><?= $extAccess->self ?></option>
-	  </optgroup>	    
-	  <optgroup label="<?= $lang['other_clubs'] ?>">
-	    <?php
-	      foreach ( $extAccess->clubs as $clubTag => $clubLabel )
-		echo "<option value=$clubTag" .
-			      ( $club == $clubTag ? ' selected' : '' ) .
-			      ">$clubLabel</option>";
-	    ?>
-	  </optgroup>	    
-	</select>
-	<input type=hidden name=userclub value="<?= $userclub ?>">
-	<?= $date_input ?>
-      </form>
-    <?php
-  }
-  
-  # Show all avaliable areas
-  echo "<u>$lang[areas]</u><br>";
-  $sql = "SELECT id, area_name, display_order FROM `area`
-	   WHERE club          = '$club'
-	     AND display_order < 90
-	   ORDER BY display_order";
-  $res = db_query($sql);
-  while($row = $res->fetch_row())
-  {
-    echo "<a href=$viewphp$club_url$date_url&area=$row[0]>";
-    if ( $row[0] == $area ) { echo '<font color=red>'; }
-    echo $htmlEntit($row[1]) . "</a><br>\n";
-  }
-  
-  # choice to switch to other view
-  echo "<p><font size=2>\n";
-  if ( $viewphp != 'day.php' )
-    echo "<a href=day.php$url_args>"  . $lang['day_view']  . "</a><br>\n";
-  if ( $viewphp != 'week.php' )
-    echo "<a href=week.php$url_args>" . $lang['week_view'] . "</a><br>\n";
-  if ( $viewphp != 'week_gr.php' )
-    echo "<a href=week_gr.php$url_args>" . $lang['week_gr_view'] .
-	 "</a><br>\n";
-  echo "</font></p>\n";
-  
-  # club logo
-  echo '</td><td style="vertical-align: middle; text-align: center"
-		 width="100%">';
-  # image file formats with transparency only
-  if     ( $logoPath = glob("logos/$club.{gif,png}", GLOB_BRACE)[0] )
-    echo ( $club_home ? "<a href=\"$club_home\">" : '' ) .
-	 "<img src=\"$logoPath\" alt=\"Club logo\">" .
-	 ( $club_home ? '</a>' : '' );
-  else
-    echo $lang['your_logo_here'];
-  
-  echo "</td>\n";
-  
-  #Draw the three month calendars
-  minicals();
-  echo '</tr></table>';
-
 
   # if applicable, show message about previously made booking action
   if ( ($delroom  = check_arg('delroom',  '/^\d+$/'))   ||
@@ -227,6 +177,129 @@ function displayCalendarViewHeader($optionalArgs = []) {
       </div>
     <?php
   }
-}
+} # function displayCalendarViewHeader
+
+
+#
+# dropdown selection lists used in desktop calendar header
+# as well as in mobile page header
+#
+function genCalendarSelections() {
+  global $gl, $lang, $htmlEntit, $extAccess;
+  static $htmlOutput;
+
+  if ( isset($htmlOutput) ) {
+    # function already called before -> just recall prepared result
+    echo $htmlOutput;
+    return;
+  }
+
+  # start collecting output in buffer
+  ob_start();
+
+  # external access selection (if active)
+  if ( ! empty($extAccess->clubs) ) {
+    ?>
+      <form action="<?= $viewphp ?>">
+        <?= $lang['ext_access'] ?><br>
+        <select name="club"
+                onchange="closeDropdownMenu('mainMenu'); this.form.submit()"
+                style="width: 100%">
+          <optgroup label="<?= empty($extAccess->self_label)
+                               ? $lang['own_club']
+                               : $extAccess->self_label ?>">
+            <option value="<?= $gl->userclub ?>"><?= $extAccess->self ?>
+            </option>
+          </optgroup>	    
+          <optgroup label="<?= $lang['other_clubs'] ?>">
+            <?php
+              foreach ( $extAccess->clubs as $clubTag => $clubLabel )
+                echo "<option value=$clubTag" .
+                              ( $gl->club == $clubTag ? ' selected' : '' ) .
+                              ">$clubLabel</option>\n";
+            ?>
+          </optgroup>	    
+        </select>
+        <input type=hidden name=userclub value="<?= $gl->userclub ?>">
+        <?= $gl->date_input ?>
+      </form>
+    <?php
+  }
+
+  # area selection, if more than one area exist
+  $res     = db_query("SELECT id, area_name, display_order FROM `area`
+                        WHERE club          = '$gl->club'
+                          AND display_order < 90
+                        ORDER BY display_order");
+  $rowsAll = $res->fetch_all(MYSQLI_ASSOC);
+  if ( count($rowsAll) > 1 ) {
+    ?>
+      <form action="<?= $gl->viewphp ?>">
+        <?= $lang['areas'] ?><br>
+        <?= "{$gl->club_input}{$gl->date_input}" ?>
+        <select name="area"
+                onchange="closeDropdownMenu('mainMenu'); this.form.submit()"
+                style="width: 100%">
+          <?php
+            foreach ( $rowsAll as $row )
+              echo "<option value=$row[id]" .
+                            ( $row['id'] == $gl->area ? ' selected' : '' ) .
+                            '>' . $htmlEntit($row['area_name']) .
+                   "</option>\n";
+          ?>
+        </select>
+      </form>
+    <?php
+  }
+
+  # view type selection
+  ?>
+    <form>
+      <?= $lang['viewtype'] ?><br>
+      <select name="weekViewType" style="min-width: 100%"
+              onchange="// distinction between symbolic view type and
+                        // view PHP program (for legacy views)
+                        if ( this.value.search(/\.php$/i) >= 0 ) {
+                          this.form.action                = this.value
+                          this.form['weekViewType'].value = ''
+                        }
+                        else // symbolic view type -> new, unified script
+                          this.form.action = 'week.php'
+                        this.form.submit()">
+        <?php
+          foreach ( ['ruler', 'svgBox', 'svgBar', 'text'] as $viewItem )
+            echo '<option' .
+                 ($gl->weekViewType == $viewItem ? ' selected' : '') .
+                 " value=$viewItem>" .
+                 $lang["viewtype_$viewItem"] . "</option>\n";
+        ?>
+        <optgroup label="<?= $lang['experim_views'] ?>">
+          <?php
+            foreach ( ['images', 'imgBar', 'imgBox'] as $viewItem )
+              echo '<option' .
+                   ($gl->weekViewType == $viewItem ? ' selected' : '') .
+                   " value=$viewItem>" .
+                   $lang["viewtype_$viewItem"] . "</option>\n";
+          ?>
+        </optgroup>	    
+        <optgroup label="<?= $lang['legacy_views'] ?>">
+          <?php
+            foreach ( [['day_view',       'day.php'      ],
+                       ['week_view_text', 'week_text.php'],
+                       ['week_view_gr',   'week_gr.php'  ]] as $viewItem )
+              echo '<option' .
+                   ($gl->viewphp == $viewItem[1] ? ' selected' : '') .
+                   " value=$viewItem[1]>" .
+                   $lang[$viewItem[0]] . "</option>\n";
+          ?>
+        </optgroup>	    
+      </select>
+      <?= $gl->std_input ?>
+    </form>
+  <?php
+
+  $htmlOutput = ob_get_contents(); # save output ...
+  ob_end_flush();                  # ... and put it out
+} # function genCalendarSelections
 
 ?>
