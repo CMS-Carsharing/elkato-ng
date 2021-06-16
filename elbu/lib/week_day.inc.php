@@ -8,61 +8,48 @@ require 'mincals.inc.php';
 # common routines for all calendar views
 #
 function setCurrentViewtype() {
-  global $gl, $userclub, $user, $viewphp;
+  global $gl, $userclub, $user;
+
+  # see whether specific view type is requested explicitly  
+  $requestedViewType = check_arg('viewType', '/^\w+$/');
   
-  # store current view type as default if necessary
-  # (the opposite is done in load_user_preferences() in fucnctions.inc.php)
-  $viewTypeChanged = false;
-  $active_viewphp  = basename($_SERVER['PHP_SELF']);
-  if ( $viewphp != $active_viewphp ) {
-    $viewTypeChanged = true;
-    $viewphp         = $active_viewphp;
-    switch ( $viewphp ) {
-      case 'day.php':         $viewtype_no = 0;  break;
-      case 'week_text.php':   $viewtype_no = 1;  break;
-      #case 'week.php':   # see below
-      #case 'week_gr.php':    # is the default anyway
-      default:                $viewtype_no = 2;
+  if ( !  empty($requestedViewType) 
+       && $requestedViewType != $gl->viewType ) {
+    # view type is requested and different from previous preference
+    # -> activate requested view type
+    $gl->viewType = $requestedViewType;
+
+    # store changed view type as user preference
+    # (the opposite is done in load_user_preferences() in functions.inc.php)
+    switch ( $gl->viewType ) {
+      # the legacy codes 0 to 2 shall no longer be used as preference
+      # setting; see load_user_preferences() in functions.inc.php
+      # for explanation
+      case 'text':           $viewtype_no =  3;  break;
+      case 'images':         $viewtype_no =  4;  break;
+      case 'imgBar':         $viewtype_no =  5;  break;
+      case 'imgBox':         $viewtype_no =  6;  break;
+      case 'svgBar':         $viewtype_no =  7;  break;
+      case 'svgBox':         $viewtype_no =  8;  break;
+      case 'ruler':          $viewtype_no =  9;  break;
+      case 'legacyDay':      $viewtype_no = 10;  break;
+      case 'legacyWeekText': $viewtype_no = 11;  break;
+      case 'legacyWeekGr':   $viewtype_no = 12;  break;
+      default: # i.e. illegal value -> fallback
+        $gl->viewType = 'ruler';
+        $viewtype_no  = 9;
     }
-  }
-  if ( $active_viewphp == 'week.php' ) {
-    # further distinguish the mobile-friendly time displays
-    $requestedViewType = check_arg('weekViewType', '/^\w+$/');
-    
-    if ( $viewTypeChanged && empty($requestedViewType) )
-      # coming from a different viewphp and no mobile-friendly view variant
-      # requested -> ruler viewtype as default
-      $requestedViewType = 'ruler';
-         
-    if ( !  empty($requestedViewType) 
-         && $requestedViewType != $gl->weekViewType ) {
-      $viewTypeChanged  = true;
-      $gl->weekViewType = $requestedViewType;
-      switch ( $gl->weekViewType ) {
-        case 'text':    $viewtype_no = 3;  break;
-        case 'images':  $viewtype_no = 4;  break;
-        case 'imgBar':  $viewtype_no = 5;  break;
-        case 'imgBox':  $viewtype_no = 6;  break;
-        case 'svgBar':  $viewtype_no = 7;  break;
-        case 'svgBox':  $viewtype_no = 8;  break;
-        case 'ruler':   $viewtype_no = 9;  break;
-        default: # i.e. illegal value -> fallback
-          $gl->weekViewType = 'ruler';
-          $viewtype_no = 9;
-      }
-    }
-  }
-  if ( $viewTypeChanged )
     db_query("update `user`
 		 set viewtype = $viewtype_no
 	       where club     = '$userclub'
 		 and id       = '" . addslashes($user) . "'");
+  }
 } # function setCurrentViewtype()
 
 
 function displayCalendarViewHeader($optionalArgs = []) {
   global $user, $club, $userclub, $url_args, $club_url, $date_url, $date_input,
-	 $lang, $area, $viewphp, $newid, $club_home, $htmlEntit, $auth,
+	 $lang, $area, $newid, $club_home, $htmlEntit, $auth,
 	 $extAccess, $gl;
 
   # process optional arguments
@@ -200,11 +187,11 @@ function genCalendarSelections() {
   # external access selection (if active)
   if ( ! empty($extAccess->clubs) ) {
     ?>
-      <form action="<?= $viewphp ?>">
+      <form>
         <?= $lang['ext_access'] ?><br>
         <select name="club"
                 onchange="closeDropdownMenu('mainMenu'); this.form.submit()"
-                style="width: 100%">
+                style="min-width: 100%">
           <optgroup label="<?= empty($extAccess->self_label)
                                ? $lang['own_club']
                                : $extAccess->self_label ?>">
@@ -234,12 +221,12 @@ function genCalendarSelections() {
   $rowsAll = $res->fetch_all(MYSQLI_ASSOC);
   if ( count($rowsAll) > 1 ) {
     ?>
-      <form action="<?= $gl->viewphp ?>">
+      <form>
         <?= $lang['areas'] ?><br>
         <?= "{$gl->club_input}{$gl->date_input}" ?>
         <select name="area"
                 onchange="closeDropdownMenu('mainMenu'); this.form.submit()"
-                style="width: 100%">
+                style="min-width: 100%">
           <?php
             foreach ( $rowsAll as $row )
               echo "<option value=$row[id]" .
@@ -256,43 +243,26 @@ function genCalendarSelections() {
   ?>
     <form>
       <?= $lang['viewtype'] ?><br>
-      <select name="weekViewType" style="min-width: 100%"
-              onchange="// distinction between symbolic view type and
-                        // view PHP program (for legacy views)
-                        if ( this.value.search(/\.php$/i) >= 0 ) {
-                          this.form.action                = this.value
-                          this.form['weekViewType'].value = ''
-                        }
-                        else // symbolic view type -> new, unified script
-                          this.form.action = 'week.php'
-                        this.form.submit()">
+      <select name="viewType"
+              onchange="closeDropdownMenu('mainMenu'); this.form.submit()"
+              style="min-width: 100%">
         <?php
-          foreach ( ['ruler', 'svgBox', 'svgBar', 'text'] as $viewItem )
-            echo '<option' .
-                 ($gl->weekViewType == $viewItem ? ' selected' : '') .
-                 " value=$viewItem>" .
-                 $lang["viewtype_$viewItem"] . "</option>\n";
+          foreach ( [[null,            ['ruler', 'svgBox', 'svgBar', 'text']],
+                     ['experim_views', ['images', 'imgBar', 'imgBox']],
+                     ['legacy_views',  ['legacyDay',
+                                        'legacyWeekText', 'legacyWeekGr']]]
+                    as $viewTypeGroup ) {
+            if ( ! empty($viewTypeGroup[0]) )
+              echo '<optgroup label="' . $lang[$viewTypeGroup[0]] . "\">\n";
+            foreach ( $viewTypeGroup[1] as $viewType )
+              echo '<option' .
+                   ( $gl->viewType == $viewType ? ' selected' : '' ) .
+                   " value=$viewType>" .
+                   $lang["viewtype_$viewType"] . "</option>\n";
+            if ( ! empty($viewTypeGroup[0]) )
+               echo "</optgroup>\n";
+          }
         ?>
-        <optgroup label="<?= $lang['experim_views'] ?>">
-          <?php
-            foreach ( ['images', 'imgBar', 'imgBox'] as $viewItem )
-              echo '<option' .
-                   ($gl->weekViewType == $viewItem ? ' selected' : '') .
-                   " value=$viewItem>" .
-                   $lang["viewtype_$viewItem"] . "</option>\n";
-          ?>
-        </optgroup>	    
-        <optgroup label="<?= $lang['legacy_views'] ?>">
-          <?php
-            foreach ( [['day_view',       'day.php'      ],
-                       ['week_view_text', 'week_text.php'],
-                       ['week_view_gr',   'week_gr.php'  ]] as $viewItem )
-              echo '<option' .
-                   ($gl->viewphp == $viewItem[1] ? ' selected' : '') .
-                   " value=$viewItem[1]>" .
-                   $lang[$viewItem[0]] . "</option>\n";
-          ?>
-        </optgroup>	    
       </select>
       <?= $gl->std_input ?>
     </form>

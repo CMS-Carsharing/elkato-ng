@@ -459,7 +459,7 @@ if ( $errmsg ||
 	  </noscript>
       <?php } ?>
 	<li id=cancel_link>
-	  <a href="<?= "$viewphp$gl->url_args" ?>" 
+	  <a href="<?= "calendar.php$gl->url_args" ?>" 
 	     onclick="preventUnload(false)"
 	  ><?= $lang['cancel_booking'] ?> <?= $lang['returncal'] ?></a>
     </ul>
@@ -622,7 +622,7 @@ if ( empty($err) )
       echo '<h2>' . $lang['problem'] . '</h2>' .
 	   '<p>' . $lang['zemtu_booking_failed'] . ':</p>' .
 	   '<p>' . $htmlEntit($zemtuErrMsg) . '</p>' .
-	   "<p><a href=\"$viewphp$club_url&area=$room[area_id]" .
+	   "<p><a href=\"calendar.php$club_url&area=$room[area_id]" .
 	   '&day='   . date('d', $starttime) .
 	   '&month=' . date('m', $starttime) .
 	   '&year='  . date('Y', $starttime) .
@@ -684,7 +684,7 @@ if ( empty($err) )
     
     # Now its all done; go back to calendar view
     # so that the new booking is visible near the top
-    send_http_header("Location: $viewphp$club_url&area=$room[area_id]" .
+    send_http_header("Location: calendar.php$club_url&area=$room[area_id]" .
 				"&year=$startyear&month=$startmonth" .
 				"&day=$startday" .
 				"&newid=$created_id" . $storno_url_suffix);
@@ -720,7 +720,7 @@ if ( strlen($err) )
 	    <strong><?= $lang['correct_input'] ?>.</strong>
 	    <?= $lang['use_browser_back'] ?>
 	  </noscript>
-      <li><a href="<?= "$viewphp$gl->url_args" ?>"
+      <li><a href="<?= "calendar.php$gl->url_args" ?>"
 	     ><?= $lang['cancel_booking'] ?> <?= $lang['returncal'] ?></a>
   </ul>
 <?php require 'trailer.inc.php'; ?>

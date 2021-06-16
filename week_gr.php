@@ -1,6 +1,6 @@
 <?php
 
-# this is just an externally visible wrapper around the text-based week script
-require 'week_text.php';
+# just a redirection to the unified calendar script
+require 'day.php';
 
 ?>

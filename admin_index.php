@@ -47,7 +47,7 @@ if ( $is_admin ) {
   <?php
 }
 
-echo "<p><a href=\"$viewphp$url_args\">$lang[returncal]</a>\n";
+echo "<p><a href=\"calendar.php$url_args\">$lang[returncal]</a>\n";
 
 
 if ( $is_admin ) {

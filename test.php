@@ -1,3 +1,13 @@
+<?php
+
+function a() { echo 'aa'; }
+a();
+function a() { echo 'ab'; }
+a();
+exit;
+
+?>
+
 <HTML><BODY>
 
 <form>

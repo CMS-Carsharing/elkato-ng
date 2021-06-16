@@ -293,7 +293,7 @@ print_header([# omit disabling caching on proxies and clients
 			"<?= "$lang[cancel_booking] $lang[returnprev]" ?></a>")
        //--></script>
      <noscript>
-       <a href="<?= "$gl->viewphp$gl->url_args" ?>"
+       <a href="<?= "calendar.php$gl->url_args" ?>"
 	 ><?= "$lang[cancel_booking] $lang[returnprev]"  ?></a>
      </noscript>
    </p>

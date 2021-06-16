@@ -1,7 +1,7 @@
 <?php
 
-require 'include.inc.php';
-require 'week_day.inc.php';
+require_once 'include.inc.php';
+require_once 'week_day.inc.php';
 
 # helper constant expressing "some time after this day has passed"
 define('ETERNITY', mktime(0, 0, 0, 1, 1, 2037));
@@ -139,7 +139,7 @@ setCurrentViewtype();
 displayCalendarViewHeader(['additionalStyle' => $cal_hdr_style]);
 
 # remember whether week table shall be displayed graphically
-$week_gr = ( $viewphp == 'week_gr.php' );
+$week_gr = ( $gl->viewType == 'legacyWeekGr' );
 
 #y? are year, month and day of lastweek
 #t? are year, month and day of nextweek
@@ -156,11 +156,11 @@ $td = date('d',$i);
 
 #Show Go to week before and after links
 echo "<table width=100%><tr><td align=left>" .
-     "<a href=$viewphp$club_url$area_url&year=$yy&month=$ym&day=$yd>" .
+     "<a href=calendar.php$club_url$area_url&year=$yy&month=$ym&day=$yd>" .
      "&lt;&lt; $lang[weekbefore]</a></td>\n" .
-     "<td align=center><a href=$viewphp$club_url$area_url>" .
+     "<td align=center><a href=calendar.php$club_url$area_url>" .
      "$lang[gotothisweek]</a></td>\n" .
-     "<td align=right><a href=$viewphp$club_url$area_url&year=$ty&" .
+     "<td align=right><a href=calendar.php$club_url$area_url&year=$ty&" .
      "month=$tm&day=$td>$lang[weekafter] &gt;&gt;</a></td></tr></table>";
 
 

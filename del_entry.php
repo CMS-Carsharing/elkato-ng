@@ -78,7 +78,7 @@ if ( $zemtuEntryId = $b['zemtu_id'] ) {
     echo '<h2>' . $lang['problem'] . '</h2>' .
 	 '<p>' . langMsg('zemtu_deletion_failed', $zemtuEntryId) . '</p>' .
 	 '<p>' . $htmlEntit($zemtuErrMsg) . '</p>' .
-	 "<p><a href=\"$viewphp$club_url&area=$room[area_id]" .
+	 "<p><a href=\"calendar.php$club_url&area=$room[area_id]" .
 	 "&day=$day&month=$month&year=$year\">$lang[returncal]</a>\n";
     require 'trailer.inc.php';
     echo "</body></html>\n";
@@ -111,7 +111,7 @@ if ( $removed > 0 )
 			 '&delroom='  . $b['room_id'] .
 			 '&delname='  . $b['name'];
 
-  send_http_header("Location: $viewphp$url_args$storno_url_suffix");
+  send_http_header("Location: calendar.php$url_args$storno_url_suffix");
   exit;
 }
 

@@ -74,7 +74,7 @@ $gl->std_input = $gl->club_input;
 
 
 # preset user properties, to be overridden by load_user_preferences()
-$gl->viewphp   = 'week.php';
+$gl->viewType  = 'ruler';
 $gl->news_seen = 0xFFFFFFFF; # i.e. in the far future
 
 

@@ -18,7 +18,7 @@ function print_header($optionalArgs = [])
 {
   global $gl, $lang, $club_name, $club_home, $search_str, $club, $userclub,
          $url_args, $club_input, $area_input, $std_input, $user,
-	 $viewphp, $day, $month, $year, $area, $extAccess,
+	 $day, $month, $year, $area, $extAccess,
 	 $production_status, $production_msg_color, $production_msg_text,
 	 $info_link, $info_tstmp, $news_seen, $htmlEntit,
 	 $SCRIPT_NAME, $systemInfo;
@@ -112,7 +112,7 @@ function print_header($optionalArgs = [])
               </span>
             </TD>
             <TD CLASS=banner VALIGN=MIDDLE colspan=2>
-              <FORM ACTION="<?= $viewphp ?>" style="margin-bottom:0pt">
+              <FORM ACTION="calendar.php" style="margin-bottom:0pt">
                 <FONT SIZE=2>
                   <?= $club_input . $area_input ?>
                   <?php genDateSelector('', $day, $month, $year); ?>
@@ -127,7 +127,8 @@ function print_header($optionalArgs = [])
               <FORM ACTION="search.php" style="margin-bottom:0pt">
                 <?= $std_input ?>
                 <?= $lang['search'] ?>: 
-                <INPUT TYPE=TEXT NAME=search_str VALUE="<?= $search_str ?>" SIZE=10>
+                <INPUT TYPE=TEXT NAME=search_str
+                       VALUE="<?= $search_str ?>" SIZE=10>
               </FORM>
             </TD>
           </TR>
@@ -216,7 +217,7 @@ function print_header($optionalArgs = [])
             <div class=dropdownMenu>
               <FORM class=dateSelectForm
                     onSubmit="closeDropdownMenu('mainMenu')"
-                    ACTION="<?= $viewphp ?>" METHOD=GET>
+                    ACTION="calendar.php" METHOD=GET>
                 <?= "$club_input$area_input" ?>
                 <?php genDateSelector('', $day, $month, $year); ?>
                 <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
@@ -275,7 +276,7 @@ function print_header($optionalArgs = [])
       </div><!-- end of mobile page header -->
       
       <?php
-        if ( basename($_SERVER['PHP_SELF']) != 'week.php' ) {
+        if ( ! $gl->isScrollingWeekView ) {
           # container for page "body", i.e. contents without header
           # - needed for mobile-oriented layout with sticky page header
           #   as to keep header in-place when scrolling the page horizontally
@@ -324,7 +325,7 @@ function printError($arg) {
   }
   
   # output "back to previous page"
-  echo "<p><a href=\"$gl->viewphp$gl->url_args\">" .
+  echo "<p><a href=\"calendar.php$gl->url_args\">" .
        "{$gl->lang['returncal']}</a></p>";
 
   # finish page and processing
@@ -379,7 +380,7 @@ function load_user_preferences () {
 */
 
 function load_user_preferences() {
-  global $gl, $club, $userclub, $user, $viewphp, $news_seen, $auth;
+  global $gl, $club, $userclub, $user, $news_seen, $auth;
 
   logmsg(ent, 2, '--> load_user_preferences()');
   
@@ -390,22 +391,27 @@ function load_user_preferences() {
 		      AND id = '" . addslashes($user) . "'");
   if ( $row = $res->fetch_assoc() ) {
     switch ( $row['viewtype'] ) {
-      case 0:  $viewphp = 'day.php';       break;
-      case 1:  $viewphp = 'week_text.php'; break;
-      case 2:  $viewphp = 'week_gr.php';   break;
-      default:
-        $viewphp = 'week.php';
-        # further distinguish the mobile-friendly time displays
-        switch ( $row['viewtype'] ) {
-          case 3:  $gl->weekViewType = 'text';    break;
-          case 4:  $gl->weekViewType = 'images';  break;
-          case 5:  $gl->weekViewType = 'imgBar';  break;
-          case 6:  $gl->weekViewType = 'imgBox';  break;
-          case 7:  $gl->weekViewType = 'svgBar';  break;
-          case 8:  $gl->weekViewType = 'svgBox';  break;
-          case 9:
-          default: $gl->weekViewType = 'ruler';
-        }
+      # These are the legacy view codes which indicate that the user
+      # is visiting the "new" calendar the first time. The user shall
+      # now be presented the new standard view; therefore, these values
+      # are mapped to the default value below.
+      #case 0:  $gl->viewType = 'legacyDay';      break;
+      #case 1:  $gl->viewType = 'legacyWeekText'; break;
+      #case 2:  $gl->viewType = 'legacyWeekGr';   break;
+      # the new, mobile-friendly view types
+      case  3:  $gl->viewType = 'text';    break;
+      case  4:  $gl->viewType = 'images';  break;
+      case  5:  $gl->viewType = 'imgBar';  break;
+      case  6:  $gl->viewType = 'imgBox';  break;
+      case  7:  $gl->viewType = 'svgBar';  break;
+      case  8:  $gl->viewType = 'svgBox';  break;
+      case  9:  $gl->viewType = 'ruler';   break;
+      # These are the new codes for the legacy view types which can be
+      # stored as preference on explicit request by the user.
+      case 10:  $gl->viewType = 'legacyDay';      break;
+      case 11:  $gl->viewType = 'legacyWeekText'; break;
+      case 12:  $gl->viewType = 'legacyWeekGr';   break;
+      default:  $gl->viewType = 'ruler';
     }
     $news_seen = $row['info_seen'];
   }
