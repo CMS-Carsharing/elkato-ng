@@ -1,9 +1,6 @@
 <?php
 
-function a() { echo 'aa'; }
-a();
-function a() { echo 'ab'; }
-a();
+echo PHP_OS;
 exit;
 
 ?>

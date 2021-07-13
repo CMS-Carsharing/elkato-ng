@@ -744,24 +744,47 @@ function timeString($t, $format = 0)
       }
       break;
     case 10:
-      # format for day header in mobile-friendly week view table (see also 4)
-      $givenYear = strftime('%Y', $t);
+      # format for day header in mobile-friendly week view table (see also 4);
+      # target: as short as possible as to make the header column as narrow
+      # as possible
+      static $cachedYear, $formatString;
 
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  # two-letter day abbreviations in German
-	  return substr(strftime('%a', $t), 0, 2) .
-		 strftime ('.&nbsp;%d.&nbsp;%b.' .
-                           # display year unless current year
-                           ($givenYear == date('Y') ? '' : "&nbsp;$givenYear"),
-                           $t);
-	  break;
-	default:
-	  return strftime ('%a.&nbsp;%b.&nbsp;%d' .
-                           # display year unless current year
-                           ($givenYear == date('Y') ? '' : "&nbsp;$givenYear"),
-                           $t);
+      # The year number shall be omitted for the current year. Date formatting
+      # therefore depends on the given year and the GUI language. Since the
+      # language never changes during script execution and the year changes
+      # only rarely, we cache the given year and recompile the date format
+      # only when the year has changed since the previous call.
+      $givenYear = date('Y', $t);
+      if ( ! isset($cachedYear) || $cachedYear != $givenYear ) {
+        $cachedYear = $givenYear; # cache year for subsequent call
+
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $formatString = 'j.n.'; # <day>.<month>. w/o leading zeroes
+            break;
+          default:
+            # various resources suggest that there is no worldwide-used,
+            # consistent English date writing format; therefore we arbitrarily
+            # choose one that is at least mathematically logical: [Y/]m/d
+            $formatString = 'n/j'; # <month>/<day> w/o leading zeroes
+        }
+  
+        if ( $givenYear != date('Y') )
+          # different year than now -> display year number
+          switch ( $lang_set['tag'] ) {
+            case 'de':
+              $formatString .= 'y'; break;
+            default:
+              $formatString  = "y/$formatString";
+          }
       }
+
+      return # two-letter day name abbreviations for all languages
+             substr(strftime('%a', $t), 0, 2) . '&nbsp;' .
+             # use date() instead of strftime() for date formatting
+             # because the latter does not reliably support omitting
+             # the leading zeroes of the day and month numbers
+             date($formatString, $t);
       break;
   }
 }
