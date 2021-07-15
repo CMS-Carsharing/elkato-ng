@@ -200,14 +200,29 @@ function print_header($optionalArgs = [])
       <!-- flex layout container for the mobile page header -->
       <div class="mobilePageHead mobileOnly">
         <!-- invisible left-side dropdown menu button spacer -->
-        <div style="font-size: 1.7rem;
-                    line-height: 1.2;
-                    color: transparent">&#x2630;</div>
+        <div style="width: 24px"></div>
         <div style="flex-grow: 1; text-align: center"><?= $club_name ?></div>
         <div class=dropdownMenuButton>
           <!-- the dropdown menu button -->
           <div style="font-size: 1.7rem; line-height: 1.2"
-               onClick="openDropdownMenu('mainMenu')">&#x2630;</div>
+               onClick="openDropdownMenu('mainMenu')">
+            <!-- burger-menu-like Unicode chars U-2630 and U-2261 either
+                 look ugly or cannot be displayed on older Android devices;
+                 workaround: an SVG image -->
+            <svg width=24 height=19
+                 style="/* border: 1px solid green; */
+                        vertical-align: 0%;">
+              <defs>
+                <line id="burgerLine" x1="2" x2="22"
+                      style="stroke:         #5B69A6;
+                             stroke-width:   3px;
+                             stroke-linecap: round;"/>
+              </defs>
+              <use y="01.5" xlink:href="#burgerLine" />
+              <use y="09.5" xlink:href="#burgerLine" />
+              <use y="17.5" xlink:href="#burgerLine" />
+            </svg>
+          </div>
           <!-- wrapper for menu and page-covering curtain -->
           <div id=mainMenuWrapper>
             <!-- a "curtain" covering the page underneath the open header menu -->
