@@ -1,6 +1,7 @@
 <?php
 
-echo PHP_OS;
+#echo PHP_OS;
+echo $_SERVER['HTTP_USER_AGENT'];
 exit;
 
 ?>

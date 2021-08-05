@@ -155,12 +155,17 @@ if ( $res->num_rows == 0 )
 else
 {
   #This is where we start displaying stuff
-  echo '<table cellspacing=0 border=1 width=100%>';
-  echo "<tr><th width=1%>$lang[time]</th>";
-
   $num_car_columns = $res->num_rows;
   $colwidth_percentage = floor(100 / $num_car_columns);
   
+  echo '<table cellspacing=0 border=1 width=100%>';
+  # show current date at table top
+  echo '<tr><th colspan=' . ($num_car_columns + 1) . '>' .
+       timeString($am7, 11) .
+       (date('Ymd', $am7) == date('Ymd') ? " ($lang[today])" : '') .
+       "</th></tr>\n";
+  echo "<tr><th width=1%>$lang[time]</th>";
+
   while ($row = $res->fetch_row())
   {
     // echo "<th align=top>$row[0] ($row[1])</th>";

@@ -801,6 +801,17 @@ function timeString($t, $format = 0)
              # the leading zeroes of the day and month numbers
              date($formatString, $t);
       break;
+
+    case 11:
+      # date with non-abbreviated weekday and month name (for day view header)
+      switch ( $lang_set['tag'] ) {
+	case 'de':
+	  return strftime('%A, %e. %B %Y', $t);
+	  break;
+	default:
+	  return strftime('%A, %B %e, %Y', $t);
+      }
+      break;
   }
 }
 

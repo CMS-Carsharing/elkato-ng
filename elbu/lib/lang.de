@@ -167,6 +167,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['weekaftershort']     = 'Vor';
     $lang['gotothisweek']       =
     $lang['gotothisweekshort']  = 'Diese Woche';
+    $lang['today']              = 'heute';
     $lang['no_rooms_defined']
       = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
     $lang['free_msg']           = 'Noch frei! Klicken, um Buchung ' .
