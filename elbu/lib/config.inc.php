@@ -114,7 +114,8 @@ if ( ! empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) )
 
 require "lang.$lang_set[tag]"; # import language-dependent texts
 setlocale(LC_ALL, $locale_list[$lang_set['tag']]);
-$gl->lang = $lang; # no reference possible, but a copy is okay here, too
+$gl->lang_set = $lang_set;
+$gl->lang     = $lang; # no reference possible, but a copy is okay here, too
 
 
 # set global "action number" for filtering concurrent log messages

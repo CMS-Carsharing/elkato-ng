@@ -50,6 +50,8 @@ $lang['minutes_abbr']       = 'm';
 $lang['hours_abbr']         = 'h';
 $lang['days_abbr']          = 'd';
 $lang['time_spec_invalid']  = 'Time specification "&1" invalid';
+# width (in CSS-em) of widest day name abbreviation, i.e. "Wed"
+$lang['dayname_abbrev_width'] = '2.8';
 
 # Used in trailer.inc.php
 $lang['viewday']            = 'View day';

@@ -59,6 +59,7 @@ function print_header($optionalArgs = [])
                    ? ''
                    : " $systemInfo->pageHeaderLabel" ) ?></TITLE>
     <script src="elbu.js"></script>
+    <script>var guiLanguage = '<?= $gl->lang_set['tag'] ?>'</script>
     <?php  require 'style.inc.php';  ?>
     <?php if ( $javascript ) { ?>
       <script type="text/javascript"><!--
@@ -234,7 +235,9 @@ function print_header($optionalArgs = [])
                     onSubmit="closeDropdownMenu('mainMenu')"
                     ACTION="calendar.php" METHOD=GET>
                 <?= "$club_input$area_input" ?>
-                <?php genDateSelector('', $day, $month, $year); ?>
+                <?php genDateSelector('', $day, $month, $year,
+                                      ['daynameAltPrefix' =>
+                                       'mobHeadDateSel']); ?>
                 <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
               </FORM>
               <?php
@@ -938,19 +941,52 @@ function langMsg($key, ...$replacements) {
 #}
 
 
-function genDateSelector($prefix, $day, $month, $year)
+function genDateSelector($prefix, $day, $month, $year, $optionalArgs = [])
 {
+  global $gl, $lang;
+
+  # process optional arguments
+  # (as of PHP 8, this should be replaced by real named arguments)
+  #
+  # set defaults
+  $optionalArgs += [
+    'daynameAltPrefix' => null
+  ];  
+  extract($optionalArgs, EXTR_REFS); # unwrap into local variables
+
+  # if multiple date selectors with the same name prefix exist
+  # (for the time being, the only such doublet is the date navigation form
+  # in the desktop als well as in the mobile page header), the element IDs
+  # of the weekday name displays must be made unique; for this, an alternative
+  # prefix may be given as argument here
+  $daynameFieldIdPrefix = $daynameAltPrefix ?? $prefix;
+
   if ( $day   == 0 ) $day   = date('d');
   if ( $month == 0 ) $month = date('m');
   if ( $year  == 0 ) $year  = date('Y');
+
+  # prepend a field for the weekday name which is updated automatically
+  # whenever the date choice is changed; it is initially empty (and therefore
+  # invisible) and remains thus if Javascript is deactivated
+  echo "<span id=dateSelDayname$daynameFieldIdPrefix " .
+             'style="display: inline-block; ' .
+                    # enforce fixed width for the dayname field so
+                    # differently wide values do not make lists of date
+                    # selectors ragged-right;
+                    # accommodate for the unevenly wide day name
+                    # abbreviations in the supported GUI languages
+                    # (especially since the English ones have 3 letters)
+                    "width: $lang[dayname_abbrev_width]em\"></span>";
   
-  echo "<SELECT NAME=\"${prefix}day\">\n";
+  echo "<SELECT NAME=\"${prefix}day\"" .
+       "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   for ( $i = 1; $i <= 31; $i++ )
     echo '<OPTION' . ($i == $day ? ' SELECTED' : '') . ">$i\n";
   
   echo '</SELECT>';
-  echo "<SELECT NAME=\"${prefix}month\">\n";
+  echo "<SELECT NAME=\"${prefix}month\"" .
+       "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   for ( $i = 1; $i <= 12; $i++ )
   {
@@ -960,7 +996,8 @@ function genDateSelector($prefix, $day, $month, $year)
   }
   
   echo '</SELECT>';
-  echo "<SELECT NAME=\"${prefix}year\">\n";
+  echo "<SELECT NAME=\"${prefix}year\" " .
+       "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   #$min = min($year, date('Y')) - 1;
   #$max = max($year, date('Y')) + 3;
@@ -981,6 +1018,7 @@ function genDateSelector($prefix, $day, $month, $year)
     print '<OPTION' . ($i == $year ? ' SELECTED' : '') . ">$i\n";
   
   echo '</SELECT>';
+  ?><script>setDateSelDayname('<?= $daynameFieldIdPrefix ?>')</script><?php
 }
 
 

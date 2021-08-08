@@ -32,8 +32,8 @@ define('MESSAGE_TYPE_ERROR',   'E');
 define('MESSAGE_TYPE_DEBUG',   'D');
 
 # initialer Zustand vor dem Session-Öffnen
-$loginStatus = LOGIN_STATUS_GUEST_WITHOUT_SESSION;
-$messageList = [];
+$loginStatus   = LOGIN_STATUS_GUEST_WITHOUT_SESSION;
+$messageList   = [];
 
 # hier nur als Beispiel
 $guestAllowed['vat'] = true;
@@ -52,16 +52,17 @@ function pushMessage($msgType, $msgText) {
 
 
 function outputMessages($format = 'HTML') {
-  global $messageList;
-
-  static $msgTypeColor = [ MESSAGE_TYPE_SUCCESS => '#80ff80',
-                           MESSAGE_TYPE_ERROR   => '#ff8080',
-                           MESSAGE_TYPE_DEBUG   => '#ffff80' ];
-
+  global $messageList, $ajaxData;
 
   switch ( $format ) {
     case 'HTML':
       if ( empty($messageList) ) return;
+
+      # Hintergrundfarbe je nach Nachrichtentyp
+      # (wäre in CSS sicher eleganter aufgehoben)
+      static $msgTypeColor = [ MESSAGE_TYPE_SUCCESS => '#80ff80',
+                               MESSAGE_TYPE_ERROR   => '#ff8080',
+                               MESSAGE_TYPE_DEBUG   => '#ffff80' ];
 
       # Meldungsausgabe zunächst in String puffern, weil erst nach dem
       # Durchgehen der Liste feststeht, ob überhaupt etwas auszugeben ist
@@ -95,10 +96,54 @@ function outputMessages($format = 'HTML') {
       break;
 
     case 'JSON':
+      foreach ( $messageList as $msg )
+        # Ausgabe nach Meldungsart filtern
+        switch ( $msg['type'] ) {
+          case MESSAGE_TYPE_DEBUG:
+            # nichts tun, Nachricht wegfiltern
+            break;
+          default:
+            # Nachricht in Ausgabelisteübernehmen
+            $ajaxData['messages'][] = $msg;
+        }
   }
 
   $messageList = []; # Meldungen zurücksetzen
-} # function printMessages()
+} # function outputMessages()
+
+
+# gedacht für fundamentale Fehler, die die Ausführung der Anwendung komplett
+# verhindern: Datenbank nicht da, System gesperrt, ungültige Gruppe, ...
+function raiseErrorAndExit($responseCode, $errMsg) {
+  global $isAjaxRequest, $ajaxData;
+
+  # erstmal Struktur vereinheitlichen: String -> 1-element-Array
+  if ( ! is_array($errMsg) ) $errMsg[] = $errMsg;
+
+  # Fehlermeldung(en) - ggf. mehrere Absätze - zu HTML zusammenbauen
+  $errMsgHtml = '';
+  foreach ( $errMsg as $msgPara )
+    $errMsgHtml .= '<p>' . htmlentities($msgPara) . "</p>\n";
+
+  
+  http_response_code($responseCode);
+
+  if ( $isAjaxRequest ) {
+    header('Content-Type: application/json');
+    $ajaxData['errorHTML'] = $errMsgHtml;
+    echo json_encode($ajaxData);
+  }
+  else {
+    # Webseite, kein Ajax
+    ?>
+      <!doctype html><html><body>
+        <?= $errMsgHtml ?>
+      </html></body>
+    <?php
+  }
+
+  exit;
+} # function raiseErrorAndExit()
 
 
 function deleteSession() {
@@ -122,7 +167,7 @@ function appendUrlArgs($urlPrefix, $data) {
 } # function appendUrlArgs()
 
 
-function checkLogin($userclub, $user, $passwd ) {
+function checkLogin($userclub, $user, $passwd) {
   # Login-Check gegen .htpasswd-Datei
   # (somit identische Quelle wie für Basic Authentication)
   $p = popen("htpasswd -v /c/work/.htpasswd $user", "w");
@@ -144,22 +189,17 @@ function checkLogin($userclub, $user, $passwd ) {
 
 function openUserSession($optionalArgs = []) {
   global $guestAllowed, $linkPrefix, $user, $club, $userclub,
+         $isAjaxRequest, $ajaxData,
          $loginStatus, $sessionTimeout, $messageList;
   # process optional arguments
   # (as of PHP 8, this should be replaced by real named arguments)
   #
   # set defaults
   $optionalArgs += [
-    'loginBehaviour' => null,
-    'isAjaxRequest'  => false
+    'loginBehaviour' => null
   ];  
   extract($optionalArgs, EXTR_REFS); # unwrap into local variables
 
-  
-  # NACHHER AN ANWENDUNG ANPASSEN
-  #$linkPrefix = $_SERVER['PHP_SELF'];
-  $linkPrefix = "$_SERVER[PHP_SELF]?club=$club&userclub=$userclub";
-  
   
   # Session-Situation erfassen
   if ( isset($_COOKIE[session_name()]) ) {
@@ -326,7 +366,7 @@ function openUserSession($optionalArgs = []) {
         $sessionState  = 'none';
         pushMessage(MESSAGE_TYPE_ERROR,
                     'Wechsel der Gruppe erfordert neue Anmeldung');
-        $sessionAction    = 'loginForm';
+        $sessionAction = 'loginForm';
       }
       break;
   
@@ -499,49 +539,103 @@ function openUserSession($optionalArgs = []) {
   }
   
   
-  # alles fertig, falls kein Sessionaktionsdialog mehr folgt
-  if ( $noSessionDialog ) return true;
+  if ( $isAjaxRequest ) {
+    # Gruppenkontext in jedem Fall festhalten
+    $ajaxData['sessionData'] = [ 'club'     => $club,
+                                 'userclub' => $userclub ];
+    $sessionData = &$ajaxData['sessionData'];
 
+    if ( $noSessionDialog ) {
+      # Login gültig oder Gastzugang erlaubt -> Situation festhalten
+      switch ( $loginStatus ) {
+        case LOGIN_STATUS_USER:
+          $sessionData['loginStatus'] = 'loggedIn';
+          $sessionData['user']        = $user;
+          break;
+        case LOGIN_STATUS_GUEST_WITH_SESSION:
+          $sessionData['loginStatus'] = 'guestWithSession';
+          break;
+        case LOGIN_STATUS_GUEST_WITHOUT_SESSION:
+          $sessionData['loginStatus'] = 'guestWithoutSession';
+      }
+    }
+    else { # Login-Dialog nötig; macht der Client selbst,
+           # hier nur die passenden Steuerinformationen senden
+      $sessionData += [ 'loginStatus'    => 'loginRequired',
+                        'loginSessionId' => session_id() ];
 
-  # bis hierher gekommen -> Login-Aktion ist nötig;
-  # im Ajax-Fall macht das der Client selbst, alle nötigen Informationen
-  # sind in der Message-Liste -> Status nur noch über Rückgabewert mitteilen
-  if ( $isAjaxRequest ) return false;
+      outputMessages('JSON'); # Nachrichten in JSON umschaufeln
+
+      # JSON-Response senden und nicht mehr zum Aufrufer zurückkehren
+      http_response_code(401); # Unauthorized
+      header('Content-Type: application/json');
+      echo json_encode($ajaxData);
+      exit;
+    }
+  } # Ajax-Request
   
-  
-  # hier folgen nur noch session/login-bezogene Aktionen mit eigenem Dialog,
-  # die in dieser Funktion als eigene Webseite codiert sind
-  ?>
-  <!doctype html>
-  <html>
-  <head>
-    <meta name="viewport" content="initial-scale=1">
-    <style>
-      ul li p { margin: 0 }
-    </style>
-  </head>
-  <body>
-    <p><b>
-      Gruppe = <?= $club ?><!--
-      --><?= $club == $userclub ? '' : ", Nutzergruppe = $userclub" ?>
-    </b></p>
-    <?php
-      outputMessages();
 
-      switch ( $sessionAction ) {
-        case 'loginForm':
-          ?>
-            <form method=POST action="<?= $checkLoginUrl ?>">
-              <p>Anmelden an Gruppe <?= $userclub ?></p>
-              <p>Benutzer: <input type=text     name=authUser> (user)</p>
-              <p>Passwort: <input type=password name=authPasswd> (pass)</p>
-              <p><input type=checkbox name=stayLoggedIn>&nbsp;angemeldet
-                 bleiben (bitte nicht auf öffentlich zugänglichen Rechnern)</p>
-              <input type=hidden name=sessionAction     value=loginData>
-              <input type=hidden name=loginSessionId value=<?= session_id() ?>>
-              <button type=submit>Los!</button>
-            </form>
-          <?php
+  else { # Webseite, kein Ajax
+    # alles fertig, falls kein Sessionaktionsdialog mehr folgt
+    if ( $noSessionDialog ) return true;
+
+    # bis hierher gekommen -> Login-Aktion mit eigenem Dialog ist nötig
+    ?>
+    <!doctype html>
+    <html>
+    <head>
+      <meta name="viewport" content="initial-scale=1">
+      <style>
+        ul li p { margin: 0 }
+      </style>
+    </head>
+    <body>
+      <p><b>
+        Gruppe = <?= $club ?><!--
+        --><?= $club == $userclub ? '' : ", Nutzergruppe = $userclub" ?>
+      </b></p>
+      <?php
+        outputMessages();
+  
+        switch ( $sessionAction ) {
+          case 'loginForm':
+            ?>
+              <form method=POST action="<?= $checkLoginUrl ?>">
+                <p>Anmelden an Gruppe <?= $userclub ?></p>
+                <p>Benutzer: <input type=text     name=authUser> (user)</p>
+                <p>Passwort: <input type=password name=authPasswd> (pass)</p>
+                <p><input type=checkbox name=stayLoggedIn>&nbsp;angemeldet
+                   bleiben (bitte nicht auf öffentlich zugänglichen
+                   Rechnern)</p>
+                <input type=hidden name=sessionAction     value=loginData>
+                <input type=hidden name=loginSessionId
+                       value=<?= session_id() ?>>
+                <button type=submit>Los!</button>
+              </form>
+            <?php
+              if ( $guestAllowed[$club] ) {
+                ?>
+                  <p>oder
+                     <a href="<?= $linkPrefix ?>&sessionAction=actAsGuest">
+                       als Gast weitermachen</a></p>
+                <?php
+              }
+            break;
+    
+          case 'loginSuccessful':
+            # Dummy-Seite für den Fall, dass Umleitung unterdrückt
+            ?>
+              <p>Login erfolgreich; Umleitung nach
+                 <a href="<?= $redirectUrl ?>"><?= $redirectUrl ?></a></p>
+            <?php
+            break;
+    
+          case 'cookiesForbidden':
+            ?>
+              <p>Bitte Cookies aktivieren, dann
+                 <a href="<?= $linkPrefix ?>&sessionAction=loginForm">
+                 nochmal versuchen</a></p>
+            <?php
             if ( $guestAllowed[$club] ) {
               ?>
                 <p>oder
@@ -549,49 +643,34 @@ function openUserSession($optionalArgs = []) {
                      als Gast weitermachen</a></p>
               <?php
             }
-          break;
-  
-        case 'loginSuccessful':
-          # Dummy-Seite für den Fall, dass Umleitung unterdrückt
-          ?>
-            <p>Login erfolgreich; Umleitung nach
-               <a href="<?= $redirectUrl ?>"><?= $redirectUrl ?></a></p>
-          <?php
-          break;
-  
-        case 'cookiesForbidden':
-          ?>
-            <p>Bitte Cookies aktivieren, dann
-               <a href="<?= $linkPrefix ?>&sessionAction=loginForm">
-               nochmal versuchen</a></p>
-          <?php
-          if ( $guestAllowed[$club] ) {
+            break;
+    
+          default:
             ?>
-              <p>oder
-                 <a href="<?= $linkPrefix ?>&sessionAction=actAsGuest">
-                   als Gast weitermachen</a></p>
+              <p>Ungültige $sessionAction: "<?= $sessionAction ?>"</p>
             <?php
-          }
-          break;
-  
-        default:
-          ?>
-            <p>Ungültige $sessionAction: "<?= $sessionAction ?>"</p>
-          <?php
-      }
-    ?>
-  </body>
-  </html>
-  
-  <?php
-  
-  exit;
+        }
+      ?>
+    </body>
+    </html>
+    
+    <?php
+
+    exit; # nach Login-Dialog aussteigen
+  } # Webseite, Session-Aktion nötig
 } # function openUserSession()
 
 
 #
 # hier geht's los
 #
+# Aufrufart ermitteln und festhalten (auch für Verwendung in Funktionen)
+if ( $isAjaxRequest = ! empty($_GET['ajax']) )
+  # Ajax-Daten mit Grundlegendem initialisieren
+  $ajaxData = ['requestTime' => date('c'),
+               'messages'    => []];
+
+
 # Gruppenkontext ermitteln und festhalten
 $club       = $_GET['club']     ?? null;
 $userclub   = $_GET['userclub'] ?? $club;
@@ -610,40 +689,52 @@ else {
 
     default:
       $clubErrMsg = ($club == $userclub
-                      ? "Die Gruppe \"$club\""
-                      : "Die Kombination aus Gruppe \"$club\" " .
-                        "und Nutzergruppe \"$userclub\"" ) .
+                      ? "Das Gruppenkürzel \"$club\""
+                      : "Die Kombination aus Gruppenkürzel \"$club\" " .
+                        "und Nutzergruppenkürzel \"$userclub\"" ) .
                     ' in diesem Buchungssystem nicht gültig.';
   }
 }
+
+if ( ! empty($clubErrMsg) )
+  raiseErrorAndExit(403, [$clubErrMsg,
+                          'Bitte erkundigen Sie sich bei Ihrer ' .
+                          'Carsharing-Gruppe nach ' .
+                          'der richtigen Webadresse für das Buchungssystem.']);
+
+
+# NACHHER AN ANWENDUNG ANPASSEN
+#$linkPrefix = $_SERVER['PHP_SELF'];
+$linkPrefix = "$_SERVER[PHP_SELF]?club=$club&userclub=$userclub";
+
+
+# kommt nur zurück, wenn eingeloggt oder Gast
+openUserSession(['loginBehaviour' => $_GET['loginBehaviour'] ?? null]);
 
 
 #
 # grundlegende Verzweigung: Webseite vs. Ajax-Service
 #
-if ( empty($_GET['ajax']) ) {
+if ( $isAjaxRequest ) {
+  #
+  # Ajax
+  #
+  # Beispieldaten
+  $ajaxData['applData'] = [ 'bla' => 'blubb' ];
+
+  # Nachrichten in JSON umschaufeln
+  # (können auch noch welche vom Login-Procedere sein)
+  outputMessages('JSON');
+
+  header('Content-Type: application/json');
+  http_response_code(400); # nur zum Testen
+  echo json_encode($ajaxData);
+}
+
+else {
   #
   # Webseite
   #
-  if ( ! empty($clubErrMsg) ) {
-    # hier bei Gelegenheit eine globale Fehlerseite aufrufen
-    # (braucht's die vielleicht noch sonstwo?)
-    ?>
-      <!doctype html><html><body>
-        <p><?= $clubErrMsg ?></p>
-        <p>Bitte erkundigen Sie sich bei Ihrer Gruppe nach der richtigen
-           Webadresse für das Buchungssystem.</p>
-      </html></body>
-    <?php
-    exit;
-  }
-  
-
-  # kommt nur zurück, wenn eingeloggt oder Gast
-  openUserSession(['loginBehaviour' => $_GET['loginBehaviour'] ?? null]);
-  
-  
-  # es folgt die egentliche Webseite
   ?>
   
   <!doctype html>
@@ -651,8 +742,150 @@ if ( empty($_GET['ajax']) ) {
   <head>
     <meta name="viewport" content="initial-scale=1">
     <style>
+      /* The Modal (background) */
+      .modal {
+        display:  none;  /* Hidden by default */
+        position: fixed; /* Stay in place */
+        z-index:  1; /* Sit on top */
+        left:     0;
+        top:      0;
+        width:    100%; /* Full width */
+        height:   100%; /* Full height */
+        overflow: auto; /* Enable scroll if needed */
+        background-color: rgb(0,0,0); /* Fallback color */
+        background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+      }
+      
+      /* Modal Content/Box */
+      .modal-content {
+        display:          none;  /* Hidden by default */
+        /* background-color: #fefefe; */
+        background-color: #ffffff;
+        margin:           15% auto; /* 15% from the top and centered */
+        padding:          20px;
+        border:           1px solid #888;
+        width:  80%; /* Could be more or less, depending on screen size */
+      }
+
       ul li p { margin: 0 }
     </style>
+
+    <script>
+      function showErrorModal(msgHTML) {
+        showModalGeneral(msgHTML +
+          '<p><button type=button onClick="hideModal()">Mist!</button></p>');
+      } // function showErrorModal()
+
+      function showModalGeneral(innerHTML) {
+        document.getElementById("modalMessage").innerHTML = innerHTML;
+        // "initial" bewirkt hier nicht dasselbe wie "gar nicht gesetzt",
+        // also eine Anzeige des <DIV> als Block - ?!?
+        document.getElementById("modal-content-general").style.display
+                                                          = "block";
+        document.getElementById("myModal").style.display  = "block";
+      } // function showModalGeneral()
+
+      function hideModal() {
+        document.getElementById("myModal").style.display  = "none";
+        document.getElementById("modal-content-general").style.display = "none";
+        document.getElementById("modal-login-form").style.display = "none";
+        document.getElementById("modalMessage").innerHTML = "";
+      } // function hideModal()
+
+      function getDataFromAjaxResponse(oAjax) {
+        // endet mit true, wenn Response fertig und User-Session gültig
+        // und Programm somit sinnvoll fortgesetzt werden kann, sonst mit false
+
+        // uninteressante Zwischendurch-Aufrufe während der Requestabwicklung
+        // abfangen
+        if ( oAjax.readyState < 4 ) return false;
+
+        var responseContentType = oAjax.getResponseHeader("Content-Type");
+        var responseIsJSON      = responseContentType == "application/json";
+
+        if ( oAjax.status == 200 && responseIsJSON ) {
+          alert("alles klar; Response: " + oAjax.responseText);
+          return JSON.parse(oAjax.responseText);
+        }
+
+        else if ( oAjax.status == 401 && responseIsJSON ) {
+          // Login oder ggf. Gastwahl angefordert
+
+          // "initial" bewirkt hier nicht dasselbe wie "gar nicht gesetzt",
+          // also eine Anzeige des <DIV> als Block - ?!?
+          document.getElementById("modal-login-form").style.display = "block";
+          document.getElementById("myModal").style.display  = "block";
+          return false;
+        }
+
+        else if ( oAjax.status == 403 && responseIsJSON ) {
+          // Serverskript läuft, meldet aber ein hier nicht behebbares Problem;
+          // in CSS-Popup als HTML ausgeben
+          showErrorModal(JSON.parse(oAjax.responseText).errorHTML);
+          return false;
+        }
+
+        else {
+          // irgend sonst ein Fehler
+          showErrorModal("<p>Ajax-Fehler " + oAjax.status + ": " +
+                         oAjax.statusText + ", Content-Type: " +
+                         responseContentType + ", Response:</p>" +
+                         // wenn HTML, wäre dann ein iFrame machbar + eleganter?
+                         "<p>" + htmlEntities(oAjax.responseText) + "</p>");
+          return false;
+        }
+      } // function getDataFromAjaxResponse()
+
+      function htmlEntities(str) {
+        return String(str).replace(/&/g, '&amp;')
+                          .replace(/</g, '&lt;')
+                          .replace(/>/g, '&gt;')
+                          .replace(/"/g, '&quot;');
+      } // function htmlEntities()
+      
+      function loadData(loginBehaviour) {
+        var oAjax = new XMLHttpRequest();
+        oAjax.onreadystatechange = function() {
+            // nur weitermachen, wenn Daten erfolgreich geholt
+            var responseData = getDataFromAjaxResponse(this);
+            if ( responseData === false ) return;
+
+            alert('Response da: ' + responseData.applData.bla);
+
+            /*
+            if ( responseData.errorMsg !== undefined ) {
+              alert("PHP-Fehler: " + responseData.errorMsg);
+              return;
+            }
+            */
+
+            /*            
+            // Hinweis auf Synchronisierung ausblenden
+            // (bevor gleich ggf. Meldungen kommen)
+            document.getElementById("myModal").style.display = "none";
+
+            else {
+              // neuer Text geliefert -> in Textfeld kippen
+              document.getElementById("editBox").value = responseData.contents;
+            }
+            */
+          } // der onReadyStateChange-Handler
+
+        // Parameter für den Ajax-Aufruf zusammenstellen
+        // vgl. https://code-boxx.com/build-query-string-javascript/
+        var oQuery = new URLSearchParams({ ajax:           1,
+                                           loginBehaviour: loginBehaviour });
+        var ajaxUrl = "<?= $linkPrefix ?>";
+        ajaxUrl += (ajaxUrl.indexOf("?") >= 0 ? "&" : "?") + oQuery.toString();
+
+        //alert(ajaxUrl);
+        oAjax.open("GET", ajaxUrl, true);
+        oAjax.send();
+
+        // Reaktion auf die Response erfolgt im obigen
+        // onreadystatechange-Callback
+      } // function loadData()
+    </script>
   </head>
   <body>
     <p><b>
@@ -699,69 +932,42 @@ if ( empty($_GET['ajax']) ) {
     <?php } else { ?>
       <p><a href="<?= $linkPrefix ?>&sessionAction=logout">Abmelden</a></p>
     <?php } ?>
+
+    <h1>Ajax</h1>
+    <p>Daten holen:
+       <a href="#" onClick="loadData(0)">
+         als Gast erlaubt</a>,
+       <a href="#" onClick="loadData('loginRequired')">
+         nur als angemeldeter Nutzer erlaubt</a></p>
+
+    <div id="myModal" class="modal">
+      <!-- container for unspecific modal content -->
+      <div class="modal-content" id="modal-content-general">
+        <p id="modalMessage"/>
+      </div>
+      <!-- modal login form -->
+      <div class="modal-content" id="modal-login-form">
+        <form method=POST action="<?= $checkLoginUrl ?>">
+          <p>Anmelden an Gruppe <?= $userclub ?></p>
+          <p>Benutzer: <input type=text     name=authUser></p>
+          <p>Passwort: <input type=password name=authPasswd></p>
+          <p><input type=checkbox name=stayLoggedIn>&nbsp;angemeldet
+             bleiben (bitte nicht auf öffentlich zugänglichen
+             Rechnern)</p>
+          <input type=hidden name=sessionAction     value=loginData>
+          <input type=hidden name=loginSessionId
+                 value=<?= session_id() ?>>
+          <button type=submit>Los!</button>
+        </form>
+        <?php if ( $guestAllowed[$club] ) { ?>
+          <p>oder
+             <a href="<?= $linkPrefix ?>&sessionAction=actAsGuest">
+               als Gast weitermachen</a></p>
+        <?php } ?>
+      </div>
+    </div>
   </body>
   </html>
 
   <?php
 } # Webseite
-
-else
-{
-  #
-  # Ajax
-  #
-  $responseData['requestTime'] = date('c');
-  $responseCode = 200;          # Default
-  $responseMsg  = 'alles klar'; # Default
-
-  do { # 1x-Schleife zum einfachen Herausspringen bei Fehlern aller Art
-    # Gültigkeit der Gruppe prüfen
-    if ( ! empty($clubErrMsg) ) {
-      pushMessage(MESSAGE_TYPE_ERROR, $clubErrMsg);
-      $responseCode = 403; # Forbidden
-      $responseMsg  = 'invalid club/userclub';
-      break;
-    }
-
-    # Identität des Nutzers feststellen/-halten
-    $responseData['sessionData'] = [ 'club'     => $club,
-                                     'userclub' => $userclub ];
-    $sessionData = &$responseData['sessionData'];
-
-    if ( openUserSession(['loginBehaviour' => $_GET['loginBehaviour'] ?? null,
-                          'isAjaxRequest'  => true]) ) {
-      # Login gültig oder Gastzugang erlaubt
-      switch ( $loginStatus ) {
-        case LOGIN_STATUS_USER:
-          $sessionData['loginStatus'] = 'loggedIn'; break;
-        case LOGIN_STATUS_GUEST_WITH_SESSION:
-          $sessionData['loginStatus'] = 'guestWithSession'; break;
-        case LOGIN_STATUS_GUEST_WITHOUT_SESSION:
-          $sessionData['loginStatus'] = 'guestWithoutSession';
-      }
-      $sessionData['user'] = $user;
-    }
-    else {
-      $sessionData += [ 'loginStatus'    => 'loginRequired',
-                        'loginSessionId' => session_id() ];
-      $responseCode = 401; # Unauthorized
-      $responseMsg  = 'login required';
-      break;
-    }
-  } while (false); # 1x-Schleife zum einfachen Herausspringen bei Fehlern
-
-  # Nachrichten in JSON umschaufeln
-  foreach ( $messageList as $msg )
-    switch ( $msg['type'] ) {
-      case MESSAGE_TYPE_DEBUG:
-        # nichts tun, Nachricht wegfiltern
-        break;
-      default:
-        # Nachricht übernehmen
-        $responseData['messages'][] = $msg;
-    }
-
-  header("HTTP/1.0 $responseCode $responseMsg");
-  header('Content-Type: application/json');
-  echo json_encode($responseData);
-}

@@ -225,6 +225,13 @@ TD.CJ {border:0px; font-size: 27px}
     padding:    1px 2px;
   }
 
+  /* "normal" font for the date selector weekday name field */
+  .dropdownMenu form.dateSelectForm span {
+    font-size:    15px;
+    font-weight:  initial;
+    color:        initial;
+  }
+
   /* mobile dropdown menu in landscape view: 2-column */
   @media (orientation: landscape) {
     .dropdownMenu {

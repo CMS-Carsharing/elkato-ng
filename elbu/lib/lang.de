@@ -56,6 +56,8 @@ $lang['minutes_abbr']       = 'Min.';
 $lang['hours_abbr']         = 'Std.';
 $lang['days_abbr']          = 'Tg.';
 $lang['time_spec_invalid']  = 'Zeitangabe "&1" ung&uuml;ltig';
+# width (in CSS-em) of widest day name abbreviation, i.e. "Mo"
+$lang['dayname_abbrev_width'] = '2';
 
 # Used in trailer.inc.php
 $lang['viewday']            = 'Zeige Tag';
