@@ -2,7 +2,7 @@
 
 if ( ! isset($noss) ) {
   ?>
-    <LINK REL="stylesheet" href="mrbs.css" type="text/css">
+    <LINK REL="stylesheet" href="elbu.css" type="text/css">
   <?php
 
   # Windows's "Courier New" font is wider than Adobe's Courier, therefore:
