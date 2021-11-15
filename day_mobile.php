@@ -74,11 +74,11 @@ $td = date('d',$i);
 
 #Show Go to day before and after links
 echo "<table width=100%><tr><td align=left>" .
-     "<a href=$viewphp$club_url$area_url&year=$yy&month=$ym&day=$yd>" .
+     "<a href=calendar.php$club_url$area_url&year=$yy&month=$ym&day=$yd>" .
      "&lt;&lt; $lang[daybefore]</a></td>\n" .
-     "<td align=center><a href=$viewphp$club_url$area_url>" .
+     "<td align=center><a href=calendar.php$club_url$area_url>" .
      "$lang[gotothisday]</a></td>\n" .
-     "<td align=right><a href=$viewphp$club_url$area_url&year=$ty&" .
+     "<td align=right><a href=calendar.php$club_url$area_url&year=$ty&" .
      "month=$tm&day=$td>$lang[dayafter] &gt;&gt;</a></td></tr></table>";
 
 

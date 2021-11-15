@@ -4,13 +4,15 @@ require 'include.inc.php';
 
 
 function logout_form_html() {
-  global $url_args, $viewphp, $lang;
-  
-  echo "<p>
-	<form method=post
-	      action=\"logout.php$url_args&do_logout=1&viewphp=$viewphp\">
-	<input type=submit value=\"$lang[logout_now]\">
-	</form>\n";
+  global $url_args, $lang;
+
+  ?>
+    <p>
+    <form method=post
+          action=logout.php<?= $url_args ?>&do_logout=1">
+      <input type=submit value="<?= $lang['logout_now'] ?>">
+    </form>
+  <?php
 }
 
 

@@ -17,6 +17,9 @@
 # logs, backups, data exports, session data
 /elbu/var/*
 
+# files used for local testing only
+/*test*
+
 # track all template files everywhere
 !TEMPLATE*
 

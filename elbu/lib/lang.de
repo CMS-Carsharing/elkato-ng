@@ -35,6 +35,7 @@ $lang['mrbs']               = 'elkato-Buchung';
 $lang['goto']               = 'Gehe zu';
 $lang['help']               = 'Hilfe';
 $lang['search']             = 'Suche';
+$lang['search_go']          = 'Los';
 $lang['adv_search']       = 'Erweiterte Suche';
 $lang['logout']           = 'Abmelden';
 $lang['settings']         = 'Pers.&nbsp;Einstellungen';
@@ -55,6 +56,8 @@ $lang['minutes_abbr']       = 'Min.';
 $lang['hours_abbr']         = 'Std.';
 $lang['days_abbr']          = 'Tg.';
 $lang['time_spec_invalid']  = 'Zeitangabe "&1" ung&uuml;ltig';
+# width (in CSS-em) of widest day name abbreviation, i.e. "Mo"
+$lang['dayname_abbrev_width'] = '2';
 
 # Used in trailer.inc.php
 $lang['viewday']            = 'Zeige Tag';
@@ -114,32 +117,6 @@ $lang['norights']
 #$lang['stornoed']           = 'davon stornierte Eintr&auml;ge';
 #$lang['tolate']             = 'davon Eintr&auml;ge in der Vergangenheit';
 
-# Used in week_day.inc.php
-$lang['ext_access']         = 'Quernutzung';
-$lang['own_club']           = 'Eigener Verein';
-$lang['other_clubs']        = 'Andere Anbieter';
-$lang['areas']              = 'Bereiche';
-$lang['day_view']           = 'Tagessicht';
-$lang['week_view']          = 'Wochensicht (Text)';
-$lang['week_gr_view']       = 'Wochensicht (grafisch)';
-$lang['your_logo_here']   = 'Hier k&ouml;nnte Ihr<br>Vereinslogo prangen!';
-$lang['bookmsg_book']     = 'Buchung';
-$lang['bookmsg_for']      = ' f&uuml;r ';
-$lang['bookmsg_from']     = ' von ';
-$lang['bookmsg_to']       = ' bis ';
-$lang['bookmsg_del']      = 'gel&ouml;scht';
-$lang['chg_save_msg1']    = 'Korrigierte Buchung ';
-$lang['chg_save_msg2']
-  = ' gespeichert ' .
-    '(siehe <font color=brown>braunen Buchungseintrag</font> unten)';
-$lang['chg_save_msg3']
-  = '<br>Stornogeb&uuml;hr</a> f&uuml;r vorherige Buchung';
-$lang['save_msg1']        = 'Buchung ';
-$lang['save_msg2']        = $lang['chg_save_msg2'];
-$lang['bookmsg_canc']     = 'storniert';
-$lang['bookmsg_cancfee']  = 'Stornogeb&uuml;hr';
-
-
 # used in zemtu.inc.php
 $lang['curl_error']       = 'cURL-Fehler &1: &2';
 $lang['http_error']       = 'HTTP-Fehler &1: &2';
@@ -148,21 +125,51 @@ $lang['response_no_token'] = 'Konnte Token nicht aus HTTP-Response extrahieren';
 
 
 switch ( basename($_SERVER['PHP_SELF']) ) {
-  case 'day.php':
+  case 'calendar.php':
+    $lang['ext_access']         = 'Quernutzung';
+    $lang['own_club']           = 'Eigener Verein';
+    $lang['other_clubs']        = 'Andere Anbieter';
+    $lang['areas']              = 'Bereiche';
+    $lang['experim_views']      = 'Experimentelle Sichten';
+    $lang['legacy_views']       = 'Alte Sichten';
+    $lang['viewtype']           = 'Darstellung';
+    $lang['viewtype_text']      = 'Text';
+    $lang['viewtype_images']    = 'K&auml;stchen als Einzelbilder';
+    $lang['viewtype_imgBar']    = 'K&auml;stchen als 1 Bild + Balken';
+    $lang['viewtype_imgBox']    = 'K&auml;stchen als 1 Bild + K&auml;sten';
+    $lang['viewtype_svgBar']    = 'Grafisch; Buchungen als Balken';
+    $lang['viewtype_svgBox']    = 'Grafisch; Buchungen als K&auml;sten';
+    $lang['viewtype_ruler']     = 'Lineal';
+    $lang['viewtype_legacyDay'] = 'Tagessicht';
+    $lang['viewtype_legacyWeekText'] = 'Wochensicht (Text)';
+    $lang['viewtype_legacyWeekGr']   = 'Wochensicht (grafisch)';
+    $lang['your_logo_here']   = 'Hier k&ouml;nnte Ihr<br>Vereinslogo prangen!';
+    $lang['bookmsg_book']     = 'Buchung';
+    $lang['bookmsg_for']      = ' f&uuml;r ';
+    $lang['bookmsg_from']     = ' von ';
+    $lang['bookmsg_to']       = ' bis ';
+    $lang['bookmsg_del']      = 'gel&ouml;scht';
+    $lang['chg_save_msg1']    = 'Korrigierte Buchung ';
+    $lang['chg_save_msg2']
+      = ' gespeichert ' .
+        '(siehe <font color=brown>braunen Buchungseintrag</font> unten)';
+    $lang['chg_save_msg3']
+      = '<br>Stornogeb&uuml;hr</a> f&uuml;r vorherige Buchung';
+    $lang['save_msg1']        = 'Buchung ';
+    $lang['save_msg2']        = $lang['chg_save_msg2'];
+    $lang['bookmsg_canc']     = 'storniert';
+    $lang['bookmsg_cancfee']  = 'Stornogeb&uuml;hr';
     $lang['time']               = 'Zeit';
     $lang['daybefore']          = 'Einen Tag zur&uuml;ck';
     $lang['dayafter']           = 'Einen Tag vor';
     $lang['gototoday']          = 'Heute';
-    $lang['no_rooms_defined']
-      = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
-    break;
-
-  case 'week.php':
-  case 'week_gr.php':
-  case 'week_mob.php':
     $lang['weekbefore']         = 'Eine Woche zur&uuml;ck';
     $lang['weekafter']          = 'Eine Woche vor';
-    $lang['gotothisweek']       = 'Diese Woche';
+    $lang['weekbeforeshort']    = 'Zur&uuml;ck';
+    $lang['weekaftershort']     = 'Vor';
+    $lang['gotothisweek']       =
+    $lang['gotothisweekshort']  = 'Diese Woche';
+    $lang['today']              = 'heute';
     $lang['no_rooms_defined']
       = 'An diesem Standort steht <em>noch</em> kein Fahrzeug';
     $lang['free_msg']           = 'Noch frei! Klicken, um Buchung ' .
@@ -259,6 +266,11 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'Anfangszeit (&1) liegt sp&auml;ter als Endezeit (&2).';
     $lang['duration_exceeds_limit']
       = 'Buchungsdauer (&1) &uuml;berschreitet Buchungsdauerbegrenzung (&2).';
+    $lang['timestamp_in_dst_end_hour']
+      = '&1 darf nicht in der letzten Stunde der Sommerzeit liegen.';
+    $lang['start_time']           = 'Buchungs-Startzeit';
+    $lang['end_time']             = 'Buchungs-Endezeit';
+    $lang['charge_end_time']      = 'E-Ladezeit-Ende';
     $lang['booking_past_compl']
       = 'Buchung liegt vollst&auml;ndig in der Vergangenheit!';
     $lang['booking_past_part']

@@ -54,7 +54,8 @@ function showBooking($b, $show_creation_data = FALSE) {
       <tr><td>
 	<table>
 	  <tr><td colspan=4>
-		<h4><?= $lang['cancel_fee_info_header'] ?>:</h4></td></tr>
+		<h4 style="margin-top: 0">
+                  <?= $lang['cancel_fee_info_header'] ?>:</h4></td></tr>
 	  <tr><td><b><?= $lang['cancel_fee_info_from_hd'] ?></b></td>
 	      <td><b><?= $lang['cancel_fee_info_to_hd'] ?></b></td>
 	      <td><b><?= $lang['cancel_fee_info_status_hd'] ?>&nbsp;&nbsp;

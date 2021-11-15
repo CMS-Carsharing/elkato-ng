@@ -16,11 +16,11 @@ function send_http_header($add_header, $disable_caching = 1)
 
 function print_header($optionalArgs = [])
 {
-  global $lang, $club_name, $club_home, $search_str, $club, $url_args,
-	 $club_input, $area_input, $std_input, $user,
-	 $viewphp, $day, $month, $year, $area,
+  global $gl, $lang, $club_name, $club_home, $search_str, $club, $userclub,
+         $url_args, $club_input, $area_input, $std_input, $user,
+	 $day, $month, $year, $area, $extAccess,
 	 $production_status, $production_msg_color, $production_msg_text,
-	 $info_link, $info_tstmp, $news_seen,
+	 $info_link, $info_tstmp, $news_seen, $htmlEntit,
 	 $SCRIPT_NAME, $systemInfo;
 
   # process optional arguments
@@ -51,140 +51,264 @@ function print_header($optionalArgs = [])
     $styles .=
       "\nbody { background-image: url(img/$systemInfo->backgroundImg); }";
 ?>
+<!DOCTYPE HTML>
 <HTML>
- <HEAD>
-   <?php  require 'style.inc.php';  ?>
-   <TITLE><?= $club_name .
-	      ( empty($systemInfo->pageHeaderLabel)
-		  ? ''
-		  : " $systemInfo->pageHeaderLabel" ) ?></TITLE>
-   <?php if ( $javascript ) { ?>
-     <script type="text/javascript"><!--
-       <?= $javascript ?>
-     //--></script>
-   <?php } ?>
-   <?php if ( $styles ) { ?>
-     <style type="text/css"><!--
-       <?= $styles ?>
-     //--></style>
-   <?php } ?>
- </HEAD>
- 
- <BODY>
-   <TABLE WIDTH="100%">
-    <TR>
-      <TD BGCOLOR="#5B69A6">
-       <TABLE WIDTH="100%" BORDER=0>
-        <TR>
-         <TD CLASS=banner rowspan=2>
-          <span style="font-size:14pt; font-weight:bold"
-	  ><?= $club_home ? "<a href=\"$club_home\">$club_name</a>"
-			  : $club_name ?><BR>
-	    <?php
-	      if ( $info_link )
-		if ( $infohighlight &&
-		     $news_seen < getParam('info_timestamp', 0) ) {
-		  # mark info link as "new"
-		  ?>
-		    <A HREF="info_link.php<?= $url_args ?>" style="color: red"
-		      ><img src="img/new_info.gif" alt="NEW">
-		       Infoseite
-		       <img src="img/new_info.gif" alt="NEW"></A>
-		  <?php
-		} else {
-		  ?>
-		    <A HREF="<?= $info_link ?>">Infoseite</A>
-		  <?php
-		}
-	      else
-		echo $lang['mrbs'];
-	    ?>
-          </span>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE colspan=2>
-          <FORM ACTION="<?= $viewphp ?>" METHOD=GET style="margin-bottom:0pt">
-           <FONT SIZE=2>
-	    <?= $club_input . $area_input ?>
-	    <?php genDateSelector('', $day, $month, $year); ?>
-	    <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
-           </FONT>
-          </FORM>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <A HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <FORM METHOD=GET ACTION="search.php" style="margin-bottom:0pt">
-	   <?= $std_input ?>
-           <?= $lang['search'] ?>: 
-           <INPUT TYPE=TEXT NAME=search_str VALUE="<?= $search_str ?>" SIZE=10>
-          </FORM>
-         </TD>
-        </TR>
-	<TR>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-	  <?php
-	    if ( basename($SCRIPT_NAME) != 'logout.php' ) {
-	      ?>
-		<A HREF="logout.php<?= $url_args ?>&do_logout=0"><!--
-		  --><?= $lang['logout'] ?></A>
-	      <?php
-	    }
-	  ?>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <A HREF="admin_index.php<?= $url_args ?>"
-	    ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
-		   ? 'admin' : 'settings']?></A>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-          <A HREF="search.php<?= $url_args ?>&sel_owner=<?= $user ?>&sel_room=all&s_from=0&s_to=0&e_from_day=<?= date('d') ?>&e_from_month=<?= date('m') ?>&e_from_year=<?= date('Y') ?>&e_from=1&e_to=0&search_descr=&active=on&sel_booker=all&d_from=0&d_to=0&order1=name&order2=start_time&order3=room_name"><?= $lang['mybookings'] ?></A>
-         </TD>
-         <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
-	  <A HREF="advanced_search.php<?= $url_args ?>"><!--
-	    --><?= $lang['adv_search'] ?></A>
-	 </TD>
-	</TR>
+  <HEAD>
+    <TITLE><?= $club_name .
+               ( empty($systemInfo->pageHeaderLabel)
+                   ? ''
+                   : " $systemInfo->pageHeaderLabel" ) ?></TITLE>
+    <script src="elbu.js"></script>
+    <script>var guiLanguage = '<?= $gl->lang_set['tag'] ?>'</script>
+    <?php  require 'style.inc.php';  ?>
+    <?php if ( $javascript ) { ?>
+      <script type="text/javascript"><!--
+        <?= $javascript ?>
+      //--></script>
+    <?php } ?>
+    <?php if ( $styles ) { ?>
+      <style type="text/css"><!--
+        <?= $styles ?>
+      //--></style>
+    <?php } ?>
+  </HEAD>
 
-	<?php
-	  # additional status information to be displayed in the header bar
-	  if ( ! empty($systemInfo->pageHeaderLabel) ) {
-	    ?>
-	      <TR>
-		<TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>
-		  <font color=#ff8000 size=4><b>
-		    <?= $systemInfo->pageHeaderLabel ?>
-		  </b></font>
-		</TD>
-	      </TR>
-	    <?php
-	  }
+  <BODY>
+    <?php
+      # this DIV enables the vertical flex layout of the whole page
+      # (active only in mobile-friendly calendar view) and is closed in
+      # trailer.inc.php
+    ?>
+    <div id="wholePage">
+      <!-- flex layout container for the desktop page header -->
+      <div class=mobileHidden>
+        <TABLE style="width:            100%;
+                      border:           1px solid #5B69A6;
+                      background-color: #5B69A6;
+                      border-spacing:   2px">
+          <TR>
+            <TD CLASS=banner rowspan=2>
+              <span style="font-size:14pt; font-weight:bold"
+              ><?= $club_home ? "<a href=\"$club_home\">$club_name</a>"
+                              : $club_name ?><BR>
+                <?php
+                  if ( $info_link )
+                    if ( $infohighlight &&
+                         $news_seen < getParam('info_timestamp', 0) ) {
+                      # mark info link as "new"
+                      ?>
+                        <A HREF="info_link.php<?= $url_args ?>" style="color: red"
+                          ><img src="img/new_info.gif" alt="NEW">
+                           Infoseite
+                           <img src="img/new_info.gif" alt="NEW"></A>
+                      <?php
+                    } else {
+                      ?>
+                        <A HREF="<?= $info_link ?>">Infoseite</A>
+                      <?php
+                    }
+                  else
+                    echo $lang['mrbs'];
+                ?>
+              </span>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE colspan=2>
+              <FORM ACTION="calendar.php" style="margin-bottom:0pt">
+                <FONT SIZE=2>
+                  <?= $club_input . $area_input ?>
+                  <?php genDateSelector('', $day, $month, $year); ?>
+                  <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
+                </FONT>
+              </FORM>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <FORM ACTION="search.php" style="margin-bottom:0pt">
+                <?= $std_input ?>
+                <?= $lang['search'] ?>: 
+                <INPUT TYPE=TEXT NAME=search_str
+                       VALUE="<?= $search_str ?>" SIZE=10>
+              </FORM>
+            </TD>
+          </TR>
+          <TR>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <?php
+                if ( basename($SCRIPT_NAME) != 'logout.php' ) {
+                  ?>
+                    <A HREF="logout.php<?= $url_args ?>&do_logout=0"><!--
+                      --><?= $lang['logout'] ?></A>
+                  <?php
+                }
+              ?>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="admin_index.php<?= $url_args ?>"
+                ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                       ? 'admin' : 'settings']?></A>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="search.php<?= $url_args ?>&sel_owner=<?= $user ?>&sel_room=all&s_from=0&s_to=0&e_from_day=<?= date('d') ?>&e_from_month=<?= date('m') ?>&e_from_year=<?= date('Y') ?>&e_from=1&e_to=0&search_descr=&active=on&sel_booker=all&d_from=0&d_to=0&order1=name&order2=start_time&order3=room_name"><?= $lang['mybookings'] ?></A>
+            </TD>
+            <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
+              <A HREF="advanced_search.php<?= $url_args ?>"><!--
+                --><?= $lang['adv_search'] ?></A>
+            </TD>
+          </TR>
+  
+          <?php
+            # additional status information to be displayed in the header
+            # bar
+            if ( ! empty($systemInfo->pageHeaderLabel) ) {
+              ?>
+                <TR>
+                  <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>
+                    <font color=#ff8000 size=4><b>
+                      <?= $systemInfo->pageHeaderLabel ?>
+                    </b></font>
+                  </TD>
+                </TR>
+              <?php
+            }
+  
+            if ( $production_status ) {
+              echo "<TR>
+                    <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER
+                        colspan=5>\n";
+              switch ( $production_status ) {
+                case 1:
+                  echo '<font color=#ff0000 size=4><b>' .
+                       $lang['test_phase'] . '</b></font>';
+                  break;
+                case 2:
+                  echo '<font color=#008000 size=4><b>' .
+                       $lang['prod_phase_1'] . '</b></font>';
+                  break;
+                default:
+                  echo "<font color=\"$production_msg_color\" size=4><b>" .
+                       $production_msg_text . '</b></font>';
+                  break;
+              }
+              echo "</TD></TR>\n";
+            }
+          ?>
+       
+        </TABLE>
+      </div><!-- end of desktop page header -->
 
-	  if ( $production_status ) {
-	    echo "<TR>
-		  <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER colspan=5>\n";
-	    switch ( $production_status ) {
-	      case 1:
-		echo '<font color=#ff0000 size=4><b>' .
-		     $lang['test_phase'] . '</b></font>';
-		break;
-	      case 2:
-		echo '<font color=#008000 size=4><b>' .
-		     $lang['prod_phase_1'] . '</b></font>';
-		break;
-	      default:
-		echo "<font color=\"$production_msg_color\" size=4><b>" .
-		     $production_msg_text . '</b></font>';
-		break;
-	    }
-	    echo "</TD></TR>\n";
-	  }
-	?>
-	
-       </TABLE>
-      </TR>
-     </TD>
-    </TABLE>
+      <!-- flex layout container for the mobile page header -->
+      <div class="mobilePageHead mobileOnly">
+        <!-- invisible left-side dropdown menu button spacer -->
+        <div style="width: 24px"></div>
+        <div style="flex-grow: 1; text-align: center"><?= $club_name ?></div>
+        <div class=dropdownMenuButton>
+          <!-- the dropdown menu button -->
+          <div style="font-size: 1.7rem; line-height: 1.2"
+               onClick="openDropdownMenu('mainMenu')">
+            <!-- burger-menu-like Unicode chars U-2630 and U-2261 either
+                 look ugly or cannot be displayed on older Android devices;
+                 workaround: an SVG image -->
+            <svg width=24 height=19
+                 style="/* border: 1px solid green; */
+                        vertical-align: 0%;">
+              <defs>
+                <line id="burgerLine" x1="2" x2="22"
+                      style="stroke:         #5B69A6;
+                             stroke-width:   3px;
+                             stroke-linecap: round;"/>
+              </defs>
+              <use y="01.5" xlink:href="#burgerLine" />
+              <use y="09.5" xlink:href="#burgerLine" />
+              <use y="17.5" xlink:href="#burgerLine" />
+            </svg>
+          </div>
+          <!-- wrapper for menu and page-covering curtain -->
+          <div id=mainMenuWrapper>
+            <!-- a "curtain" covering the page underneath the open header menu -->
+            <div class=dropdownMenuCurtain
+                 onClick="closeDropdownMenu('mainMenu')"></div>
+            <!-- the dropdown menu -->
+            <div class=dropdownMenu>
+              <FORM class=dateSelectForm
+                    onSubmit="closeDropdownMenu('mainMenu')"
+                    ACTION="calendar.php" METHOD=GET>
+                <?= "$club_input$area_input" ?>
+                <?php genDateSelector('', $day, $month, $year,
+                                      ['daynameAltPrefix' =>
+                                       'mobHeadDateSel']); ?>
+                <INPUT TYPE=SUBMIT VALUE="<?= $lang['goto'] ?>">
+              </FORM>
+              <?php
+                # calendar-related menu items only in calendar views
+                if ( function_exists('genCalendarSelections') )
+                  genCalendarSelections();
+              ?>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="search.php<?= $url_args ?>&sel_owner=<?= $user ?>&sel_room=all&s_from=0&s_to=0&e_from_day=<?= date('d') ?>&e_from_month=<?= date('m') ?>&e_from_year=<?= date('Y') ?>&e_from=1&e_to=0&search_descr=&active=on&sel_booker=all&d_from=0&d_to=0&order1=name&order2=start_time&order3=room_name"><?= $lang['mybookings'] ?></A>
+              </p>
+              <FORM onSubmit="closeDropdownMenu('mainMenu')"
+                    METHOD=GET ACTION="search.php"
+                    style="display:        flex;
+                           flex-direction: row;
+                           align-items:    center">
+                <?= $std_input ?>
+                <INPUT TYPE=TEXT size=1 NAME=search_str VALUE="<?= $search_str ?>"
+                       placeholder=<?= $lang['search'] ?>
+                       style="flex-grow: 1; flex-shrink: 1;
+                              overflow: hidden">
+                <span>&nbsp;</span>
+                <INPUT TYPE=SUBMIT VALUE="<?= $lang['search_go'] ?>">
+              </FORM>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="advanced_search.php<?= $url_args ?>"><!--
+                   --><?= $lang['adv_search'] ?></A>
+              </p>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="admin_index.php<?= $url_args ?>"
+                 ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                        ? 'admin' : 'settings']?></A>
+              </p>
+              <p>
+                <A onClick="closeDropdownMenu('mainMenu')"
+                   HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
+              </p>
+              <?php
+                if ( basename($SCRIPT_NAME) != 'logout.php' ) {
+                  ?>
+                    <p>
+                      <A onClick="closeDropdownMenu('mainMenu')"
+                         HREF="logout.php<?= $url_args ?>&do_logout=0"><!--
+                        --><?= $lang['logout'] ?></A>
+                    </p>
+                  <?php
+                }
+              ?>
+            </div>
+          </div>
+        </div>
+      </div><!-- end of mobile page header -->
+      
+      <?php
+        if ( ! $gl->isScrollingWeekView ) {
+          # container for page "body", i.e. contents without header
+          # - needed for mobile-oriented layout with sticky page header
+          #   as to keep header in-place when scrolling the page horizontally
+          # - drawback if viewed in desktop browser: horizontal scrollbar
+          #   is directly beneath the page contents, not (as expected) at the
+          #   bottom of the browser window
+          # - serves as intermediate solution until really mobile-oriented
+          #   variants exist for all pages
+          # - is closed in trailer.inc.php
+          ?>
+            <div id="pageBody"><!-- page body -->
+          <?php
+        }
+      ?>
 <?php
 } # function print_header
 
@@ -219,7 +343,7 @@ function printError($arg) {
   }
   
   # output "back to previous page"
-  echo "<p><a href=\"$gl->viewphp$gl->url_args\">" .
+  echo "<p><a href=\"calendar.php$gl->url_args\">" .
        "{$gl->lang['returncal']}</a></p>";
 
   # finish page and processing
@@ -274,19 +398,38 @@ function load_user_preferences () {
 */
 
 function load_user_preferences() {
-  global $club, $userclub, $user, $viewphp, $news_seen, $auth;
+  global $gl, $club, $userclub, $user, $news_seen, $auth;
 
   logmsg(ent, 2, '--> load_user_preferences()');
   
+  # load previously used view type
+  # (the opposite is done in setCurrentViewtype() in week_day.inc.php)
   $res = db_query("SELECT * FROM `user`
 		    WHERE club = '$userclub'
 		      AND id = '" . addslashes($user) . "'");
   if ( $row = $res->fetch_assoc() ) {
     switch ( $row['viewtype'] ) {
-      case 0:  $viewphp =  'day.php';      break;
-      case 1:  $viewphp =  'week.php';     break;
-      case 2:  $viewphp =  'week_gr.php';  break;
-      default: $viewphp =  'day.php';
+      # These are the legacy view codes which indicate that the user
+      # is visiting the "new" calendar the first time. The user shall
+      # now be presented the new standard view; therefore, these values
+      # are mapped to the default value below.
+      #case 0:  $gl->viewType = 'legacyDay';      break;
+      #case 1:  $gl->viewType = 'legacyWeekText'; break;
+      #case 2:  $gl->viewType = 'legacyWeekGr';   break;
+      # the new, mobile-friendly view types
+      case  3:  $gl->viewType = 'text';    break;
+      case  4:  $gl->viewType = 'images';  break;
+      case  5:  $gl->viewType = 'imgBar';  break;
+      case  6:  $gl->viewType = 'imgBox';  break;
+      case  7:  $gl->viewType = 'svgBar';  break;
+      case  8:  $gl->viewType = 'svgBox';  break;
+      case  9:  $gl->viewType = 'ruler';   break;
+      # These are the new codes for the legacy view types which can be
+      # stored as preference on explicit request by the user.
+      case 10:  $gl->viewType = 'legacyDay';      break;
+      case 11:  $gl->viewType = 'legacyWeekText'; break;
+      case 12:  $gl->viewType = 'legacyWeekGr';   break;
+      default:  $gl->viewType = 'ruler';
     }
     $news_seen = $row['info_seen'];
   }
@@ -618,6 +761,60 @@ function timeString($t, $format = 0)
 	  return strftime ('%a', $t);
       }
       break;
+    case 10:
+      # format for day header in mobile-friendly week view table (see also 4);
+      # target: as short as possible as to make the header column as narrow
+      # as possible
+      static $cachedYear, $formatString;
+
+      # The year number shall be omitted for the current year. Date formatting
+      # therefore depends on the given year and the GUI language. Since the
+      # language never changes during script execution and the year changes
+      # only rarely, we cache the given year and recompile the date format
+      # only when the year has changed since the previous call.
+      $givenYear = date('Y', $t);
+      if ( ! isset($cachedYear) || $cachedYear != $givenYear ) {
+        $cachedYear = $givenYear; # cache year for subsequent call
+
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $formatString = 'j.n.'; # <day>.<month>. w/o leading zeroes
+            break;
+          default:
+            # various resources suggest that there is no worldwide-used,
+            # consistent English date writing format; therefore we arbitrarily
+            # choose one that is at least mathematically logical: [Y/]m/d
+            $formatString = 'n/j'; # <month>/<day> w/o leading zeroes
+        }
+  
+        if ( $givenYear != date('Y') )
+          # different year than now -> display year number
+          switch ( $lang_set['tag'] ) {
+            case 'de':
+              $formatString .= 'y'; break;
+            default:
+              $formatString  = "y/$formatString";
+          }
+      }
+
+      return # two-letter day name abbreviations for all languages
+             substr(strftime('%a', $t), 0, 2) . '&nbsp;' .
+             # use date() instead of strftime() for date formatting
+             # because the latter does not reliably support omitting
+             # the leading zeroes of the day and month numbers
+             date($formatString, $t);
+      break;
+
+    case 11:
+      # date with non-abbreviated weekday and month name (for day view header)
+      switch ( $lang_set['tag'] ) {
+	case 'de':
+	  return strftime('%A, %e. %B %Y', $t);
+	  break;
+	default:
+	  return strftime('%A, %B %e, %Y', $t);
+      }
+      break;
   }
 }
 
@@ -744,19 +941,52 @@ function langMsg($key, ...$replacements) {
 #}
 
 
-function genDateSelector($prefix, $day, $month, $year)
+function genDateSelector($prefix, $day, $month, $year, $optionalArgs = [])
 {
+  global $gl, $lang;
+
+  # process optional arguments
+  # (as of PHP 8, this should be replaced by real named arguments)
+  #
+  # set defaults
+  $optionalArgs += [
+    'daynameAltPrefix' => null
+  ];  
+  extract($optionalArgs, EXTR_REFS); # unwrap into local variables
+
+  # if multiple date selectors with the same name prefix exist
+  # (for the time being, the only such doublet is the date navigation form
+  # in the desktop als well as in the mobile page header), the element IDs
+  # of the weekday name displays must be made unique; for this, an alternative
+  # prefix may be given as argument here
+  $daynameFieldIdPrefix = $daynameAltPrefix ?? $prefix;
+
   if ( $day   == 0 ) $day   = date('d');
   if ( $month == 0 ) $month = date('m');
   if ( $year  == 0 ) $year  = date('Y');
+
+  # prepend a field for the weekday name which is updated automatically
+  # whenever the date choice is changed; it is initially empty (and therefore
+  # invisible) and remains thus if Javascript is deactivated
+  echo "<span id=dateSelDayname$daynameFieldIdPrefix " .
+             'style="display: inline-block; ' .
+                    # enforce fixed width for the dayname field so
+                    # differently wide values do not make lists of date
+                    # selectors ragged-right;
+                    # accommodate for the unevenly wide day name
+                    # abbreviations in the supported GUI languages
+                    # (especially since the English ones have 3 letters)
+                    "width: $lang[dayname_abbrev_width]em\"></span>";
   
-  echo "<SELECT NAME=\"${prefix}day\">\n";
+  echo "<SELECT NAME=\"${prefix}day\"" .
+       "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   for ( $i = 1; $i <= 31; $i++ )
     echo '<OPTION' . ($i == $day ? ' SELECTED' : '') . ">$i\n";
   
   echo '</SELECT>';
-  echo "<SELECT NAME=\"${prefix}month\">\n";
+  echo "<SELECT NAME=\"${prefix}month\"" .
+       "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   for ( $i = 1; $i <= 12; $i++ )
   {
@@ -766,7 +996,8 @@ function genDateSelector($prefix, $day, $month, $year)
   }
   
   echo '</SELECT>';
-  echo "<SELECT NAME=\"${prefix}year\">\n";
+  echo "<SELECT NAME=\"${prefix}year\" " .
+       "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   #$min = min($year, date('Y')) - 1;
   #$max = max($year, date('Y')) + 3;
@@ -787,6 +1018,7 @@ function genDateSelector($prefix, $day, $month, $year)
     print '<OPTION' . ($i == $year ? ' SELECTED' : '') . ">$i\n";
   
   echo '</SELECT>';
+  ?><script>setDateSelDayname('<?= $daynameFieldIdPrefix ?>')</script><?php
 }
 
 
@@ -1107,11 +1339,8 @@ function check_arg($name, $regexp = FALSE, $default_value = NULL)
 {
   if ( ! isset($_REQUEST[$name]) ) return $default_value;
 
-  # use stripslashes if magic quotes are active
   # trim surrounding whitespace
-  $value = trim( get_magic_quotes_gpc()
-		 ? stripslashes($_REQUEST[$name])
-		 :              $_REQUEST[$name] );
+  $value = trim($_REQUEST[$name]);
 
   if ( ! $regexp || preg_match($regexp, $value) )
     return $value;

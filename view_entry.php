@@ -96,7 +96,7 @@ if ( ! $b['storno'] )
 		   "<?= $lang['returnprev'] ?></a>")
   //--></script>
 <noscript>
-  <a href="<?= "$gl->viewphp$gl->url_args" ?>"
+  <a href="<?= "calendar.php$gl->url_args" ?>"
     ><?= $lang['returnprev'] ?></a>
 </noscript>
 <?php require 'trailer.inc.php'; ?>

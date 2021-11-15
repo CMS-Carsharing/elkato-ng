@@ -43,9 +43,9 @@ class Calendar
     }
     
    function getDateLink($day, $month, $year) {
-      global $club_url, $area_url, $viewphp;
+      global $club_url, $area_url;
       
-      return "$viewphp$club_url$area_url&year=$year&month=$month&day=$day";
+      return "calendar.php$club_url$area_url&year=$year&month=$month&day=$day";
    }
     
 

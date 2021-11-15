@@ -253,7 +253,7 @@ if ( ($total = check_arg('total', '/^\d+$/')) == NULL )
 
 if ( $total == 0 )
 {
-  echo '<B>' . $lang['nothing_found'] . "</B>\n";
+  echo "<span style=\"font-weight: bold\">$lang[nothing_found]</span>\n";
   require 'trailer.inc.php';
   echo '</BODY></HTML>';
   exit;
@@ -278,10 +278,12 @@ $has_next = $search_pos < $total - $search['count'];
 
 if ( $has_prev || $has_next )
 {
-  echo '<B>' . langMsg('records_shown',
-                       $search_pos + 1,
-                       $search_pos + $result->num_rows,
-                       $total) . '<BR>';
+  echo '<span style="font-weight: bold">' .
+       langMsg('records_shown',
+               $search_pos + 1,
+               $search_pos + $result->num_rows,
+               $total) .
+       "</span><BR>\n";
   
   # display a "Previous" button if necessary
   if ( $has_prev )
@@ -291,7 +293,7 @@ if ( $has_prev || $has_next )
     echo "&total=$total\">";
   }
   
-  echo '<B>' . $lang['previous'] . '</B>';
+  echo "<span style=\"font-weight: bold\">$lang[previous]</span>";
   
   if ( $has_prev ) echo "</A>";
   
@@ -306,7 +308,7 @@ if ( $has_prev || $has_next )
     echo "&total=$total\">";
   }
   
-  echo '<B>'. $lang['next'] .'</B>';
+  echo "<span style=\"font-weight: bold\">$lang[next]</span>";
   
   if ( $has_next )
     echo '</A>';

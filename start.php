@@ -8,7 +8,7 @@ getAuthorised();
 
 # start calendar without specific date for the sake of easier bookmarking,
 # but respect area if given
-$loc_string = "$viewphp$club_url" . ( isset($area) ? "&area=$area" : '' );
+$loc_string = "calendar.php$club_url" . ( isset($area) ? "&area=$area" : '' );
 
 header("Location: $loc_string");
 

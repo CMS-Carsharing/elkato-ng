@@ -29,6 +29,7 @@ $lang['mrbs']               = 'elkato-Buchung';
 $lang['goto']               = 'Goto';
 $lang['help']                 = 'Help';
 $lang['search']               = 'Search';
+$lang['search_go']            = 'Go';
 $lang['logout']             = 'Logout';
 $lang['settings']           = 'Personal settings';
 $lang['admin']              = 'Administration';
@@ -49,6 +50,8 @@ $lang['minutes_abbr']       = 'm';
 $lang['hours_abbr']         = 'h';
 $lang['days_abbr']          = 'd';
 $lang['time_spec_invalid']  = 'Time specification "&1" invalid';
+# width (in CSS-em) of widest day name abbreviation, i.e. "Wed"
+$lang['dayname_abbrev_width'] = '2.8';
 
 # Used in trailer.inc.php
 $lang['viewday']            = 'View day';
@@ -107,31 +110,6 @@ $lang['norights']
 #$lang['stornoed']           = 'stornoed entries';
 #$lang['tolate']             = 'backlog entries';
 
-# Used in week_day.inc.php
-$lang['ext_access']         = 'External access';
-$lang['own_club']           = 'Own club';
-$lang['other_clubs']        = 'Other providers';
-$lang['areas']              = 'Areas';
-$lang['day_view']           = 'Day view';
-$lang['week_view']          = 'Week view (text)';
-$lang['week_gr_view']       = 'Week view (graphic)';
-$lang['your_logo_here']     = 'Your club logo could be shown here!';
-$lang['bookmsg_book']       = 'Booking';
-$lang['bookmsg_for']        = ' for ';
-$lang['bookmsg_from']       = ' from ';
-$lang['bookmsg_to']         = ' to ';
-$lang['bookmsg_del']        = 'deleted';
-$lang['chg_save_msg1']      = 'Changed booking ';
-$lang['chg_save_msg2']
-  = ' saved ' .
-    '(see <font color=brown>brown booking entry</font> below)';
-$lang['chg_save_msg3']      = 'cancellation fee</a> for old booking';
-$lang['save_msg1']          = 'Booking ';
-$lang['save_msg2']          = $lang['chg_save_msg2'];
-$lang['bookmsg_canc']       = 'cancelled';
-$lang['bookmsg_cancfee']    = 'cancellation fee';
-
-
 # used in zemtu.inc.php
 $lang['curl_error']         = 'cURL error &1: &2';
 $lang['http_error']         = 'HTTP error &1: &2';
@@ -140,23 +118,52 @@ $lang['response_no_token']  = 'Could not extract token from HTTP response';
 
 
 switch ( basename($_SERVER['PHP_SELF']) ) {
-  case 'day.php':
+  case 'calendar.php':
+    $lang['ext_access']         = 'External access';
+    $lang['own_club']           = 'Own club';
+    $lang['other_clubs']        = 'Other providers';
+    $lang['areas']              = 'Areas';
+    $lang['experim_views']      = 'Experimental views';
+    $lang['legacy_views']       = 'Legacy views';
+    $lang['viewtype']             = 'View type';
+    $lang['viewtype_text']        = 'Text';
+    $lang['viewtype_images']      = 'Boxes as separate images';
+    $lang['viewtype_imgBar']      = 'Boxes as single image + booking bars';
+    $lang['viewtype_imgBox']      = 'Boxes as single image + booking boxes';
+    $lang['viewtype_svgBar']      = 'Graphic; bookings as bars';
+    $lang['viewtype_svgBox']      = 'Graphic; bookings as boxes';
+    $lang['viewtype_ruler']       = 'Ruler';
+    $lang['viewtype_legacyDay'] = 'Day view';
+    $lang['viewtype_legacyWeekText'] = 'Week view (text)';
+    $lang['viewtype_legacyWeekGr']   = 'Week view (graphic)';
+    $lang['your_logo_here']     = 'Your club logo could be shown here!';
+    $lang['bookmsg_book']       = 'Booking';
+    $lang['bookmsg_for']        = ' for ';
+    $lang['bookmsg_from']       = ' from ';
+    $lang['bookmsg_to']         = ' to ';
+    $lang['bookmsg_del']        = 'deleted';
+    $lang['chg_save_msg1']      = 'Changed booking ';
+    $lang['chg_save_msg2']
+      = ' saved ' .
+        '(see <font color=brown>brown booking entry</font> below)';
+    $lang['chg_save_msg3']      = 'cancellation fee</a> for old booking';
+    $lang['save_msg1']          = 'Booking ';
+    $lang['save_msg2']          = $lang['chg_save_msg2'];
+    $lang['bookmsg_canc']       = 'cancelled';
+    $lang['bookmsg_cancfee']    = 'cancellation fee';
     $lang['time']               = 'Time';
     $lang['daybefore']          = 'Go to previous day';
     $lang['dayafter']           = 'Go to following day';
     $lang['gototoday']          = 'Go to today';
-    $lang['no_rooms_defined']
-      = 'An diesem Standort steht <i>noch</i> kein Auto';
-    break;
-    
-  case 'week.php':
-  case 'week_gr.php':
-  case 'week_mob.php':
     $lang['weekbefore']           = 'Go to previous week';
     $lang['weekafter']            = 'Go to following week';
     $lang['gotothisweek']         = 'Go to this week';
+    $lang['weekbeforeshort']      = 'Back';
+    $lang['weekaftershort']       = 'Forth';
+    $lang['gotothisweekshort']    = 'This week';
+    $lang['today']                = 'today';
     $lang['no_rooms_defined']
-      = 'An diesem Standort steht <i>noch</i> kein Auto';
+      = 'There is no car located yet in this area';
     $lang['free_msg']             = 'Still free! Click to insert booking';
     break;
     
@@ -244,6 +251,11 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
       = 'Start time (&1) is later than end time (&2).';
     $lang['duration_exceeds_limit']
       = 'Booking duration (&1) exceeds booking duration limit (&2).';
+    $lang['timestamp_in_dst_end_hour']
+      = '&1 must not lie within the last hour of daylight saving time.';
+    $lang['start_time']           = 'Booking start time';
+    $lang['end_time']             = 'Booking end time';
+    $lang['charge_end_time']      = 'E-charge end time';
     $lang['booking_past_compl']   = 'Booking is completely in the past!';
     $lang['booking_past_part']    = 'Booking is partially in the past!';
     $lang['booking_start_far_future']

@@ -1,8 +1,22 @@
+<?php
+  if ( ! $gl->isScrollingWeekView ) {
+    # container for page "body", i.e. contents without header,
+    # opened in print_header()
+    ?>
+      </div><!-- end of page body -->
+    <?php
+  }
+?>
+</div><!-- the whole page contents, incl. header and footer -->
+<?php
+  # this DIV lines up the trailer within the vertical flex layout of the
+  # whole page (active only in mobile-friendly calendar view)
+?>
+<div class=mobileHidden>
 <P>
 <HR CLEAR="all">
-<B><?= ( preg_match('/^day.*\.php$/', $viewphp)
-	 ? $lang["viewday"]
-	 : $lang["viewweekfrom"] ) ?>:</B>
+<B><?= ( $gl->viewType == 'legacyDay' ? $lang['viewday']
+                                      : $lang['viewweekfrom'] ) ?>:</B>
 <?php
 
 define("SECONDS_PER_WEEK", 7 * 86400);
@@ -23,7 +37,7 @@ $sep = ",";
 for ( $i = -7; $i <= 7; $i++ )
 {
   if ( $i == 7 ) $sep = "";
-  echo "<a href=$viewphp$club_url$area_url" .
+  echo "<a href=calendar.php$club_url$area_url" .
        "&year="  . date("Y", $ctime) .
        "&month=" . date("m", $ctime) .
        "&day="   . date("d", $ctime) . ">" .
@@ -34,3 +48,4 @@ for ( $i = -7; $i <= 7; $i++ )
 ?>
 <HR>
 </P>
+</div>
