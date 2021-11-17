@@ -1,0 +1,42 @@
+version: "3.1"
+services:
+    www:
+        build:
+            context: ..
+            dockerfile: example/php/Dockerfile
+        ports: 
+            - "8080:80"
+        volumes:
+            - ./html:/var/www/html/
+            - ../:/var/www/html/elkato-buchung
+            - ./php/inc/conf:/var/www/html/elkato-buchung/elbu/conf
+            - ./php/inc/local:/var/www/html/elkato-buchung/local
+            - ./log:/var/www/html/elkato-buchung/elbu/var/log
+        links:
+            - db
+        networks:
+            - default
+    db:
+        build:
+            context: ..
+            dockerfile: example/db/Dockerfile
+        ports: 
+            - "3306:3306"
+        command: --default-authentication-plugin=mysql_native_password
+        environment:
+            MYSQL_DATABASE: elkato
+            MYSQL_USER: elkato
+            MYSQL_PASSWORD: elkato
+            MYSQL_ROOT_PASSWORD: elkato
+        volumes:
+            - persistent:/var/lib/mysql
+        networks:
+            - default
+    phpmyadmin:
+        image: docker.io/library/phpmyadmin:latest
+        links: 
+            - db:db
+        ports:
+            - 8888:80
+volumes:
+    persistent:
