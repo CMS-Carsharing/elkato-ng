@@ -52,7 +52,7 @@ function print_header($optionalArgs = [])
       "\nbody { background-image: url(img/$systemInfo->backgroundImg); }";
 ?>
 <!DOCTYPE HTML>
-<HTML>
+<HTML lang="<?= $gl->lang_set['tag'] ?>">
   <HEAD>
     <TITLE><?= $club_name .
                ( empty($systemInfo->pageHeaderLabel)
