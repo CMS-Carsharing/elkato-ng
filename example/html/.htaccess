@@ -1,0 +1,17 @@
+# effective for static contents (HTML files) only
+AddDefaultCharset iso-8859-15
+
+
+# hide development and configuration information from the public
+# (affects all files or directories in all (sub)directories whose
+# names begin with ".git" or "TEMPLATE"--good!)
+RedirectMatch 404 /\.git
+RedirectMatch 404 /TEMPLATE
+
+
+RewriteEngine On
+
+# short URLs for booking access: "<domain>/<path>/<club>"
+# (the RewriteCond provides "<path>" in %1 and "<club>" in %2)
+RewriteCond %{REQUEST_URI} ^(.*)/([^/.]+)$
+RewriteRule .* %1/start.php?club=%2 [R,L]

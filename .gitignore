@@ -1,5 +1,6 @@
 # individual system configuration for which template files exist
 /index.php
+/index.html
 /.htaccess
 /elbu/conf/local/*
 /elbu/conf/global/*

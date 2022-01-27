@@ -97,14 +97,17 @@ RSYNC_OPTS='--recursive --itemize-changes
 echo "--- syncing web directory ---"
 echo "    from $LOCAL_WEBDIR"
 echo "      to $TRANS_TRG_WEB"
+# - /example ist the base directory for containerization; for the time being,
+#   it's not needed in test or production environments, therefore excluded here
+# - later, at separation of programs and club configuration, exclude also:
+#      --exclude=/logos \
 rsync $RSYNC_OPTS     \
       $RSYNC_TEST_OPT \
       $BASEDIR_EXCL_OPT $TRG_BASE_EXCL_OPT \
-      --exclude=/local \
+      --exclude=/local   \
+      --exclude=/example \
       $CONFIG_ONLY_WEBDIR_EXCL_OPT \
       "$LOCAL_WEBDIR/"  "$TRANS_TRG_WEB"
-# later, at separation of programs and club configuration, exclude also:
-#      --exclude=/logos \
 
 echo "--- syncing base directory ---"
 echo "    from $LOCAL_BASEDIR"
