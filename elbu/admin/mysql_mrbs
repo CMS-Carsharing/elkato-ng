@@ -4,4 +4,4 @@
 ELBU_BASEDIR="`readlink -m $0/../..`"
 . "$ELBU_BASEDIR/admin/db.conf"
 
-mysql --default-character-set=latin1 -u $DBADMIN -p $DBNAME "$@"
+mysql --default-character-set=utf8mb4 -u $DBADMIN -p $DBNAME "$@"

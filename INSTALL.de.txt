@@ -170,7 +170,7 @@ an entsprechender Stelle das Passwort des MySQL-Users für die
 Datenbankadministration ein (s.o.).
 
 Alternativ können Sie die Datenbank auch mit phpMyAdmin erzeugen. Wählen Sie
-dann als Kollation "latin1_general_ci" aus.
+dann als Kollation "utf8mb4_unicode_ci" aus.
 
 
 Carsharing-Gruppe anlegen und konfigurieren

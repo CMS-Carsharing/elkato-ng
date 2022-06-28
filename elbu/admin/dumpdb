@@ -39,13 +39,13 @@ if [ -z $OPT_QUIET ]; then echo Dumping database $DBNAME to $DUMPFILE ...; fi
 # - info source: https://dba.stackexchange.com/questions/183241/mysqldump-not-exporting-all-rows-or-mysql-not-importing
 ( mysqldump -u $DBUSER --password=$DBUSERPWD \
 	    --no-create-info --complete-insert --extended-insert --quick \
-	    --net_buffer_length=100000     \
-	    --default-character-set=latin1 \
-	    --disable-keys=FALSE           \
-	    --lock-tables=FALSE            \
-	    --add-locks=FALSE              \
-	    --ignore-table=$DBNAME.lock    \
-	    $OPT_CLUB $DBNAME )            \
+	    --net_buffer_length=100000       \
+	    --default-character-set=utf8mb4  \
+	    --disable-keys=FALSE             \
+	    --lock-tables=FALSE              \
+	    --add-locks=FALSE                \
+	    --ignore-table=$DBNAME.lock      \
+	    $OPT_CLUB $DBNAME )              \
   | ( if [ -z $OPT_STDOUT ]; then cat > "$DUMPFILE"; else cat; fi )
   
 

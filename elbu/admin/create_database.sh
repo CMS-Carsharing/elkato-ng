@@ -15,7 +15,7 @@ mysql -u $DBADMIN -p <<EOT
   drop database if exists $DBNAME;
 
   # create new database
-  create database $DBNAME character set latin1;
+  create database $DBNAME character set utf8mb4 collate utf8mb4_unicode_ci;
 
   connect $DBNAME;
 
