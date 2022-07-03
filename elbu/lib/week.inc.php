@@ -55,10 +55,11 @@ function print_free_url($roomid, $begintime, $endtime) {
 }
 
 
-getAuthorised();
-
-set_area_if_unset();
-set_date_if_unset();
+# no longer here since this script is an include only
+#getAuthorised();
+#set_area_if_unset();
+#set_date_if_unset();
+#setCurrentViewtype();
 
 # log which browser is being used (for text week table troubleshooting)
 logmsg(inf, 1, "Browser type: $_SERVER[HTTP_USER_AGENT]");
@@ -135,7 +136,6 @@ if ( count($rooms) > 0 )
   }
 
 
-setCurrentViewtype();
 displayCalendarViewHeader(['additionalStyle' => $cal_hdr_style]);
 
 # remember whether week table shall be displayed graphically
