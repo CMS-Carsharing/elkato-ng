@@ -4,4 +4,14 @@
 ELBU_BASEDIR="`readlink -m $0/../..`"
 . "$ELBU_BASEDIR/admin/db.conf"
 
-mysql --default-character-set=utf8mb4 -u $DBADMIN -p $DBNAME "$@"
+if [[ "$DBUSER" = "$DBADMIN" ]]; then
+  # operational and admin user of database are the same
+  # -> use the password that is known anyway
+  PASSWD_OPT="--password=$DBUSERPWD"
+else
+  # operational and admin user of database are different
+  # -> ask user for admin password 
+  PASSWD_OPT=-p
+fi
+
+mysql --default-character-set=utf8mb4 -u $DBADMIN "$PASSWD_OPT" $DBNAME "$@"

@@ -27,13 +27,13 @@ function print_free_url($roomid, $begintime, $endtime) {
 }
 
 
-getAuthorised();
+# no longer here since this script is an include only
+#getAuthorised();
+#set_date_if_unset();
+#set_area_if_unset();
+#setCurrentViewtype();
 
-set_date_if_unset();
-set_area_if_unset();
 
-
-setCurrentViewtype();
 displayCalendarViewHeader();
 
 
