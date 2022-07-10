@@ -14,7 +14,7 @@ function print_booking_url($b) {
     if ( $b['userclub'] == $club )
       $owner = $b['userdesc'];
     else
-      $owner = "$b[userdesc] (" . strtoupper($b['userclub']) . ')';
+      $owner = "$b[userdesc] (" . mb_strtoupper($b['userclub']) . ')';
   
     if ( $descr = $b['entrydesc'] )
       $qInfo = "$owner: $descr";
@@ -1264,15 +1264,15 @@ for ( $daystart = $begindate;
         while ( $currBooking['start_time'] < $nextdaystart ) {
           # draw booking
 
-          # bisher nur abgekupfert von alter Darstellung; noch aufräumen
-          # und anpassen
+          # for the time being, this is only a copy of the old display
+          # method; todo: clean up and adjust to the new display context
           if ( authCheckBookingReadDetails($currBooking) ) {
             # assemble booking quickinfo text
             if ( $currBooking['userclub'] == $club )
               $owner = $currBooking['userdesc'];
             else
               $owner = "$currBooking[userdesc] (" .
-                       strtoupper($b['userclub']) . ')';
+                       mb_strtoupper($currBooking['userclub']) . ')';
           
             if ( $descr = $currBooking['entrydesc'] )
               $qInfo = "$owner: $descr";

@@ -1,5 +1,5 @@
 # effective for static contents (HTML files) only
-AddDefaultCharset iso-8859-15
+AddDefaultCharset utf-8
 
 
 # hide development and configuration information from the public

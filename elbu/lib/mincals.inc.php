@@ -25,9 +25,9 @@ class Calendar
     var $h;
 
 
-    # seit PHP 7 auf dem Entwicklungssystem (29.12.2016) nicht mehr so ...    
+    # since PHP 7 on the development system (2016-12-29) no longer this ...    
     #function Calendar($day, $month, $year, $h)
-    # ... sondern so
+    # ... but that way
     function __construct($day, $month, $year, $h)
     {
         $this->day   = $day;
@@ -94,7 +94,7 @@ class Calendar
       for($i = 0, $s = ""; $i < 7; $i++)
       {
          $show = $basetime + ($i * 24 * 60 * 60);
-         $fl = substr(strftime('%a',$show),0,1);
+         $fl = mb_substr(strftime('%a',$show),0,1);
         	$s .= "<td align=center valign=top class=calendarHeader>$fl</td>\n";
       }
       return $s;

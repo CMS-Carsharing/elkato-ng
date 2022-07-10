@@ -73,7 +73,7 @@ class DbQueryString {
 	if ( ! isset($this->queryStringCooked) )
 	  # create space-tidied up query text the first time
 	  $this->queryStringCooked =
-	    preg_replace('/\s+/', ' ', $this->queryStringRaw);
+	    preg_replace('/\s+/u', ' ', $this->queryStringRaw);
 	return $this->queryStringCooked;
 
       default:
@@ -90,7 +90,7 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
   $queryString = new DbQueryString($iv_query);
 
   # detect query type
-  if ( preg_match('/^select/i', $queryString->raw) ) {
+  if ( preg_match('/^select/ui', $queryString->raw) ) {
     $queryType = DB_QUERY_TYPE_SELECT; $loglevel = 2;
   } else {
     # all manipulation query types
@@ -204,9 +204,13 @@ if ( $db_conn->connect_error ) {
   exit;
 }
 
-$db_conn->set_charset('latin1');
-# preparation for Unicode-based replacement
-#$db_conn->set_charset('utf8mb4');
-# if necessary, also set collation via SET NAMES ...
+# this is necessary if the MySQL server defaults to a different charset;
+# in a shared hosting environment we may not be allowed to set the server
+# default, thus we better set the connection charset here
+$db_conn->set_charset('utf8mb4');
+
+# we could also set the connection collation via SET NAMES,
+# but this has not yet proven to be necessary
+#$db_conn->query("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
 
 ?>

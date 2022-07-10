@@ -49,19 +49,19 @@ unset($configFile);
 
 
 # ensure no ambiguities concerning upper/lowercase arise here
-$gl->club = strtolower(check_arg('club', '/^[a-zA-Z0-9_]+$/', 'no_club'));
+$gl->club = mb_strtolower(check_arg('club', '/^[a-zA-Z0-9_]+$/u', 'no_club'));
 # resolve club alias, if set
 if ( isset($club_alias[$gl->club]) ) $gl->club = $club_alias[$gl->club];
 # some widely used, club-dependent text modules
 $gl->club_url   = "?club=$gl->club";
 $gl->club_input = "<INPUT TYPE=HIDDEN NAME=\"club\" VALUE=\"$gl->club\">";
 
-$gl->userclub = check_arg('userclub', '/^[a-zA-Z0-9_]+$/');
+$gl->userclub = check_arg('userclub', '/^[a-zA-Z0-9_]+$/u');
 if ( isset($gl->userclub) ) {
   # resolve userclub alias, if set
   if ( isset($club_alias[$gl->userclub]) )
     $gl->userclub = $club_alias[$gl->userclub];
-  $gl->userclub    = strtolower($gl->userclub);
+  $gl->userclub    = mb_strtolower($gl->userclub);
   # some widely used, userclub-dependent text modules
   $gl->club_url   .= "&userclub=$gl->userclub";
   $gl->club_input .=

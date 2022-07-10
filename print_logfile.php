@@ -31,7 +31,7 @@ else
 #
 # printout header
 #
-echo '# ' . strtoupper($club) . ' activity log, '
+echo '# ' . mb_strtoupper($club) . ' activity log, '
      . strftime('%m.%Y', $from) . ' to ' . strftime('%m.%Y', $to) . $line_sep;
 echo '# Printout started: ' . strftime('%c') . $line_sep;
 echo str_repeat('#', 80) . $line_sep;
@@ -53,7 +53,7 @@ while (      $year_count  <= $to_year
       # DOS-style client -> replace line breaks by ones expected by client
       if ( $f = fopen($f, 'r') ) {
 	while ( $line = fgets ($f) )
-	  echo substr($line, 0, -1) , $line_sep;
+	  echo mb_substr($line, 0, -1) , $line_sep;
 	fclose($f);
       } else
 	logmsg(err, 1, "Could not open booking logfile \"$f\" for reading");

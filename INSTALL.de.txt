@@ -53,7 +53,7 @@ Installationsumgebung vorbereiten
     date.timezone   = Europe/Berlin
     extension       = php_mysqli.dll
     extension       = php_curl.dll
-    default_charset = "iso-8859-15"
+    extension       = php_intl.dll
     display_errors  = Off
 
   Während der Installation kann es zur leichteren Fehlerbehandlung nützlich

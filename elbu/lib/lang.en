@@ -10,7 +10,7 @@ $lang['returnprev']         = 'Return to previous page';
 $lang['returncal']          = 'Return to calendar view';
 
 # Used in style.inc.php
-$lang['charset']            = 'iso-8859-1';
+$lang['charset']            = 'UTF-8';
 
 # Used in logging.inc.php
 $lang['prog_err']           = 'VAT Program Error';
@@ -96,7 +96,7 @@ $lang['i_accept']           = 'I accept';
 $lang['usage_hints_link']   = 'What to pay attention to for external usage?';
 $lang['err_use_acc']        =
     'You have not yet confirmed your acceptance of the usage conditions! ' .
-    'Please choose "Correct your input" below ' .
+    'Please choose &ldquo;Correct your input&rdquo; below ' .
     'and check the corresponding checkbox.';
 
 # Used in mrbs_auth.inc.php

@@ -10,8 +10,13 @@
 # To maintain club-specific settings, create a file conf/<club>.inc.php.
 
 
-# preparation for Unicode-based environment
-#ini_set('default_charset', 'UTF-8');
+# this is necessary only unless this option is already set to this value
+# in php.ini
+ini_set('default_charset', 'UTF-8');
+
+# should not be necessary unless mbstring.internal_encoding is set in php.ini
+# to something different; we set it here for safety
+mb_internal_encoding('UTF-8');
 
 
 # These PHP standard objects will be filled with attributes later on in the
@@ -62,7 +67,7 @@ $default_end_hour   = 18;
 $search['count'] = 20;
 
 # Authentication settings - read AUTHENTICATION
-$auth['realm'] = 'Carsharing Booking Center ' . strtoupper($userclub) . ' ';
+$auth['realm'] = 'Carsharing Booking Center ' . mb_strtoupper($userclub) . ' ';
 $auth['type']  = 'sql';
 
 # Read Access: who may access the calendar
@@ -90,8 +95,8 @@ $resolution = 60 * 15;
 #
 # our own language and locale selection mechanism
 #
-$locale_list['de'] = array('german', 'German', 'de_DE', 'de_DE.Latin1');
-$locale_list['en'] = array('en_US', 'C');
+$locale_list['de'] = array('de_DE.UTF-8', 'de_DE.UTF8', 'de_DE');
+$locale_list['en'] = array('en_US.UTF-8', 'en_US.UTF8', 'en_US', 'C');
 
 # this is the default language
 $lang_set['tag'] = 'de';
@@ -102,7 +107,7 @@ if ( ! empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) )
   foreach ( explode(',', $_SERVER['HTTP_ACCEPT_LANGUAGE']) as $lang_spec ) {
     # strip off all but the main language tag itself
     $main_lang_spec_lc
-       = strtolower(preg_replace('/[^a-z].*/i', '', $lang_spec));
+       = mb_strtolower(preg_replace('/[^a-z].*/ui', '', $lang_spec));
 
     # select supported languages  
     switch ( $main_lang_spec_lc ) {
@@ -179,16 +184,17 @@ $auth['read_details']      = 3; # 0 = only for own bookings
 $production_status = 0;
 
 # different reporting and logging formats according to admins' taste
-$logging_format         = 1;
-$reporting_format       = 1;
-$reporting_by_end_time  = FALSE;
-$reporting_ext_user     = FALSE;  # for external bookings, prepend user login
-                                  # to description field in booking report
-$reporting_descr_maxlen = 0;      # if > 0, truncate booking description
-                                  # in report to that many characters
-                                  # including a trailing "..."
-#$report_line_sep       = "\r\n"; # to enforce Windows-style line endings
-			 	  # independent of used browser platform
+$logging_format           = 1;
+$reporting_format         = 1;
+$reporting_legacy_charset = TRUE;   # ISO-8859-15; FALSE -> UTF-8
+$reporting_by_end_time    = FALSE;
+$reporting_ext_user       = FALSE;  # for external bookings, prepend user login
+                                    # to description field in booking report
+$reporting_descr_maxlen   = 0;      # if > 0, truncate booking description
+                                    # in report to that many characters
+                                    # including a trailing "..."
+#$report_line_sep         = "\r\n"; # to enforce Windows-style line endings
+			 	    # independent of used browser platform
 
 # club's official name and homepage URL
 $club_name = 'Default Carsharing Club';

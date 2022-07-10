@@ -57,7 +57,7 @@ if ( $is_admin ) {
 <table border=1>
  <tr><th colspan=2><?= $lang['system_settings'] ?></th></tr>
  <tr><td class=conflist><?= $lang['club_abbr'] ?></td>
-     <td class=conflist><?= strtoupper($club) ?></td></tr>
+     <td class=conflist><?= mb_strtoupper($club) ?></td></tr>
  <tr><td class=conflist><?= $lang['time_grid'] ?></td>
      <td class=conflist><?= durationString($resolution) ?></td></tr>
  <tr><td class=conflist><?= $lang['max_booking_period'] ?></td>
@@ -125,14 +125,14 @@ if ( $is_admin ) {
 	 $sep = '';
 	 if ( $auth['ext'] )
 	   foreach  ( $auth['ext'] as $ext_club => $val ) {
-	     echo $sep . strtoupper($ext_club);
+	     echo $sep . mb_strtoupper($ext_club);
 	     $sep = ', ';
 	   }
 	 else
 	   echo $lang['none'];
        ?></td></tr>
  <tr><td colspan=2 align=center>
-       <a href="mailto:webmaster@elkato.de?subject=<?= strtoupper($club) ?>-<?= $lang['change_req_subj'] ?>"><!--
+       <a href="mailto:webmaster@elkato.de?subject=<?= mb_strtoupper($club) ?>-<?= $lang['change_req_subj'] ?>"><!--
        --><?= $lang['change_req'] ?></a></td></tr>
 </table>
 <p>

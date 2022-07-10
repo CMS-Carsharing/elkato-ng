@@ -9,7 +9,7 @@ getAuthorised();
 set_area_if_unset();
 set_date_if_unset();
 
-$userid = strtoupper(check_arg('userid'));
+$userid = toUpperCaseGermanDoubleS(check_arg('userid'));
 
 
 if ( getAuthorised(USER_LEVEL_ADMIN, FALSE, FALSE) ) {

@@ -14,7 +14,7 @@ $lang['returnprev']         = 'Zur&uuml;ck zur letzten Seite';
 $lang['returncal']          = 'Zur&uuml;ck zur Kalenderansicht';
 
 # Used in style.inc.php
-$lang['charset']            = 'iso-8859-1';
+$lang['charset']            = 'UTF-8';
 
 # Used in logging.inc.php
 $lang['prog_err']           = 'VAT-Programmfehler';
@@ -102,8 +102,8 @@ $lang['i_accept']           = 'Ich akzeptiere';
 $lang['usage_hints_link']   = 'Was ist bei der Quernutzung zu beachten?';
 $lang['err_use_acc']        =
     'Sie haben nicht best&auml;tigt, dass Sie die Nutzungsordnung ' .
-    'akzeptieren! Bitte w&auml;hlen Sie unten "Eingabe korrigieren" ' .
-    'und setzen Sie das entsprechende H&auml;kchen.';
+    'akzeptieren! Bitte w&auml;hlen Sie unten &bdquo;Eingabe ' .
+    'korrigieren&ldquo; und setzen Sie das entsprechende H&auml;kchen.';
 
 # Used in mrbs_auth.inc.php
 $lang['accessdenied']       = 'Zugang verweigert';

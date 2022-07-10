@@ -203,12 +203,12 @@ function getUserPassword()    {  global $pass;  return $pass;  }
 #
 if ( $_SERVER['HTTP_CGI_AUTHORIZATION'] ) {
   list($user, $pass) =
-    explode(':', base64_decode(preg_replace('/Basic\s+/i', '',
+    explode(':', base64_decode(preg_replace('/Basic\s+/ui', '',
 			       $_SERVER['HTTP_CGI_AUTHORIZATION'])), 2);
-  $user = strtoupper(trim($user));
+  $user = toUpperCaseGermanDoubleS(trim($user));
   logmsg(aut, 2, "Auth via CGI: User = $user, pwd = ***");
 } else {
-  $user = strtoupper(trim($_SERVER['PHP_AUTH_USER']));
+  $user = toUpperCaseGermanDoubleS(trim($_SERVER['PHP_AUTH_USER']));
   $pass = $_SERVER['PHP_AUTH_PW'];
   logmsg(aut, 2, "Auth via mod_php: User = $user, pwd = ***");
 }

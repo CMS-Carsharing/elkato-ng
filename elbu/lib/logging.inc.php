@@ -57,7 +57,7 @@ function logArray($a)
 
   ob_start();
   print_r($a);
-  $result = preg_replace('/\s+/', ' ', ob_get_contents());
+  $result = preg_replace('/\s+/u', ' ', ob_get_contents());
   ob_end_clean();
 
   return $result;
@@ -71,6 +71,9 @@ function logTime($t)
 }
 
 
+#
+# Write log message to centralized application logfile (UTF-8 encoded).
+#
 function logmsg($type, $level, $msg)
 {
   global $logpath, $logfile, $logtype, $thread_num;
@@ -98,7 +101,7 @@ function logmsg($type, $level, $msg)
   
   # close log file
   fclose($f);
-}
+} # function logmsg()
 
 
 # logging each and every script exit--regularly, by user canceling or
@@ -178,7 +181,7 @@ function log_booking_internal($activity, $b, $superseded_id, $c)
   
   # log msg
   switch ( $logging_format ) {
-    case 2:  # used by CSU
+    case 2:  # formerly used by CSU (now CMS)
       # set activity label
       switch ( $activity ) {
 	case 'create': $act = '0'; break;
@@ -191,12 +194,14 @@ function log_booking_internal($activity, $b, $superseded_id, $c)
 	case 'storno': $act = '7'; break;
 	default:       $act = 'U';
       }
+      # NOTE: since neither str_fit() nor str_pad() support multibyte encoding,
+      # this has to be reworked completely if ever used again
       fputs($f, str_pad('LOGFILE',   7) . ',' .
 		strftime('%d.%m.%y,%H:%M:%S,', time()) .
-		str_fit(strtoupper($club), 15) . ',' .
-		str_fit($user,             15) . ',' .
-		str_fit($b['name'],        15) . ',' .
-		str_fit(strtoupper($b['room_name']), 10) . ',' .
+		str_fit(mb_strtoupper($club), 15) . ',' .
+		str_fit($user,      15) . ',' .
+		str_fit($b['name'], 15) . ',' .
+		str_fit(toUpperCaseGermanDoubleS($b['room_name']), 10) . ',' .
 		"$act," .
 		strftime('%d.%m.%y,%H:%M:%S,', $b['start_time']) .
 		strftime('%d.%m.%y,%H:%M:%S,', $b['end_time'])   .
@@ -213,17 +218,18 @@ function log_booking_internal($activity, $b, $superseded_id, $c)
       }
 
       # labels printed only if different clubs involved
-      $ucl = ( $c    == $userclub  ? '' : strtoupper($userclub)  . '-' );
+      # ($c is the club whose logfile is being written to)
+      $ucl = ( $c    == $userclub ? '' : mb_strtoupper($userclub)  . '-' );
       $bcl = ( $club == $b['userclub']
-				   ? '' : strtoupper($b['userclub']) . '-' );
-      $hcl = ( $c    == $club      ? '' : '->' . strtoupper($club)     );
+				  ? '' : mb_strtoupper($b['userclub']) . '-' );
+      $hcl = ( $c    == $club     ? '' : '->' . mb_strtoupper($club)     );
       
       fputs($f, strftime('%d.%m.%y %H:%M:%S ', time()) .
 		"$ucl$user$hcl: " .
 		strtoupper($activity) . ' ' .
 		( $superseded_id ? "${superseded_id}->" : '' ) .
 		$b['id'] . ' ' .
-		strtoupper($b['room_name']) . ' ' .
+		toUpperCaseGermanDoubleS($b['room_name']) . ' ' .
 		strftime('%d.%m.%y %H:%M--', $b['start_time']) .
 		strftime('%d.%m.%y %H:%M ',  $b['end_time']) .
 		$bcl . $b['name'] .
@@ -236,7 +242,7 @@ function log_booking_internal($activity, $b, $superseded_id, $c)
 		"\n");
   }
   fclose($f);
-}
+} # function log_booking_internal()
 
 
 function log_admin($activity, $obj_type, $obj_id, $obj_name,
@@ -258,7 +264,7 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
   
   # log msg
   switch ( $logging_format ) {
-    case 2:  # used by CSU
+    case 2:  # formerly used by CSU (now CMS)
       # set activity label
       switch ( $activity ) {
 	case 'create':       $act = 'A'; break;
@@ -286,12 +292,14 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
 	  $room_name = "U($obj_type)";
 	  $booked_for = '';
       }
-      fputs($f, str_pad('LOGFILE',   7) . ',' .
+      # NOTE: since neither str_fit() nor str_pad() support multibyte encoding,
+      # this has to be reworked completely if ever used again
+      fputs($f, str_pad('LOGFILE',    7) . ',' .
 		strftime('%d.%m.%y,%H:%M:%S,', time()) .
-		str_fit(strtoupper($club), 15) . ',' .
-		str_fit($user,   15) . ',' .
-		str_fit($booked_for,        15) . ',' .
-		str_fit(strtoupper($room_name), 10) . ',' .
+		str_fit(mb_strtoupper($club), 15) . ',' .
+		str_fit($user,       15) . ',' .
+		str_fit($booked_for, 15) . ',' .
+		str_fit(toUpperCaseGermanDoubleS($room_name), 10) . ',' .
 		"$act," .
 		'                 ,' .
 		'                 ,' .
@@ -306,7 +314,7 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
 		strtoupper($activity) . ' ' .
 		strtoupper($obj_type) . ' ' .
 		"$obj_id " .
-		strtoupper($obj_name) .
+		toUpperCaseGermanDoubleS($obj_name) .
 		( $obj_descr ? ': ' . $obj_descr : '' ) .
 		"\n");
   }
@@ -323,7 +331,8 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
 	$realtime_backup['data'][] = array('action'  => $activity,
 					   'dataObj' => $oData);
     }
-}
+} # function log_admin()
+
 
 ## helper function for cURL extension usage
 #function curlResponseHeaderCallback($resURL, $strHeader) {
@@ -333,7 +342,7 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
 #  $curlResponseHeaders[] = $strHeader;
 #
 #  # the return value expected by the caller
-#  return strlen($strHeader); 
+#  return mb_strlen($strHeader); 
 #} 
 
 function flush_realtime_backup() {
@@ -354,7 +363,7 @@ function flush_realtime_backup() {
       if ( ($b = $data_record['booking']) != NULL ) {
 	$mail_subject = $realtime_backup['subject_booking'];
 	$mail_body   .= "$data_record[action]:\n" .
-			"  club        " . strtoupper($b['club']) . "\n" .
+			"  club        " . mb_strtoupper($b['club']) . "\n" .
 			"  number      $b[id]\n" .
 			"  room        $b[room_name]\n" .
 			"  from        " . strftime('%a, %Y-%m-%d, %H:%M',
@@ -367,7 +376,8 @@ function flush_realtime_backup() {
 						    $b['trip_end']) . "\n" .
 			"  charge to   " . strftime('%a, %Y-%m-%d, %H:%M',
 						    $b['end_time']) . "\n";
-	$mail_body   .= "  user club   " . strtoupper($b['userclub']) . "\n" .
+	$mail_body   .= "  user club   " . mb_strtoupper($b['userclub']) .
+                                                                       "\n" .
 			"  user        $b[name]\n" .
 			"  booked by   $b[create_by]\n" .
 			"  at          " . strftime('%a, %Y-%m-%d, %H:%M',
@@ -377,7 +387,7 @@ function flush_realtime_backup() {
       elseif ( ($oData = $data_record['dataObj']) != NULL ) {
 	$mail_subject = $realtime_backup['subject_admin'];
 	$mail_body   .= get_class($oData) . " $data_record[action]:\n" .
-			preg_replace('/^/m', '  ',
+			preg_replace('/^/um', '  ',
 				     $oData->writeRealtimeBackup($oPrefValues));
   
 	# memorize the source record for change display at 'changeafter'
@@ -406,7 +416,7 @@ function flush_realtime_backup() {
       # consider booking records only, no admin actions
       if ( ($b = $data_record['booking']) != NULL ) {
 	# preliminary filling of the Mitfahrzentrale fields only
-	if ( preg_match('/^\s*(\d+)\s+(.+)/', $b['description'], $matches) ) {
+	if ( preg_match('/^\s*(\d+)\s+(.+)/u', $b['description'], $matches) ) {
 	  $b['placesAvailable'] = $matches[1];
 	  $b['destination']     = $matches[2];
 	} else {
@@ -554,7 +564,7 @@ function flush_realtime_backup() {
 	  # test for errors: (3) in the response body
 	  # (necessary at all, or does the service express application
 	  #  errors as HTTP error codes?)
-	  if ( preg_match('/fehler/i', $thisBooking['description']) ) {
+	  if ( preg_match('/fehler/ui', $thisBooking['description']) ) {
 	    # only for testing purposes
 	    $curlErrmsg = "Provozierter Test-Anwendungsfehler\n";
 	    $errmsgIncludeResponse = true;

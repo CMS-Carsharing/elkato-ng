@@ -7,7 +7,7 @@ getAuthorised(USER_LEVEL_ADMIN);
 
 # This file is for adding new users
 
-$userid = strtoupper(check_arg('userid'));
+$userid = toUpperCaseGermanDoubleS(check_arg('userid'));
 
 if ( $userid == '' )
   $err = $lang['enter_name_first'];

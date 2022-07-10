@@ -84,7 +84,7 @@ else
 {
 */
   # yet to be improved ...
-  $name        = check_arg('name', '/^.+$/', $user);
+  $name        = check_arg('name', '/^.+$/u', $user);
   $room_id     = check_arg('room_id',   '/^\d+$/',     -1);
   $description = check_arg('description');
 
@@ -219,7 +219,7 @@ elseif ( date('m', $trip_end)   != $endmonth )
 
 elseif ( $starttime == $trip_end )
   $errmsg = $lang['start_end_equal'] . 
-	    strftime(': %H:%M - %A, %d %B %Y', $starttime);
+	    strftime(': %H:%M &ndash; %A, %d %B %Y', $starttime);
 
 elseif ( $starttime > $trip_end )
   $errmsg = langMsg('end_before_start',
@@ -694,7 +694,7 @@ if ( empty($err) )
 }
 */
 
-if ( strlen($err) )
+if ( ! empty($err) )
 {
   print_header();
   

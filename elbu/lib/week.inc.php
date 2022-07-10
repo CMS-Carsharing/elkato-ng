@@ -15,7 +15,7 @@ function print_booking_url($b) {
     if ( $b['userclub'] == $club )
       $owner = $b['userdesc'];
     else
-      $owner = "$b[userdesc] (" . strtoupper($b['userclub']) . ')';
+      $owner = "$b[userdesc] (" . mb_strtoupper($b['userclub']) . ')';
   
     if ( $descr = $b['entrydesc'] )
       $qInfo = "$owner: $descr";

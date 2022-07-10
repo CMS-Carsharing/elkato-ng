@@ -4,6 +4,26 @@ require 'include.inc.php';
 
 
 #
+# helper function: transcode text to Latin-1
+# if that legacy charset is requested for the report file
+#
+function reportEncode($text) {
+  global $reporting_legacy_charset;
+
+  if ( $reporting_legacy_charset )
+    # Latin-1 requested
+    return UConverter::transcode($text, 'ISO-8859-15', 'UTF-8',
+                                        # replacement for non-latin-1 chars
+                                        ['to_subst' => '?']);
+    
+  else
+    # UTF-8 requested -> since that is our internal encoding anyway,
+    # no transcoding is necessary
+    return $text;
+} # function reportEncode()
+
+
+#
 # helper function: print out a single report line for given booking $b
 #
 function print_report_line($b, $charge_time_flag = ' ') {
@@ -24,30 +44,30 @@ function print_report_line($b, $charge_time_flag = ' ') {
                               ? " $descriptionCooked" : '' );
 
   if ( $reporting_descr_maxlen > 0 &&
-       $reporting_descr_maxlen < strlen($descriptionCooked) )
+       $reporting_descr_maxlen < mb_strlen($descriptionCooked) )
     # truncate description (as to avoid further truncation during later
     # processing) and append ellipsis
-    $descriptionCooked = substr($descriptionCooked, 0,
-                                $reporting_descr_maxlen - 3) . '...';
+    $descriptionCooked = mb_substr($descriptionCooked, 0,
+                                   $reporting_descr_maxlen - 3) . '...';
 
 
   #
   # assemble booking entry for report
   #
   switch ( $reporting_format ) {
-    case 4:  # XML-based
+    case 4:  # XML-based (NO LONGER USED NOR MAINTAINED)
       echo '  <buchung' .
 	   ' fahrzeug="'          . myQuote($b['room_name']) .
 	   '" fahrzeugId="'       . $b['room_id'] .
-	   '" fahrzeugVerein="'   . strtoupper($club) .
+	   '" fahrzeugVerein="'   . mb_strtoupper($club) .
 	   '" buchungsID="'       . $b['id'] .
 	   '" datumVon="'         . date('Y-m-d H:i:s', $b['start_time']) .
 	   '" datumBis="'         . date('Y-m-d H:i:s', $b['trip_end']) .
 	   '" nutzer="'           . $b['name'] .
-	   '" nutzerVerein="'     . strtoupper($b['userclub']);
+	   '" nutzerVerein="'     . mb_strtoupper($b['userclub']);
       if ( $b['create_by'] != $b['name'] )
 	echo '" bucher="'         . $b['create_by'] .
-	     '" bucherVerein="'   . strtoupper($b['userclub']);
+	     '" bucherVerein="'   . mb_strtoupper($b['userclub']);
       if ( $b['storno'] )
 	echo '" status="'         . ( $b['storno'] == 1 ? 'S' : 'E' )
 				  . $charge_time_flag;
@@ -56,13 +76,15 @@ function print_report_line($b, $charge_time_flag = ' ') {
       echo "\"/>$report_line_sep";
       break;
 
-    case 3:  # used by CSU
+    case 3:  # formerly used by CSU (now CMS)
+      # NOTE: since neither str_pad() nor str_pad() support multibyte encoding,
+      # this has to be reworked completely if ever used again
       echo str_pad('BUCHDAT',   7) . ',' .
 	   strftime('%d.%m.%y,%H:%M:%S,', $b['updated']) .
-	   str_fit(strtoupper($club), 15) . ',' .
-	   str_fit($b['create_by'],   15) . ',' .
-	   str_fit($b['name'],        15) . ',' .
-	   str_fit(strtoupper($b['room_name']), 10) . ',' .
+	   str_fit(mb_strtoupper($club), 15) . ',' .
+	   str_fit($b['create_by'],      15) . ',' .
+	   str_fit($b['name'],           15) . ',' .
+	   str_fit(toUpperCaseGermanDoubleS($b['room_name']), 10) . ',' .
 	   ( $b['storno'] > 0 ? 'X' : ' ' ) . ',' .
 	   strftime('%d.%m.%y,%H:%M:%S', $b['start_time']) . ',' .
 	   strftime('%d.%m.%y,%H:%M:%S', $b['trip_end']) . ',' .
@@ -71,44 +93,57 @@ function print_report_line($b, $charge_time_flag = ' ') {
 	   $report_line_sep;
       break;
 
-    case 2:  # used by EAT
+    case 2:  # used by WAT
       #if ( $room_id == 'all' )
-      #  echo str_pad(strtoupper($room_name), 10);
-      echo $b['name'] . ';' .
-	   ( $b['storno'] > 0 ? 'X' : '' ) . ';' .
-	   strftime('%d.%m.%y;%H:%M', $b['start_time']) . ';' .
-	   strftime('%d.%m.%y;%H:%M', $b['trip_end'])   . ';' .
-	   $descriptionCooked .
+      #  # NOTE: since str_pad() does not support multibyte encoding,
+      #  # this has to be reworked if ever used again
+      #  echo str_pad(toUpperCaseGermanDoubleS($room_name), 10);
+      echo reportEncode(
+             implode(';',
+                     [ # the booking table columns
+                       $b['name'] . ';' .
+                       ( $b['storno'] > 0 ? 'X' : '' ) . ';' .
+                       strftime('%d.%m.%y;%H:%M', $b['start_time']) . ';' .
+                       strftime('%d.%m.%y;%H:%M', $b['trip_end'])   . ';' .
+                       $descriptionCooked ])) .
 	   $report_line_sep;
       break;
 
     case 1:  # used by VAT, new format
-      #if ( $room_id == 'all' )
-	echo '' . strtoupper($b['room_name']) . "\t" .
-	     sprintf("%d\t", $b['room_id']);
-      #echo strftime('%d.%m.%y %H:%M:%S', $b['updated']) .
-      #     '               ';
-      echo sprintf("%d\t", $b['id']) .
-	   strftime("%d.%m.%y %H:%M:%S\t", $b['start_time']) .
-	   strftime("%d.%m.%y %H:%M:%S\t", $b['trip_end'])   .
-	   ( $b['userclub'] == $club ? '' : strtoupper($b['userclub']) ) . "\t" .
-	   "$b[name]\t" .
-       ( $b['userclub'] == $club
-	   ? $b['account']
-	   : ( ($ext_member_no = $external_member_no[$b['userclub']]) != NULL
-		 ? $ext_member_no
-		 : '' ) ) . "\t" .
-	   ( $b['storno'] ? ( $b['storno'] == 1 ? 'S' : 'E' ) .
-			    $charge_time_flag
-			  : '' ) . "\t" .
-	   "$b[create_by]\t" . "0\t" .
-	   $descriptionCooked .
-	   $report_line_sep;
+      echo reportEncode(
+             implode("\t",
+                     [ # the booking table columns
+                       toUpperCaseGermanDoubleS($b['room_name']),
+                       sprintf('%d', $b['room_id']),
+                       #strftime('%d.%m.%y %H:%M:%S', $b['updated']) .
+                       #     '               ',
+                       sprintf('%d', $b['id']),
+                       strftime('%d.%m.%y %H:%M:%S', $b['start_time']),
+                       strftime('%d.%m.%y %H:%M:%S', $b['trip_end']),
+                       ( $b['userclub'] == $club
+                           ? '' : mb_strtoupper($b['userclub']) ),
+                       $b['name'],
+                       ( $b['userclub'] == $club
+                           ? $b['account']
+                           : ( ($ext_member_no =
+                                   $external_member_no[$b['userclub']]) != NULL
+                                 ? $ext_member_no
+                                 : '' ) ),
+                       ( $b['storno']
+                          ? ( $b['storno'] == 1 ? 'S' : 'E' ) .
+                            $charge_time_flag
+                          : '' ),
+                       $b['create_by'],
+                       '0',
+                       $descriptionCooked ])) .
+           $report_line_sep;
       break;
 
-    case 999:  # used by VAT, old format
+    case 999:  # formerly used by VAT
       if ( $room_id == 'all' )
-	echo str_pad(strtoupper($b['room_name']), 10) . ' ' .
+        # NOTE: since str_pad() does not support multibyte encoding,
+        # this has to be reworked if ever used again
+	echo str_pad(toUpperCaseGermanDoubleS($b['room_name']), 10) . ' ' .
 	     sprintf('%3d ', $b['room_id']);
       #echo strftime('%d.%m.%y %H:%M:%S', $b['updated']) .
       #     '               ';
@@ -122,12 +157,17 @@ function print_report_line($b, $charge_time_flag = ' ') {
 	   $report_line_sep;
       break;
 
-    default:  # dummy format as fallback
-      echo strftime('%c', $b['start_time']) . "\t" .
-	   strftime('%c', $b['trip_end'])   . "\t" .
-	   strftime('%c', $b['updated'])    . "\t" .
-	   "$b[name]\t$b[description]\t" .
-	   ( $b['storno'] > 0 ? 'X' : ' ' ) . $report_line_sep;
+    default:  # dummy format as fallback (YET TO BE TESTED)
+      echo reportEncode(
+             implode("\t",
+                     [ # the booking table columns
+                       strftime('%c', $b['start_time']),
+                       strftime('%c', $b['trip_end']),
+                       strftime('%c', $b['updated']),
+                       $b['name'],
+                       $b['description'],
+                       ( $b['storno'] > 0 ? 'X' : ' ' ) ])) .
+           $report_line_sep;
   }
 } # function print_report_line
 
@@ -158,7 +198,7 @@ if ( ($sel_owner = check_arg('sel_owner')) == 'all' ) unset($sel_owner);
 #
 # gather booking entries
 #
-switch ( strtolower($club) ) {
+switch ( mb_strtolower($club) ) {
   case 'vat':
     $order_by = 'id, start_time';
     break;
@@ -214,7 +254,8 @@ while ( $row = $overlap_res->fetch_assoc() ) {
 logmsg(dbg, 2, 'Overlap: ' . logArray($overlap));
 
 
-header('Content-type: text/plain');
+header('Content-type: text/plain' .
+       ($reporting_legacy_charset ? '; charset=ISO-8859-15' : ''));
 header('Content-Disposition: attachment; ' .
        'filename="' .
        ( $room_id   ? getRoomName($room_id) . '_' : '' ) .
@@ -236,25 +277,25 @@ if ( ! isset($report_line_sep) ) {
 # report header
 #
 switch ( $reporting_format ) {
-  case 4:  # XML-based
-    echo '<export verein="' . strtoupper($club) .
+  case 4:  # XML-based (NO LONGER USED NOR MAINTAINED)
+    echo '<export verein="' . mb_strtoupper($club) .
 	 '" datum="'        . date('Y-m-d H:i:s', $now) .
 	 '" datumVon="'     . date('Y-m-d H:i:s', $report_start) .
 	 '" datumBis="'     . date('Y-m-d H:i:s', $report_end) .
 	 '"';
     if ( $room_id   ) echo " fahrzeugId=\"$room_id\" fahrzeug=\"" .
-				    getRoomName($room_id) . '"';
+				    reportEncode(getRoomName($room_id)) . '"';
     if ( $sel_owner ) echo " nutzer=\"$sel_owner\"";
     echo ">$report_line_sep";
     break;
 
   default:
     echo '# Accounting data: ';
-    if ( $room_id )    echo getRoomName($room_id);
-    else               echo 'all ' . strtoupper($club) . ' rooms';
+    if ( $room_id )    echo reportEncode(getRoomName($room_id));
+    else               echo 'all ' . mb_strtoupper($club) . ' rooms';
     echo ' / ';
-    if ( $sel_owner )  echo $sel_owner;
-    else               echo 'all ' . strtoupper($club) . ' users';
+    if ( $sel_owner )  echo reportEncode($sel_owner);
+    else               echo 'all ' . mb_strtoupper($club) . ' users';
     echo ', ' .
 	 strftime('%x', $report_start) .
 	 ' to ' .
@@ -356,7 +397,7 @@ while ( $b = $res->fetch_assoc() ) {
 # report trailer
 #
 switch ( $reporting_format ) {
-  case 4:  # XML-based
+  case 4:  # XML-based (NO LONGER USED NOR MAINTAINED)
     echo "</export>$report_line_sep";
     break;
   default:

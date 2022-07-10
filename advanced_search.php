@@ -45,7 +45,7 @@ print_header(['disable_caching' => false]);
 		       authGetUserLevel()    >= USER_LEVEL_ADMIN ||
 		       $auth['read_details'] >= 3 )
 		    echo "<option value=club_$clubtag>-- " .
-			 strtoupper($clubtag) . $lang['members'] .
+			 mb_strtoupper($clubtag) . $lang['members'] .
 			 ' --</option>';
  
 	      # enumerate users

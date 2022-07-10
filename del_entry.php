@@ -64,7 +64,7 @@ if ( $zemtuEntryId = $b['zemtu_id'] ) {
 	     DB_RETURN_SINGLE_VALUE);
   if ( ! $zemtuAuthToken )
     $zemtuErrMsg = langMsg('no_zemtu_token',
-                           strtoupper($b['userclub']) . "-$b[name]");
+                           mb_strtoupper($b['userclub']) . "-$b[name]");
 
   if ( ! $zemtuErrMsg )
     $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $zemtuAuthToken);

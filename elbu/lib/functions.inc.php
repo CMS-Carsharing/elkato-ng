@@ -9,9 +9,8 @@ function send_http_header($add_header, $disable_caching = 1)
     header ('Cache-Control: no-cache, must-revalidate');
     header ('Pragma: no-cache');
   }
-  if ( strlen($add_header) >0 ) {
+  if ( ! empty($add_header) )
     header ($add_header);
-  }
 }
 
 function print_header($optionalArgs = [])
@@ -374,7 +373,7 @@ function get_web_browser () {
 
 function browserType($name) {
   # open for later additions on demand
-  return preg_match("/$name/i", $_SERVER['HTTP_USER_AGENT']);
+  return preg_match("/$name/ui", $_SERVER['HTTP_USER_AGENT']);
 }
 
 
@@ -695,7 +694,7 @@ function timeString($t, $format = 0)
       switch ( $lang_set['tag'] ) {
 	case 'de':
 	  # two-letter day abbreviations in German
-	  return substr(strftime('%a', $t), 0, 2) .
+	  return mb_substr(strftime('%a', $t), 0, 2) .
 		 strftime ('., %d.%m.%y, %H:%M', $t) . ' Uhr';
 	  break;
 	default:
@@ -707,7 +706,7 @@ function timeString($t, $format = 0)
       switch ( $lang_set['tag'] ) {
 	case 'de':
 	  # two-letter day abbreviations in German
-	  return substr(strftime('%a', $t), 0, 2) .
+	  return mb_substr(strftime('%a', $t), 0, 2) .
 		 strftime ('.<br>%d.<br>%b.', $t);
 	  break;
 	default:
@@ -739,7 +738,7 @@ function timeString($t, $format = 0)
       switch ( $lang_set['tag'] ) {
 	case 'de':
 	  # two-letter day abbreviations in German
-	  return substr(strftime('%a', $t), 0, 2) .
+	  return mb_substr(strftime('%a', $t), 0, 2) .
 		 strftime ('.,&nbsp;%d.&nbsp;%b.', $t);
 	  break;
 	default:
@@ -755,7 +754,7 @@ function timeString($t, $format = 0)
       switch ( $lang_set['tag'] ) {
 	case 'de':
 	  # two-letter day abbreviations in German
-	  return substr(strftime('%a', $t), 0, 2) . '.';
+	  return mb_substr(strftime('%a', $t), 0, 2) . '.';
 	  break;
 	default:
 	  return strftime ('%a', $t);
@@ -798,7 +797,7 @@ function timeString($t, $format = 0)
       }
 
       return # two-letter day name abbreviations for all languages
-             substr(strftime('%a', $t), 0, 2) . '&nbsp;' .
+             mb_substr(strftime('%a', $t), 0, 2) . '&nbsp;' .
              # use date() instead of strftime() for date formatting
              # because the latter does not reliably support omitting
              # the leading zeroes of the day and month numbers
@@ -939,6 +938,26 @@ function langMsg($key, ...$replacements) {
 #  # turn spaces into non-breaking HTML spaces
 #  return str_replace(' ', '&nbsp;', $s);
 #}
+
+
+function toUpperCaseGermanDoubleS($text) {
+  # In former times, when the ELBU application and its data were
+  # latin1-encoded, user IDs (and some other "user-visible" key texts)
+  # were normalized to uppercase spelling--except for the German double s 'ß'
+  # which was kept lowercase. (This probably was a property of PHP's
+  # strtoupper function.)
+  #
+  # Existing user IDs are still stored that way in the database and used
+  # consciously by the users and groups (also outside ELBU itself, e.g. in
+  # the billing systems). To avoid a big hassle for "publicly" migrating
+  # those user IDs to the--yet linguistically correct--uppercase spelling
+  # with 'SS' instead of 'ß', we keep the legacy spelling normalization.
+  #
+  # This function emulates this normalization by converting everything
+  # but 'ß' to uppercase.
+  
+  return join('ß', array_map('mb_strtoupper', mb_split('ß', $text)));
+} # function userIdToUpperCase()
 
 
 function genDateSelector($prefix, $day, $month, $year, $optionalArgs = [])
@@ -1192,9 +1211,11 @@ function set_standard_params() {
 
 function str_fit($s, $length) {
   # truncate or pad $s to $length, depending on its original length
-  if ( strlen($s) > $length )
-    return substr($s, 0, $length);
+  if ( mb_strlen($s) > $length )
+    return mb_substr($s, 0, $length);
   else
+    # Shouldn't this be mb_..., too? But there is no mb_str_pad() ... See:
+    # https://stackoverflow.com/questions/14773072/php-str-pad-unicode-issue
     return str_pad($s, $length);
 }
 
@@ -1294,7 +1315,8 @@ function printBookedFor($b)
 {
   global $club;
 
-  return ( $club == $b['userclub'] ? '' : strtoupper($b['userclub']) . '-' ) .
+  return ( $club == $b['userclub'] ? ''
+                                   : mb_strtoupper($b['userclub']) . '-' ) .
 	 $b['name'];
 }
 
@@ -1349,14 +1371,9 @@ function check_arg($name, $regexp = FALSE, $default_value = NULL)
 }
 
 
-# as of PHP 5.4.0, UTF-8 is the default encoding for htmlentities(), so ...
 function htmlEntit($str) {
-  # specify Western European encoding explicitly
-  # (can be dropped again as soon as UTF-8 and PHP >= 5.4.0 are
-  # used throughout)
-  return htmlentities($str, ENT_COMPAT | ENT_HTML401, 'ISO-8859-15');
-  # preparation for Unicode-based replacement
-  #return htmlspecialchars($str, ENT_NOQUOTES);
+  # convert HTML "active chars" only, no non-ASCII characters
+  return htmlspecialchars($str, ENT_NOQUOTES);
 }
 $htmlEntit = 'htmlEntit';
 

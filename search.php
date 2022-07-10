@@ -35,7 +35,7 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
 			( create_by   LIKE $search_pattern_sql OR
 			  name        LIKE $search_pattern_sql OR
 			  description LIKE $search_pattern_sql ) ) ";
-  if ( preg_match('/^\d+$/', $search_str) )
+  if ( preg_match('/^\d+$/u', $search_str) )
     # maybe a booking number shall be searched for
     $where_clause .= "OR id = $search_str";
   $where_clause .= ')';
@@ -73,10 +73,10 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
 			     "userclub != '$userclub' )";
     $query_display .= ' ' . $lang['qd_forallbutme'];
   }
-  elseif ( preg_match('/^club_(.+)/', $sel_owner, $matches) ) {
+  elseif ( preg_match('/^club_(.+)/u', $sel_owner, $matches) ) {
     $where_clause  .= " AND userclub = '" . addslashes($matches[1]) . "'";
     $query_display .= ' ' . $lang['qd_for'] . ' <font color="blue">' .
-		      $htmlEntit(strtoupper($matches[1])) . $lang['members']
+		      $htmlEntit(mb_strtoupper($matches[1])) . $lang['members']
 		      . '</font>';
   }
   elseif ( $sel_owner != 'all' ) {
