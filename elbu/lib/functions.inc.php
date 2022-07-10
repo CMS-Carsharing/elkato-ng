@@ -1364,11 +1364,32 @@ function check_arg($name, $regexp = FALSE, $default_value = NULL)
   # trim surrounding whitespace
   $value = trim($_REQUEST[$name]);
 
-  if ( ! $regexp || preg_match($regexp, $value) )
-    return $value;
-  else  
-    return $default_value;
-}
+  if ( $regexp )
+    # check regex given -> must match, otherwise return default
+    if ( preg_match($regexp, $value) )
+      return $value;
+    else
+      return $default_value;
+
+  else
+    # no regex given -> check if valid UTF-8 (source:
+    # https://stackoverflow.com/questions/1523460/ensuring-valid-utf-8-in-php)
+    if ( preg_match(
+           '/^ (?: [\x09\x0A\x0D\x20-\x7E]            # ASCII
+                 | [\xC2-\xDF][\x80-\xBF]             # non-overlong 2-byte
+                 | \xE0[\xA0-\xBF][\x80-\xBF]         # excluding overlongs
+                 | [\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}  # straight 3-byte
+                 | \xED[\x80-\x9F][\x80-\xBF]         # excluding surrogates
+                 | \xF0[\x90-\xBF][\x80-\xBF]{2}      # planes 1-3
+                 | [\xF1-\xF3][\x80-\xBF]{3}          # planes 4-15
+                 | \xF4[\x80-\x8F][\x80-\xBF]{2}      # plane 16
+               ) *$/xs', $value) )
+      return $value;
+    else
+      # no valid UTF-8 (should not happen if input comes from webpage form
+      # delivered by ourselves)
+      return $default_value;
+} # function check_arg()
 
 
 function htmlEntit($str) {
