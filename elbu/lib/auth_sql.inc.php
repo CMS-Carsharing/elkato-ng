@@ -122,24 +122,23 @@ function authCheckGivenUser(&$user, $pass)
 
   # No superuser, normal login
   # Get user from table.
-  # Apparently, the basic authentication data can be supplied either
-  # ISO-8859-1 or UTF-8 encoded and we can't enforce a specific one of them.
-  # Therefore, we search the database for both variants.
-  if ( $row =
-    db_query("select id
-		from `user`
-	       where club = '$userclub'
-		 and ((id       = '" . addslashes(            $user ) . "' and
-		       password = '" . md5       (            $pass ) . "')
-		      or
-		      (id       = '" . addslashes(utf8_decode($user)) . "' and
-		       password = '" . md5       (utf8_decode($pass)) . "'))",
-	     DB_RETURN_SINGLE_ROW_ASSOC) )
-  {
-    # write back the user id returned by the database,
-    # to get rid of ISO/UTF uncertainty
-    # (for this, $user must be passed back to calling functions
-    #  as a by-reference argument)
+  # As long as we do not experience any user/password encoding trouble
+  # in the UTF-8-based application, we refrain from any precaution
+  # in this regard and rely on the authentication data delivered by the
+  # browsers to always be UTF-8 encoded.
+  if ( $row = db_query("select id
+                          from `user`
+                         where club = '$userclub'
+                           and id       = '" . addslashes($user) . "'
+                           and password = '" . md5       ($pass) . "'",
+                       DB_RETURN_SINGLE_ROW_ASSOC) ) {
+    # The database charset collation allows certain spelling deviations (mainly
+    # concerning umlauts and accent letters) to still be accepted as valid
+    # login names. However, if, for example, user SÜßER logs in as "sußer",
+    # we still want to use the well-defined and saved name SÜßER in the
+    # application. For this, we write back the user id returned by the database
+    # to the $user variable. (For this, $user must be passed back to calling
+    # functions as a by-reference argument.)
     $user = $row['id'];
     
     logmsg(aut, 1, "User $user valid for user club $userclub.");
