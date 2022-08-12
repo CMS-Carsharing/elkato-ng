@@ -121,9 +121,13 @@ else
 		      $endmonth,   $endday,      $endyear);
 
   # e-car charging duration calculation (yet to be amended later)
-  # this initialization can also be done more centrally later
-  if ( ! isset($ecar_charge_duration) ) $ecar_charge_duration = 0;
-  $endtime = $trip_end + $ecar_charge_duration;
+  $endtime = $trip_end + ( is_array($ecar_charge_duration)
+                           ? # value is given per vehicle
+                             # -> pick the current one, if specified
+                             $ecar_charge_duration[$room_id] ?? 0
+                           : # value is specified globally for all vehicles
+                             # (i.e. as integer) or not at all (-> default = 0)
+                             $ecar_charge_duration ?? 0 );
 // }
 
 $duration = $trip_end - $starttime;
