@@ -4,12 +4,17 @@ function zemtuCreateEntry($startTime,
 			  $endTime,
 			  $zemtuVehicleId,
 			  $elbuEntryId,
-			  $zemtuAuthToken)
+			  $zemtuUserAuthToken)
 {
   global $gl, $lang;
+
+  # get appropriate Zemtu auth token, in case booking is external
+  list($zemtuAuthToken, $zErrMsg) =
+                          zemtuGetAuthToken('token', $zemtuUserAuthToken);
+  if ( ! empty($zErrMsg) ) return [NULL, $zErrMsg];
   
   $zErrMsg = $zEntryId = NULL;
-  
+
   #
   # compile booking data as JSON
   #
@@ -84,11 +89,14 @@ function zemtuCreateEntry($startTime,
 } # function zemtuCreateEntry
 
 
-function zemtuDeleteEntry($zEntryId,
-			  $zemtuAuthToken)
+function zemtuDeleteEntry($zEntryId, $bookingUser)
 {
   global $gl, $lang;
 
+  # get appropriate Zemtu auth token, in case booking is external
+  list($zemtuAuthToken, $zErrMsg) = zemtuGetAuthToken('user', $bookingUser);
+  if ( ! empty($zErrMsg) ) return [NULL, $zErrMsg];
+  
   $zErrMsg = NULL;
   
   $curlHandle = curl_init(); # create a new cURL resource
@@ -137,7 +145,55 @@ function zemtuDeleteEntry($zEntryId,
 } # function zemtuDeleteEntry
 
 
-function zemtuGetAuthToken($elbuUser, $zemtuPassword)
+#
+# get Zemtu auth token appropriate for a booking for the given user;
+# if booking is external, replace auth token of given user
+# by the one assigned to the external booker group
+#
+# arguments:
+#   1. either "user" or "token"
+#   2. either the booking's user or their auth token, according to
+#      the value of argument 1
+#
+# returns array containing:
+#   1. retrieved auth token
+#   2. error message (NULL on success)
+#
+function zemtuGetAuthToken($argName, $argValue) {
+  global $club, $userclub, $zemtu, $lang;
+
+  if ( $club == $userclub )
+    # internal booking
+    if ( $argName == 'token' )
+      # auth token supplied by caller -> simply use it, nothing else to do
+      return [$argValue, NULL];
+    else
+      # user name given -> token is to be retrieve from DB (see below)
+      $userForBooking = $argValue;
+
+  else
+    # external booking
+    # determine internal user to map the "real" booking user to in Zemtu:
+    # - either specified explicitly in group configuration
+    # - or, by default: same as the external group ID
+    $userForBooking = $zemtu->mapGroupToUser[$userclub] ?? $userclub;
+
+  # retrieve token for booking's user from database
+  if ( $authToken =
+         db_query("SELECT zemtu_auth_token FROM `user`
+                    WHERE club = '$club'
+                      AND id   = '" . addslashes($userForBooking) . "'",
+                  DB_RETURN_SINGLE_VALUE) )
+    return [$authToken, NULL]; # success
+  else
+    return [NULL, langMsg('no_zemtu_token', mb_strtoupper($userForBooking))];
+} # function zemtuGetAuthToken
+
+
+#
+# retrieve new auth token for unser from Zemtu
+#
+function zemtuRetrieveAuthToken($elbuUser, $zemtuPassword)
 {
   global $gl, $lang;
   
@@ -199,6 +255,6 @@ function zemtuGetAuthToken($elbuUser, $zemtuPassword)
 
   # arrived here -> could not extract token from response
   return [$lang['response_no_token'], ''];
-}
+} # function zemtuRetrieveAuthToken
 
 ?>

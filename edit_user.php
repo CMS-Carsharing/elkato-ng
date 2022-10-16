@@ -66,7 +66,7 @@ if ( $userid ) {
 	 $zemtuPasswd = check_arg('zemtu_passwd') ) {
       # retrieve auth token anew
       list($zemtuGetAuthTokenMsg, $zemtuAuthTokenTemp) =
-				    zemtuGetAuthToken($userid, $zemtuPasswd);
+                              zemtuRetrieveAuthToken($userid, $zemtuPasswd);
       if ( $zemtuGetAuthTokenMsg == '' ) # message empty -> success
 	$zemtuAuthTokenNew = $zemtuAuthTokenTemp;
       else

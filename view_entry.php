@@ -23,7 +23,7 @@ if ( ! $b = selectSingleBooking($id, true) )
 			   '<p>
 		<script language="JavaScript"><!--
 		   document.write("<a href=\"javascript:history.back()\">")
-		   document.write("' . $lang[returnprev] . '</a>")
+		   document.write("' . $lang['returnprev'] . '</a>")
 		 //--></script>']);
 
 log_booking('view', $b);

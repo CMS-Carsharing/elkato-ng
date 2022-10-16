@@ -55,19 +55,7 @@ $area  = $b['area_id'];
 if ( $zemtuEntryId = $b['zemtu_id'] ) {
   # delete Zemtu booking first (no matter whether our booking shall be
   # deleted or cancelled)
-  $zemtuErrMsg = '';
-  
-  $zemtuAuthToken =
-    db_query("SELECT zemtu_auth_token FROM `user`
-	       WHERE club = '$b[userclub]'
-		 AND id   = '" . addslashes($b['name']) . "'",
-	     DB_RETURN_SINGLE_VALUE);
-  if ( ! $zemtuAuthToken )
-    $zemtuErrMsg = langMsg('no_zemtu_token',
-                           mb_strtoupper($b['userclub']) . "-$b[name]");
-
-  if ( ! $zemtuErrMsg )
-    $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $zemtuAuthToken);
+  $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $b['name']);
 
   if ( $zemtuErrMsg ) {
     # deleting the Zemtu booking failed (for whatever reason)
