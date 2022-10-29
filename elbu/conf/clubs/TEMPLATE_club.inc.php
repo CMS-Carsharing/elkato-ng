@@ -9,11 +9,15 @@ $club_name = 'Carsharing-Verein Hintertupfingen e.V.';
 $club_home = 'http://www.carsharing-hintertupfingen.de/';
 
 # hard-coded admin users (at least one)
+# (if club participates in external booking business,
+# define this in config file <club>-user.inc.php instead)
 $auth['admin'][] = 'MUELLER';   # e-mail address here (just for documentation)
 $auth['admin'][] = 'MEIER';     # e-mail address here (just for documentation)
 #...
 
 # list of privileged bookers (optional)
+# (if club participates in external booking business,
+# define this in config file <club>-user.inc.php instead)
 #$auth['privileged'][] = 'SCHULZE';
 #$auth['privileged'][] = 'SCHMIDT';
 #...

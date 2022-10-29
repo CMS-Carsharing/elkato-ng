@@ -14,7 +14,7 @@ print_header();
 
 
 # retrieve user authorization level
-$is_admin = (authGetUserLevel() >= USER_LEVEL_ADMIN);
+$is_admin = (authGetUserLevel(true) >= USER_LEVEL_ADMIN);
 
 if ( $is_admin ) {
   # admin user

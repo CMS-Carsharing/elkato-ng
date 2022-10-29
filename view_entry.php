@@ -23,7 +23,7 @@ if ( ! $b = selectSingleBooking($id, true) )
 			   '<p>
 		<script language="JavaScript"><!--
 		   document.write("<a href=\"javascript:history.back()\">")
-		   document.write("' . $lang[returnprev] . '</a>")
+		   document.write("' . $lang['returnprev'] . '</a>")
 		 //--></script>']);
 
 log_booking('view', $b);
@@ -49,12 +49,14 @@ if ( $cancelinfo )
 echo "<p>\n";
 
 if ( ! $b['storno'] )
-{ # only effective bookings are editable and removable
-  if (    $userclub == $b['userclub']
-       && (     $auth['change_for_others'] >= 2
+{ # only active bookings are editable and removable
+  if ( # active user and booking belong to same club (in- or external)
+       # -> permission settings of user club apply
+       $userclub == $b['userclub']
+       && ( $auth['change_for_others'] >= 2
 	    || ($auth['change_for_others'] >= 1 && $b['create_by'] == $user)
-	    ||  $b['name'] == $user
-	    ||  authGetUserLevel() >= USER_LEVEL_PRIVILEGED) )
+	    || $b['name'] == $user
+	    || authGetUserLevel() >= USER_LEVEL_PRIVILEGED) )
   # TEMPORARY: bookings with on-board computer not changeable
   if ( $b['zemtu_id'] ) {
     # with Zemtu booking -> not changeable
@@ -73,11 +75,18 @@ if ( ! $b['storno'] )
   #  echo " - <a href=\"edit_entry.php?club=$club&id=$id&edit_type=series" .
   #       "&day=$day&month=$month&year=$year\">$lang[editseries]</a>";
 
-  if (    $userclub == $b['userclub']
-       && (     $auth['delete_for_others'] >= 2
-	    || ($auth['delete_for_others'] >= 1 && $b['create_by'] == $user)
-	    ||  $b['name'] == $user
-	    ||  authGetUserLevel() >= USER_LEVEL_PRIVILEGED) )
+  if ( ( # active user and booking belong to same club (in- or external)
+         # -> permission settings of user club apply
+         $userclub == $b['userclub']
+         && ( $auth['delete_for_others'] >= 2
+              || ($auth['delete_for_others'] >= 1 && $b['create_by'] == $user)
+              || $b['name'] == $user
+              || authGetUserLevel() >= USER_LEVEL_PRIVILEGED ) )
+       ||
+       ( # active user is internal, booking is external
+         # -> only admin is allowed delete
+         $userclub == $club && $b['userclub'] != $club
+         && authGetUserLevel(true) == USER_LEVEL_ADMIN ) )
     echo "<A HREF=\"del_entry.php$club_url&id=$id\"
 	     onClick=\"return confirm('" . $lang['confirmdel'] . "');\">" .
 	     $lang['deleteentry'] . "</A>
