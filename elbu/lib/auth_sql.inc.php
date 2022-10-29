@@ -154,45 +154,72 @@ function authCheckGivenUser(&$user, $pass)
 
 /* authGetUserLevel($user)
  * 
- * Determines the user's access level
+ * Determines the current user's access level
  * 
- * $user - The user name
+ * $checkInternal:
+ *   true  for: only internal users are allowed to have elevated permissions
+ *              (used for base data maintenance)
+ *   false for: both internal and external users are allowed to have
+ *              elevated permissions (used for booking activities)
  *
  * Returns:
  *   The user's access level
  */
-function authGetUserLevel()
+function authGetUserLevel($checkInternal = false)
 {
   global $user, $auth, $club, $userclub;
+  
+  static $buf = [];
 
   logmsg(ent, 2, "--> authGetUserLevel($user)");
 
-  if ( ! isset($user) ) {
-    # User not logged in
-    logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_NOT_LOGGED_ON . ')');
-    return USER_LEVEL_NOT_LOGGED_ON;
-  }
+  # first, check buffer for already determined result
+  if ( ($result = $buf[$checkInternal] ?? null) === null ) {
+    # result not yet buffered -> determine user level now
+    logmsg(aut, 2, 'user level ' .
+                   ($checkInternal ? 'with checkInternal option ' : '') .
+                   'not yet buffered');
+    
+    if ( ! isset($user) ) # User not logged in
+      $result = ['level'  => USER_LEVEL_NOT_LOGGED_ON,
+                 'logmsg' => 'no logged-on user'];
+
+    # if check for internal user is requested,
+    # external users cannot have elevated rights
+    elseif ( $checkInternal && $club != $userclub )
+      $result = ['level'  => USER_LEVEL_NORMAL,
+                 'logmsg' => "User $user@$userclub is normal because external"];
+
+    # the following checks may apply to both internal and external users;
+    # for this to work properly, $auth['admin'] and $auth['privileged']
+    # must be set in the userclub configuration, not the club configuration,
+    # wherever external access is allowed
+    
+    # try hardcoded admin array
+    elseif ( in_array($user, $auth['admin']) )
+      $result = ['level'  => USER_LEVEL_ADMIN,
+                 'logmsg' => "User $user is admin"];
+    
+    # try hardcoded privileged users array
+    elseif ( in_array($user, $auth['privileged']) )
+      $result = ['level'  => USER_LEVEL_PRIVILEGED,
+                 'logmsg' => "User $user is privileged booker"];
+    
+    # everybody else is access level '1'
+    else
+      $result = ['level'  => USER_LEVEL_NORMAL,
+                 'logmsg' => "User $user@$userclub is normal user"];
   
-  # try hardcoded admin array (only for internal users)
-  if ( $club == $userclub  &&  in_array($user, $auth['admin']) ) {
-    logmsg(aut, 2, "User $user is admin!");
-    logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_ADMIN . ')');
-    return USER_LEVEL_ADMIN;
-  }
-  
-  # try hardcoded privileged users array
-  # EXTERNAL USERS NOT YET IMPLEMENTED HERE
-  if ( $club == $userclub  &&  in_array($user, $auth['privileged']) ) {
-    logmsg(aut, 2, "User $user is privileged booker!");
-    logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_PRIVILEGED . ')');
-    return USER_LEVEL_PRIVILEGED;
-  }
-  
-  # Everybody else is access level '1'
-  logmsg(aut, 2, "User $user@$userclub is normal user!");
-  logmsg(ent, 2, '<-- authGetUserLevel(' . USER_LEVEL_NORMAL . ')');
-  return USER_LEVEL_NORMAL;
-}
+    # buffer result
+    $buf[$checkInternal] = $result;
+  } # data not yet buffered
+
+  # log and return result
+  logmsg(aut, 2, $result['logmsg']);
+  logmsg(ent, 2, "<-- authGetUserLevel($result[level])");
+
+  return $result['level'];
+} # function authGetUserLevel
 
 function getUserName()        {  global $user;  return $user;  }
 function getUserPassword()    {  global $pass;  return $pass;  }

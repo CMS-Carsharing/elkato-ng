@@ -145,7 +145,7 @@ function print_header($optionalArgs = [])
             </TD>
             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <A HREF="admin_index.php<?= $url_args ?>"
-                ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                ><?= $lang[authGetUserLevel(true) >= USER_LEVEL_ADMIN
                        ? 'admin' : 'settings']?></A>
             </TD>
             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
@@ -269,7 +269,7 @@ function print_header($optionalArgs = [])
               <p>
                 <A onClick="closeDropdownMenu('mainMenu')"
                    HREF="admin_index.php<?= $url_args ?>"
-                 ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                 ><?= $lang[authGetUserLevel(true) >= USER_LEVEL_ADMIN
                         ? 'admin' : 'settings']?></A>
               </p>
               <p>

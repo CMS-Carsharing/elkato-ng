@@ -27,8 +27,8 @@ function showBooking($b, $show_creation_data = FALSE) {
 	       $htmlEntit($b['description']),
 	       $detailsAllowed);
   showTableRow($lang['booking_no'], $b['id']);
-  if ( $b['zemtu_id'] && authGetUserLevel() >= USER_LEVEL_ADMIN )
-    # Zemtu booking ID is shown to administrators only
+  if ( $b['zemtu_id'] && authGetUserLevel(true) >= USER_LEVEL_ADMIN )
+    # Zemtu booking ID is shown to internal administrators only
     showTableRow('Zemtu-ID', $b['zemtu_id']);
 
   if ( $show_creation_data ) {

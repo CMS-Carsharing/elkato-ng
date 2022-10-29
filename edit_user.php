@@ -12,12 +12,12 @@ set_date_if_unset();
 $userid = toUpperCaseGermanDoubleS(check_arg('userid'));
 
 
-if ( getAuthorised(USER_LEVEL_ADMIN, FALSE, FALSE) ) {
+if ( authGetUserLevel(true) >= USER_LEVEL_ADMIN ) {
   # we are admin
   $user_edits = false;
 } else {
   $user_edits = true;
-  # user is only allowed to edit his own record
+  # user is allowed to edit their own record only
   if ( getUserName() != $userid )
   {
     showAccessDenied();

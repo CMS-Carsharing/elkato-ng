@@ -95,10 +95,10 @@ function mrbsCheckFree($room_id, $starttime, $endtime, $ignore)
  * 
  * Delete an entry, or optionally all entrys.
  * 
- * $user   - Who's making the request
  * $id     - The entry to delete
  * $series - If set, delete the series, except user modified entrys
  * $all    - If set, include user modified entrys in the series delete
+ * $newid  - If set, the ID of the booking superseding the current one
  *
  * Returns:
  *   0        - An error occured
@@ -108,7 +108,7 @@ function mrbsDelEntry($id, $series, $all, $newid = -1)
 {
   global $user, $club, $now;
   
-  logmsg(ent, 2, "--> mrbsDelEntry($user, $id, $series, $all)");
+  logmsg(ent, 2, "--> mrbsDelEntry($id, $series, $all, $newid)");
   $res = db_query("SELECT repeat_id FROM `entry`
 		    WHERE club = '$club'
 		      AND id = $id");
@@ -137,6 +137,8 @@ function mrbsDelEntry($id, $series, $all, $newid = -1)
   
   while( $row = $res->fetch_assoc() )
   {
+    # this check is completely broken; see comment on getWritable() in
+    # mrbs_auth.inc.php
     if ( ! getWritable($row['create_by'], $user, $row['name']) )
       continue;
     

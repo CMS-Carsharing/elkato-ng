@@ -37,11 +37,18 @@ if ( ! $b || $b['storno'] )
 }
 
 # check whether we are supposed to delete this booking
-if (    $b['userclub'] != $userclub
-     || ! (      $auth['delete_for_others'] >= 2
-	    || ( $auth['delete_for_others'] >= 1 && $b['create_by'] == $user )
-	    ||   $b['name'] == $user
-	    ||   authGetUserLevel() >= USER_LEVEL_PRIVILEGED ) )
+if ( ! ( ( # active user and booking belong to same club (in- or external)
+           # -> permission settings of user club apply
+           $userclub == $b['userclub']
+           && ( $auth['delete_for_others'] >= 2
+                || ($auth['delete_for_others'] >= 1 && $b['create_by'] == $user)
+                || $b['name'] == $user
+                || authGetUserLevel() >= USER_LEVEL_PRIVILEGED ) )
+         ||
+         ( # active user is internal, booking is external
+           # -> only admin is allowed delete
+           $userclub == $club && $b['userclub'] != $club
+           && authGetUserLevel(true) == USER_LEVEL_ADMIN ) ) )
   showAccessDenied();
 
 

@@ -24,17 +24,13 @@ require "auth_$auth[type].inc.php";
  *                 1 - normal access
  *                 2 - Admin access
  * 
- * Returns:
- *   0        - The user does not have the required access
- *   non-zero - The user has the required access
+ * Returns: nothing; exits immediately if authorization failed
  */
-function getAuthorised($level = USER_LEVEL_NORMAL,
-		       $exit  = TRUE, $load_userprefs = TRUE)
+function getAuthorised($level = USER_LEVEL_NORMAL)
 {
-  global $lang, $auth,
-	 $day, $month, $year, $area, $user, $club, $userclub, $user_level;
+  global $auth, $user, $club, $userclub;
 
-  logmsg(ent, 2, "--> getAuthorized($level, $exit, $load_userprefs)");
+  logmsg(ent, 2, "--> getAuthorized($level)");
 
   # gather fundamental user data
   $user = getUserName();            # is set globally here
@@ -43,49 +39,49 @@ function getAuthorised($level = USER_LEVEL_NORMAL,
   // read access for everyone without validation
   if     ( $level == 0 && $auth['read_access'] == 0 )
     {
-      $retval = 1;
-      $user_level = USER_LEVEL_NOT_LOGGED_ON;
+      $success = true;
       logmsg(dbg, 1, 'Read access for everyone');
     }
   elseif ( ! authValidateUser($user, $pass) )
     {
-      $retval = 0;
-      $user_level = USER_LEVEL_NOT_LOGGED_ON;
+      $success = false;
       logmsg(dbg, 1, "User $user not validated");
     }
   
-  # Level=1 ==> normal 'read' access
+  # level = 1 ==> normal 'read' access
   elseif ( $level == 1 && $auth['read_access'] )
-    {
-      $retval = 1;
-      $user_level = USER_LEVEL_NORMAL;
-      logmsg(dbg, 1, "Normal read access for user $user");
-    }
+  {
+    $success = true;
+    logmsg(dbg, 1, "Normal read access for user $user");
+  }
   else
-    {
-      $retval = (authGetUserLevel() >= $level);
-      if ( $retval )
-	logmsg(dbg, 1, "Auth level $level for user $user@$userclub reached");
-      else
-	logmsg(dbg, 1, "Auth level $level for user $user@$userclub missed");
-    }
+  {
+    # so far, for entering an ELBU page, admin level is always needed for
+    # the car owner group, never for the external booker group; therefore,
+    # this association can be hardcoded here
+    $success = (authGetUserLevel($level >= USER_LEVEL_ADMIN) >= $level);
+    if ( $success )
+      logmsg(dbg, 1, "Auth level $level for user $user@$userclub reached");
+    else
+      logmsg(dbg, 1, "Auth level $level for user $user@$userclub missed");
+  }
 
-  if ( $retval == 0 && $exit ) {
+  if ( ! $success ) {
     # don't return; issue 'no permission' message and die
-    logmsg(aut, 1, "$user@$userclub: not authorized");
+    logmsg(aut, 1, "$user@$userclub: not authorized with user level $level");
     showAccessDenied();
     exit;
   }
 
-  if ( $load_userprefs ) load_user_preferences();
+  load_user_preferences();
 
   # optional post login hook function, to be defined in club or userclub
   # config file
   function_exists('PostLoginHook') and PostLoginHook();
 
-  logmsg(ent, 2, "<-- getAuthorized($retval)");
-  return $retval;
-}
+  logmsg(ent, 2, "<-- getAuthorized()");
+} # function getAuthorised
+
 
 /* getWritable($creator, $user, $name)
  * 
@@ -98,6 +94,10 @@ function getAuthorised($level = USER_LEVEL_NORMAL,
  *   0        - The user does not have the required access
  *   non-zero - The user has the required access
  */
+# Comment: This function is completely broken (always returns 1) but also
+#          superfluous anyway because superseded by other permission control
+#          constructs. It should be removed completely whenever the whole
+#          permission concept is thoroughly revised.
 function getWritable($owner, $owner_club, $creator)
 {
   global $auth, $user, $userclub;
@@ -126,7 +126,7 @@ function getWritable($owner, $owner_club, $creator)
 }
 
 function authCheckBookingReadDetails($b) {
-  # check whether current user is allowed to see bokking details;
+  # check whether current user is allowed to see booking details;
   # returns true if yes, false otherwise
   global $auth, $user, $userclub;
 
