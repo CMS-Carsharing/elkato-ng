@@ -62,7 +62,7 @@ $area  = $b['area_id'];
 if ( $zemtuEntryId = $b['zemtu_id'] ) {
   # delete Zemtu booking first (no matter whether our booking shall be
   # deleted or cancelled)
-  $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $b['name']);
+  $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $b['name'], $b['userclub']);
 
   if ( $zemtuErrMsg ) {
     # deleting the Zemtu booking failed (for whatever reason)
