@@ -1393,8 +1393,9 @@ function check_arg($name, $regexp = FALSE, $default_value = NULL)
 
 
 function htmlEntit($str) {
-  # convert HTML "active chars" only, no non-ASCII characters
-  return htmlspecialchars($str, ENT_NOQUOTES);
+  # convert HTML "active chars" only, including single + double quotes
+  # (for usage in "<input value="...">"), but no other non-ASCII characters
+  return htmlspecialchars($str, ENT_QUOTES | ENT_HTML5);
 }
 $htmlEntit = 'htmlEntit';
 
