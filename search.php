@@ -29,12 +29,21 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
     exit;
   }
 
-  $search_pattern_sql = "'%" . addslashes($search_str) . "%'";
-  $where_clause  = "( ( storno    = 0    AND
-			end_time >= $now AND
-			( create_by   LIKE $search_pattern_sql OR
-			  name        LIKE $search_pattern_sql OR
-			  description LIKE $search_pattern_sql ) ) ";
+  # switched from "LIKE %...%" to "INSTR(...) > 0" because:
+  # - searching for only a substring anyway
+  # - equally fast
+  # - MySQL's INSTR() respects "ä = ae" relations in collation
+  #   utf8mb4_german2_ci (used for the booking description column),
+  #   whereas LIKE does not
+  # if ever switching back to LIKE (perhaps due to switching to a DBMS
+  # not supporting INSTR()), escaping the LIKE metacharacters %, _, and \
+  # must be added to the usual SQL string escaping
+  $search_str_sql = "'" . addslashes($search_str) . "'";
+  $where_clause   = "( ( storno    = 0    AND
+                         end_time >= $now AND
+                         ( INSTR(create_by  , $search_str_sql) > 0  OR
+                           INSTR(name       , $search_str_sql) > 0  OR
+                           INSTR(description, $search_str_sql) > 0 ) )";
   if ( preg_match('/^\d+$/u', $search_str) )
     # maybe a booking number shall be searched for
     $where_clause .= "OR id = $search_str";
@@ -137,8 +146,9 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
 
   $search_descr = check_arg('search_descr');
   if ( $search_descr ) {
-    $where_clause  .= " AND description LIKE '%" .
-		      addslashes($search_descr) . "%'";
+    # switched from "LIKE %...%" to "INSTR(...) > 0" -- see above
+    $where_clause  .= " AND INSTR(description, '" .
+                      addslashes($search_descr) . "') > 0";
     $query_display .= ', ' . $lang['qd_descr_cont'] .
 		      ' "<font color="blue">' .
 		      $htmlEntit($search_descr) . '</font>"';
