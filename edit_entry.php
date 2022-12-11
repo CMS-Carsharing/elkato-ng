@@ -200,7 +200,7 @@ print_header([# omit disabling caching on proxies and clients
 			  WHERE club = '$userclub'
 			  ORDER BY id");
 	while ( $row = $res->fetch_assoc() ) {
-	  echo "<OPTION VALUE=\"$row[id]\"" .
+	  echo '<OPTION VALUE="' . $htmlEntit($row['id']) . '"' .
 		( $b['name'] == $row['id'] ? ' SELECTED' : '' ) . '>';
 	  echo $htmlEntit("$row[id] ($row[description])");
 	  echo "</OPTION>\n";

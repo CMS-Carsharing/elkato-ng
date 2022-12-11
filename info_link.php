@@ -9,7 +9,7 @@ getAuthorised();
 db_query("update `user`
 	     set info_seen = $now
 	   where club = '$userclub'
-	     and id   = '" . addslashes($user) . "'");
+	     and id   = '" . db_escape_string($user) . "'");
 
 # forward to given info page
 header("Location: $info_link");

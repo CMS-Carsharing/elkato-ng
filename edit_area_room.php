@@ -60,11 +60,11 @@ if ( $room )
 	      new clRoom($roomOld));
     db_query("UPDATE `room`
 		 SET room_name     = '" .
-		       addslashes(check_arg('room_name'))   . "',
+		       db_escape_string(check_arg('room_name'))   . "',
 		     description   = '" .
-		       addslashes(check_arg('description')) . "',
+		       db_escape_string(check_arg('description')) . "',
 		     info_url      = '" .
-		       addslashes(check_arg('info_url'))    . "',
+		       db_escape_string(check_arg('info_url'))    . "',
 		     area_id       = '" .
 		       check_arg('area_id',       '/^\d+$/', 1) . "',
 		     display_order = '" .
@@ -218,8 +218,8 @@ if ( $area )
 	      '', new clArea($areaOld));
 
     db_query("UPDATE `area`
-		 SET area_name     = '" . addslashes(check_arg('area_name'))
-					. "',
+		 SET area_name     = '" . db_escape_string(
+                                                check_arg('area_name')) . "',
 		     display_order = '" . check_arg('display_order',
 						    '/^\d+$/', 1) . "',
 		     table_font_spacing

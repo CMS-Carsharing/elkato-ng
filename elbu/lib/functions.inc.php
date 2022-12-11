@@ -405,7 +405,7 @@ function load_user_preferences() {
   # (the opposite is done in setCurrentViewtype() in week_day.inc.php)
   $res = db_query("SELECT * FROM `user`
 		    WHERE club = '$userclub'
-		      AND id = '" . addslashes($user) . "'");
+		      AND id = '" . db_escape_string($user) . "'");
   if ( $row = $res->fetch_assoc() ) {
     switch ( $row['viewtype'] ) {
       # These are the legacy view codes which indicate that the user
@@ -1284,7 +1284,7 @@ function getUserDescr($id, $uclub = NULL)
   
   return db_query("SELECT description FROM `user`
 		    WHERE club = '$uclub'
-		      AND id = '" . addslashes($id) . "'",
+		      AND id = '" . db_escape_string($id) . "'",
 		  DB_RETURN_SINGLE_VALUE);
 }
 
@@ -1334,13 +1334,13 @@ function setParam($name, $value)
 
   # first try to set the existing entry
   if ( db_query("UPDATE `param`
-		    SET value = '" . addslashes($value) . "'
+		    SET value = '" . db_escape_string($value) . "'
 		  WHERE club  = '$club'
 		    AND name  = '$name'") == 0 )
     # no entry changed -> insert newly
     db_query("INSERT INTO `param`
 		     (  club,    name,                   value)
-	      VALUES ('$club', '$name', '" . addslashes($value) . "')");
+	      VALUES ('$club', '$name', '" . db_escape_string($value) . "')");
 }
 
 function getParam($paramName, $defaultValue = NULL)

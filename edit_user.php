@@ -50,12 +50,12 @@ print_header();
 
 <?php 
 if ( $userid ) {
-  $userid_slashed = addslashes($userid);
-  
+  $userid_for_sql = db_escape_string($userid);
+
   if ( $change_user = check_arg('change_user') ) {
     $row = db_query("SELECT * FROM `user`
 		      WHERE club = '$userclub'
-			AND id   = '$userid_slashed'",
+			AND id   = '$userid_for_sql'",
 		    DB_RETURN_SINGLE_ROW_ASSOC);
     $user_descr_raw = $row['description'];
     log_admin('changebefore', 'user', '', $userid,
@@ -79,12 +79,12 @@ if ( $userid ) {
     $result =
       db_query("UPDATE `user`
 		   SET description      = '" .
-			 addslashes(check_arg('description')) . "',
+			 db_escape_string(check_arg('description')) . "',
 		       account          =  " .
 			 check_arg('account', '/^\d+$/', 0) . ",
 		       zemtu_auth_token = '$zemtuAuthTokenNew'
 		 WHERE club = '$userclub'
-		   AND id   = '$userid_slashed'");
+		   AND id   = '$userid_for_sql'");
 
     # check whether password shall be set
     $passwd1 = check_arg('passwd1');
@@ -98,7 +98,7 @@ if ( $userid ) {
 	$sql = "UPDATE `user`
 		   SET password = '" . md5($passwd1) . "'
 		 WHERE club = '$userclub'
-		   AND id   = '$userid_slashed'";
+		   AND id   = '$userid_for_sql'";
 	$result = db_query($sql);
         $set_password_msg = $lang['pwd_changed'];
 	log_admin('changeafter', 'user', '', $userid, '--PASSWORD CHANGED--');
@@ -111,7 +111,7 @@ if ( $userid ) {
 
   $row = db_query("SELECT * FROM `user`
 		    WHERE club = '$userclub'
-		      AND id   = '$userid_slashed'",
+		      AND id   = '$userid_for_sql'",
 		  DB_RETURN_SINGLE_ROW_ASSOC);
   log_admin(( $change_user ? 'changeafter' : 'view' ),
 	    'user', '', $userid, "$row[description] ($row[account])",
@@ -135,12 +135,16 @@ if ( $userid ) {
   </font></strong></center>
 <?php } ?>
 
+<?php
+  $userid_for_html = $htmlEntit($userid);
+?>
+
 <form action="<?= "$_SERVER[PHP_SELF]$club_url" ?>" method="post">
-<input type=hidden name="userid" value="<?=$row['id']?>">
+<input type=hidden name="userid" value="<?= $userid_for_html ?>">
 <TABLE align=center>
  <TR>
    <TD><?= $lang['user_id'] ?></TD>
-   <TD><?= $htmlEntit($userid) ?> </TD>
+   <TD><?= $userid_for_html ?> </TD>
  </TR>
  <TR>
    <TD><?= $lang['description'] ?></TD>

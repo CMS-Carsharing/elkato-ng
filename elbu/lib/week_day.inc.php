@@ -42,7 +42,7 @@ function setCurrentViewtype() {
     db_query("update `user`
 		 set viewtype = $viewtype_no
 	       where club     = '$userclub'
-		 and id       = '" . addslashes($user) . "'");
+		 and id       = '" . db_escape_string($user) . "'");
   }
 } # function setCurrentViewtype()
 

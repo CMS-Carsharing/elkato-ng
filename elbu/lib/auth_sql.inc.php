@@ -129,8 +129,8 @@ function authCheckGivenUser(&$user, $pass)
   if ( $row = db_query("select id
                           from `user`
                          where club = '$userclub'
-                           and id       = '" . addslashes($user) . "'
-                           and password = '" . md5       ($pass) . "'",
+                           and id       = '" . db_escape_string($user) . "'
+                           and password = '" . md5             ($pass) . "'",
                        DB_RETURN_SINGLE_ROW_ASSOC) ) {
     # The database charset collation allows certain spelling deviations (mainly
     # concerning umlauts and accent letters) to still be accepted as valid

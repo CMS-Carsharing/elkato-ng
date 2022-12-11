@@ -29,7 +29,8 @@ if ( $type == 'area' )
 			  ( club,       id,
 			    area_name,  display_order)
 		   values ('$club',    $area,
-			   '" . addslashes($name) . "', $display_order)") ) {
+			   '" . db_escape_string($name) .
+                           "', $display_order)") ) {
       logmsg(adm, 1, "Area \"$name\" added; id = $area");
       log_admin('create', 'area', $area, "$name/$display_order", '',
 		 new clArea(array('club'          => $club,
@@ -54,16 +55,16 @@ elseif ( $type == 'room' )
   else {
     # $sql = "insert into ${club}_room
     #                (room_name, area_id, description, capacity)
-    #         values ('" . addslashes($name) . "',        $area,
-    #                 '" . addslashes($description) . "', $capacity)";
+    #         values ('" . db_escape_string($name) . "',        $area,
+    #                 '" . db_escape_string($description) . "', $capacity)";
     if ( db_query("insert into `room`
 			  (club,        id,
 			   room_name,   area_id,
 			   description, display_order)
 		   values ('$club', $ins_id,
-			   '" . addslashes($name) . "',
+			   '" . db_escape_string($name) . "',
 			   $area,
-			   '" . addslashes($description) . "',
+			   '" . db_escape_string($description) . "',
 			   $display_order)") ) {
       logmsg(adm, 1, "Added room \"$name\" with description " .
 		     "\"$description\" to area $area, id = $ins_id");

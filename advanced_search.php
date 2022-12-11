@@ -57,7 +57,7 @@ print_header(['disable_caching' => false]);
 		if ( $row['id']            == $user                 ||
 		     authGetUserLevel()    >= USER_LEVEL_PRIVILEGED ||
 		     $auth['read_details'] >= 2 )
-		  echo "<option value=\"$row[id]\"" .
+		  echo '<option value="' . $htmlEntit($row[id]) . '"' .
 		       ( $row['id'] == $user ? ' selected' : '' ) .
 		       '>' . $htmlEntit($row['id']) . ' (' .
 		       $htmlEntit($row['description']) .
@@ -176,7 +176,7 @@ print_header(['disable_caching' => false]);
 		if ( $row['id']            == $user                 ||
 		     authGetUserLevel()    >= USER_LEVEL_PRIVILEGED ||
 		     $auth['read_details'] >= 2 )
-		  echo "<option value=\"$row[id]\">" .
+		  echo '<option value="' . $htmlEntit($row[id]) .'">' .
 		       $htmlEntit($row['id']) . ' (' .
 		       $htmlEntit($row['description']) .
 		       ")</option>\n";

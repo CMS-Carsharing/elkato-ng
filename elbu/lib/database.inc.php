@@ -52,7 +52,8 @@ class DbQueryResult {
         return NULL;
     }
   }
-}
+} # class DbQueryResult
+
 
 # class for query formulations; sole purpose:
 # creating the space-tidied up version of the query (for logging) only if needed
@@ -81,7 +82,8 @@ class DbQueryString {
 	return '';
     }
   }
-}
+} # class DbQueryString
+
 
 function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
   global $logtype, $db_conn;
@@ -188,10 +190,22 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
   }
 
   return $retVal;
-}
+} # function db_query
 
 
+#
+# simple wrapper for DBS-specific string escape function
+#
+function db_escape_string($str) {
+  global $db_conn;
 
+  return $db_conn->real_escape_string($str);
+} # function db_escape_string()
+
+
+#
+# Initialization
+#
 # Establish a database connection.
 # "persistent" is faster and--regarding table locks etc.--
 # uncritical for us since we don't use them
@@ -204,9 +218,11 @@ if ( $db_conn->connect_error ) {
   exit;
 }
 
-# this is necessary if the MySQL server defaults to a different charset;
-# in a shared hosting environment we may not be allowed to set the server
-# default, thus we better set the connection charset here
+# - this is necessary if the MySQL server defaults to a different charset;
+#   in a shared hosting environment we may not be allowed to set the server
+#   default, thus we better set the connection charset here
+# - moreover, it is precondition for mysqli_real_escape_string()
+#   (see above, function db_escape_string())
 $db_conn->set_charset('utf8mb4');
 
 # we could also set the connection collation via SET NAMES,

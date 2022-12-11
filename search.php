@@ -38,7 +38,7 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
   # if ever switching back to LIKE (perhaps due to switching to a DBMS
   # not supporting INSTR()), escaping the LIKE metacharacters %, _, and \
   # must be added to the usual SQL string escaping
-  $search_str_sql = "'" . addslashes($search_str) . "'";
+  $search_str_sql = "'" . db_escape_string($search_str) . "'";
   $where_clause   = "( ( storno    = 0    AND
                          end_time >= $now AND
                          ( INSTR(create_by  , $search_str_sql) > 0  OR
@@ -46,7 +46,7 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
                            INSTR(description, $search_str_sql) > 0 ) )";
   if ( preg_match('/^\d+$/u', $search_str) )
     # maybe a booking number shall be searched for
-    $where_clause .= "OR id = $search_str";
+    $where_clause .= " OR id = $search_str";
   $where_clause .= ')';
 		   
   $order_clause = 'start_time asc';
@@ -78,18 +78,18 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
   
   $sel_owner = check_arg('sel_owner');
   if     ( $sel_owner == 'all_but_me' ) {
-    $where_clause  .= " AND ( name     != '" . addslashes($user) . "' OR " .
-			     "userclub != '$userclub' )";
+    $where_clause  .= " AND ( name   != '" . db_escape_string($user) .
+                      "' OR userclub != '$userclub' )";
     $query_display .= ' ' . $lang['qd_forallbutme'];
   }
   elseif ( preg_match('/^club_(.+)/u', $sel_owner, $matches) ) {
-    $where_clause  .= " AND userclub = '" . addslashes($matches[1]) . "'";
+    $where_clause  .= " AND userclub = '" . db_escape_string($matches[1]) . "'";
     $query_display .= ' ' . $lang['qd_for'] . ' <font color="blue">' .
 		      $htmlEntit(mb_strtoupper($matches[1])) . $lang['members']
 		      . '</font>';
   }
   elseif ( $sel_owner != 'all' ) {
-    $where_clause  .= " AND name = '" . addslashes($sel_owner) . "'" .
+    $where_clause  .= " AND name = '" . db_escape_string($sel_owner) . "'" .
 		      " AND userclub = '$userclub'";
     $query_display .= ' ' . $lang['qd_for'] .
 		      ' <font color="blue">' .
@@ -144,14 +144,13 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
 		      '</font>';
   }
 
-  $search_descr = check_arg('search_descr');
-  if ( $search_descr ) {
+  if ( ($search_descr = check_arg('search_descr')) !== null ) {
     # switched from "LIKE %...%" to "INSTR(...) > 0" -- see above
     $where_clause  .= " AND INSTR(description, '" .
-                      addslashes($search_descr) . "') > 0";
+                      db_escape_string($search_descr) . "') > 0";
     $query_display .= ', ' . $lang['qd_descr_cont'] .
 		      ' "<font color="blue">' .
-		      $htmlEntit($search_descr) . '</font>"';
+		      $htmlEntit(db_escape_string($search_descr)) . '</font>"';
   }
   
   $active   = check_arg('active',   '/^on$/');
@@ -167,11 +166,12 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
   
   $sel_booker = check_arg('sel_booker');
   if     ( $sel_booker == 'all_but_me' ) {
-    $where_clause  .= " AND create_by != '" . addslashes($user) . "'";
+    $where_clause  .= " AND create_by != '" . db_escape_string($user) . "'";
     $query_display .= ', ' . $lang['qd_chg_not_me'];
   }
   elseif ( $sel_booker != 'all' ) {
-    $where_clause  .= " AND create_by = '" . addslashes($sel_booker) . "'";
+    $where_clause  .= " AND create_by = '" . db_escape_string($sel_booker)
+                      . "'";
     $query_display .= ', ' . $lang['qd_chg_by'] .
 		      ' <font color="blue">' .
 		      $htmlEntit($sel_booker) . '</font>';

@@ -192,7 +192,7 @@ function zemtuGetAuthToken($argName, $argValue, $bookingUserClub = NULL) {
   if ( $authToken =
          db_query("SELECT zemtu_auth_token FROM `user`
                     WHERE club = '$club'
-                      AND id   = '" . addslashes($userForBooking) . "'",
+                      AND id   = '" . db_escape_string($userForBooking) . "'",
                   DB_RETURN_SINGLE_VALUE) )
     return [$authToken, NULL]; # success
   else

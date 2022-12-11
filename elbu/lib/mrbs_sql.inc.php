@@ -159,7 +159,7 @@ function mrbsDelEntry($id, $series, $all, $newid = -1)
       $num_del = db_query("UPDATE `entry`
 			      SET storno    = '" . ( $newid > 0
 						     ? '2' : '1' ) . "',
-				  create_by = '" . addslashes($user) . "'
+				  create_by = '" . db_escape_string($user) . "'
 			    WHERE club = '$club'
 			      AND id   = $row[id]");
       $stornoed++;
@@ -255,11 +255,11 @@ function mrbsCreateSingleEntry($starttime,
 		  $entry_type,
 		  $repeat_id,
 		  $room_id,
-		  '" . addslashes($user) . "',
-		  '" . addslashes($name) . "',
+		  '" . db_escape_string($user) . "',
+		  '" . db_escape_string($name) . "',
 		  '$userclub',
 		  '$type',
-		  '" . addslashes($description) . "')";
+		  '" . db_escape_string($description) . "')";
   $res = db_query($sql);
 
  /*
@@ -323,8 +323,8 @@ function mrbsCreateRepeatEntry($starttime, $endtime, $rep_type, $rep_enddate, $r
 {
   global $club;
   
-  $name        = addslashes($name);
-  $description = addslashes($description);
+  $name        = db_escape_string($name);
+  $description = db_escape_string($description);
   
   logmsg(ent, 2, "-->mrbsCreateRepeatEntry($starttime, $endtime, " .
 		 "$rep_type, $rep_enddate, $rep_opt, $room_id, $creator, " .

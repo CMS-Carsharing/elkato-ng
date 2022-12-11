@@ -218,7 +218,8 @@ $res =
 	       and $startOrEndTimeField >= $report_start
 	       and $startOrEndTimeField <  $report_end" .
 	       ( $room_id   ? " and room_id =  $room_id"    : '' ) .
-	       ( $sel_owner ? " and name    = '" . addslashes($sel_owner) . "'"
+	       ( $sel_owner ? " and name    = '" .
+                                db_escape_string($sel_owner) . "'"
 			    : '' ) .
 	   " order by $order_by");
 

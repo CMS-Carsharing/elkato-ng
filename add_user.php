@@ -13,10 +13,9 @@ if ( $userid == '' )
   $err = $lang['enter_name_first'];
 
 if ( empty($err) ) {
-  $userid_q = addslashes($userid);
   if ( ! db_query("insert into `user`
-			  (  club,                       id)
-		   values ('$club', '" . addslashes($userid) . "')") )
+			  (  club,                             id)
+		   values ('$club', '" . db_escape_string($userid) . "')") )
     $err = $db_conn->error;
 }
 
