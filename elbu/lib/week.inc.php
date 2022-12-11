@@ -400,28 +400,27 @@ for ( $daystart = $begindate;
     echo '<tr class=weekrow>';
 
     # room name header column
-    if ( $thisroom['info_url'] != '' )
+    $roomNameForHtml = $htmlEntit($thisroom['name']);
+    echo "<td nowrap class=room$room_index>";
+    if ( $thisroom['info_url'] != '' ) {
       # room name with link to info page
-      echo "<td nowrap class=room$room_index>" .
-	   "<a class=room$room_index" .
+      $infoUrlForHtml = $htmlEntit($thisroom['info_url']);
+      echo "<a class=room$room_index" .
 	     ' style="border-bottom: 1px dotted; font-weight: normal" ' .
 	      'target=_new ' .
-	      "onclick=\"return launchWindow('" .
-		$thisroom['info_url'] . "')\" " .
-	      'title="' .
-	       $htmlEntit($thisroom['name'])  . ' (' .
-	       $htmlEntit($thisroom['descr']) . ')" ' .
-	      "href=\"$thisroom[info_url]\">" .
-	       $htmlEntit($thisroom['name'])  .
-	   "</a>&nbsp;</td>\n";
+              "onclick=\"return launchWindow('$infoUrlForHtml')\" " .
+              "title=\"$roomNameForHtml (" .
+               $htmlEntit($thisroom['descr']) . ')" ' .
+              "href=\"$infoUrlForHtml\">" .
+               $roomNameForHtml  .
+	   '</a>';
+    }
     else
       # room name with title, w/o link
-      echo "<td nowrap class=room$room_index>" .
-	   '<span style="border-bottom: 1px dotted" title="' .
-	   $htmlEntit($thisroom['name'])  . ' (' .
-	   $htmlEntit($thisroom['descr']) . ')">' .
-	   $htmlEntit($thisroom['name'])  .
-	   "</span>&nbsp;</td>\n";
+      echo '<span style="border-bottom: 1px dotted" title="' .
+           "$roomNameForHtml (" . $htmlEntit($thisroom['descr']) . ')">' .
+           "$roomNameForHtml</span>";
+    echo "&nbsp;</td>\n";
 
     echo "<td class=wv><code class=wv>$dst_change_offset_today";
     

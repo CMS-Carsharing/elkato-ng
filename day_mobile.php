@@ -146,25 +146,25 @@ foreach ( array_keys($rooms) as $room_index ) {
   echo '<tr>'; # open table row for room
 
   # room name header column
+  $roomNameForHtml = $htmlEntit($thisroom['name']);
   echo '<td nowrap style="text-align: center; white-space: nowrap">';
-  if ( $thisroom['info_url'] != '' )
+  if ( $thisroom['info_url'] != '' ) {
     # room name with link to info page
+    $infoUrlForHtml = $htmlEntit($thisroom['info_url']);
     echo '<a style="border-bottom: 1px dotted; font-weight: normal" ' .
 	    'target=_new ' .
-	    "onclick=\"return launchWindow('$thisroom[info_url]')\" " .
-	    'title="' .
-	     $htmlEntit($thisroom['name'])  . ' (' .
+	    "onclick=\"return launchWindow('$infoUrlForHtml')\" " .
+	    "title=\"$roomNameForHtml (" .
 	     $htmlEntit($thisroom['descr']) . ')" ' .
-	    "href=\"$thisroom[info_url]\">" .
-	     $htmlEntit($thisroom['name'])  .
+	    "href=\"$infoUrlForHtml\">" .
+	     $roomNameForHtml  .
 	 '</a>';
+  }
   else
     # room name with title, w/o link
     echo '<span style="border-bottom: 1px dotted" title="' .
-	 $htmlEntit($thisroom['name'])  . ' (' .
-	 $htmlEntit($thisroom['descr']) . ')">' .
-	 $htmlEntit($thisroom['name'])  .
-	 '</span>';
+	 "$roomNameForHtml (" . $htmlEntit($thisroom['descr']) . ')">' .
+	 "$roomNameForHtml</span>";
   echo "&nbsp;</td>\n";
 
   # retrieve all bookings of this room within the given day
