@@ -102,7 +102,7 @@ if ( $removed > 0 )
     $storno_url_suffix = "&cancelid=$id";
   else
     $storno_url_suffix = '&delstart=' . $b['start_time'] .
-			 '&delend='   . $b['end_time'] .
+			 '&delend='   . $b['trip_end'] .
 			 '&delroom='  . $b['room_id'] .
 			 '&delname='  . $b['name'];
 

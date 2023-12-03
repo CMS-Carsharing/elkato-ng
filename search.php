@@ -126,7 +126,7 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
     $e_from_month = check_arg('e_from_month', '/^\d+$/',    1);
     $e_from_year  = check_arg('e_from_year',  '/^\d+$/', 2000);
     $e_from_time  = mktime(0, 0, 0, $e_from_month, $e_from_day, $e_from_year);
-    $where_clause  .= ' AND end_time >= ' . $e_from_time;
+    $where_clause  .= ' AND trip_end >= ' . $e_from_time;
     $query_display .= ', ' . $lang['qd_e_from'] . ' <font color="blue">' .
 		      timeString($e_from_time, 5) . '</font>';
   }
@@ -136,7 +136,8 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
     $e_to_day       = check_arg('e_to_day',   '/^\d+$/',    1);
     $e_to_month     = check_arg('e_to_month', '/^\d+$/',    1);
     $e_to_year      = check_arg('e_to_year',  '/^\d+$/', 2000);
-    $where_clause  .= ' AND end_time < ' .
+    # "<=" relation means: end time at 24:00 still counts as "at that day"
+    $where_clause  .= ' AND trip_end <= ' .
 		      mktime(0, 0, 0, $e_to_month, $e_to_day + 1, $e_to_year);
     $query_display .= ', ' . $lang['qd_e_to'] . ' <font color="blue">' .
 		      timeString(mktime(0, 0, 0, $e_to_month,
@@ -386,8 +387,8 @@ while ( $row = $result->fetch_assoc() )
     <TD        style="border-right: none;">
       <?= timeString($row['end_time'], 9) ?></TD>
     <TD nowrap style="border-left: none;">
-      <?= timeString($row['end_time']) ?></TD>
-    <TD nowrap><?= durationString($row['end_time'] - $row['start_time'], 2) ?>
+      <?= timeString($row['trip_end']) ?></TD>
+    <TD nowrap><?= durationString($row['trip_end'] - $row['start_time'], 2) ?>
 	       </TD>
     <TD nowrap><A HREF="view_entry.php<?= $club_url ?>&id=<?= $row['id'] ?>"
 	       ><img alt="show" src="img/magnify.gif"
