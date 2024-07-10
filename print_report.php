@@ -227,14 +227,15 @@ $res =
 $overlap_res =
   db_query("SELECT old.id         AS old_id,
 		   new.id         AS id,         new.name     AS name,
-		   new.start_time AS start_time, new.end_time AS end_time
+		   new.start_time AS start_time, new.end_time AS end_time,
+                   new.trip_end   AS trip_end
 	      FROM `entry` AS old
 	      JOIN `entry` AS new
-		ON old.club    = new.club
-	       AND old.room_id = new.room_id
-	       AND old.id      < new.id
-	       AND NOT ( old.start_time >= new.end_time OR
-			 new.start_time >= old.end_time )
+		ON old.club       = new.club
+	       AND old.room_id    = new.room_id
+	       AND old.id         < new.id
+	       AND old.start_time < new.end_time
+               AND old.end_time   > new.start_time
 	     WHERE old.club                  = '$club'
 	       AND old.$startOrEndTimeField >= $report_start
 	       AND old.$startOrEndTimeField <  $report_end
@@ -363,7 +364,7 @@ while ( $b = $res->fetch_assoc() ) {
 	
 	  # advance start time of next period to examine
 	  # only if overlapping booking ends farther in the future
-	  if ( $start_run < $ob['end_time'] ) $start_run = $ob['end_time'];
+	  if ( $start_run < $ob['trip_end'] ) $start_run = $ob['trip_end'];
 	} # loop over overlapping bookings
     
 	# add non-overlapped period row if booking ends non-overlapped

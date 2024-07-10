@@ -90,9 +90,9 @@ function showBooking($b, $show_creation_data = FALSE) {
 		 WHERE club    = '$club'
 		   AND id      > $b[id]
 		   AND room_id = $b[room_id]
-		   AND NOT ( $b[start_time] >=         end_time OR
-				start_time  >= $storno_end_time )
-		 ORDER BY start_time, end_time");
+                   and start_time < $storno_end_time
+		   AND trip_end   > $b[start_time]
+		 ORDER BY start_time, trip_end");
 
     # walk through overlapping bookings and compute overlap periods
     $start_run = $b['start_time'];
@@ -143,7 +143,7 @@ function showBooking($b, $show_creation_data = FALSE) {
 
       # advance start time of next period to examine
       # only if overlapping booking ends farther in the future
-      if ( $start_run < $ob['end_time'] ) $start_run = $ob['end_time'];
+      if ( $start_run < $ob['trip_end'] ) $start_run = $ob['trip_end'];
     } # loop over overlapping bookings
 
     # flush preceding covered period row, if any present at all
@@ -220,7 +220,7 @@ function print_overlap_ref($ob) {
 
   return "<a href=\"view_entry.php$url_args&id=" . $ob['id'] . "\">" .
 	   timeString($ob['start_time'], 6) . '&nbsp;-&nbsp;' .
-	   timeString($ob['end_time'], 6) . '&nbsp;&nbsp;' .
+	   timeString($ob['trip_end'], 6) . '&nbsp;&nbsp;' .
 	   "(Nr.&nbsp;$ob[id])" .
 	   (authCheckBookingReadDetails($ob)
 	      ? '&nbsp;&nbsp;' . $htmlEntit(printBookedFor($ob))
