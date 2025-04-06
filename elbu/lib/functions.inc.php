@@ -201,7 +201,10 @@ function print_header($optionalArgs = [])
       <div class="mobilePageHead mobileOnly">
         <!-- invisible left-side dropdown menu button spacer -->
         <div style="width: 24px"></div>
-        <div style="flex-grow: 1; text-align: center"><?= $club_name ?></div>
+        <div style="flex-grow: 1; text-align: center">
+          <?= $club_home ? "<a href=\"$club_home\">$club_name</a>"
+                         : $club_name ?>
+        </div>
         <div class=dropdownMenuButton>
           <!-- the dropdown menu button -->
           <div style="font-size: 1.7rem; line-height: 1.2"
