@@ -8,6 +8,7 @@
 
 # however, some distributed files exist in those directories, too
 !/elbu/conf/global/tables.sql
+!/elbu/conf/global/db_update_scripts
 !/local/.htaccess
 
 # material belonging to the carsharing groups

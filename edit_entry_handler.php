@@ -139,7 +139,7 @@ $room      = db_query("SELECT * FROM `room`
 		      DB_RETURN_SINGLE_ROW_ASSOC);
 $entryUser = db_query("SELECT * FROM `user`
 			WHERE club = '$userclub'
-			  AND id   = '" . addslashes($name) . "'",
+			  AND id   = '" . db_escape_string($name) . "'",
 		      DB_RETURN_SINGLE_ROW_ASSOC);
 
 
@@ -159,7 +159,7 @@ if ( $oldId ) {
 #  else
 #    $entryUserOld = db_query("SELECT * FROM `user`
 #			       WHERE club = '$userclub'
-#				 AND id   = '" . addslashes($name) . "'",
+#				 AND id   = '" . db_escape_string($name) . "'",
 #			     DB_RETURN_SINGLE_ROW_ASSOC);
 #  
 #  $room = db_query("SELECT * FROM `room`
@@ -388,7 +388,8 @@ if ( $errmsg ||
   //--></SCRIPT>
   <FORM NAME="main" ACTION="edit_entry_handler.php" METHOD="GET">
     <?= $gl->std_input ?>
-    <INPUT TYPE=HIDDEN NAME="name"        VALUE="<?= $name        ?>">
+    <INPUT TYPE=HIDDEN NAME="name"
+                       VALUE="<?= $htmlEntit($name) ?>">
     <INPUT TYPE=HIDDEN NAME="description"
 		       VALUE="<?= $htmlEntit($description) ?>">
     <INPUT TYPE=HIDDEN NAME="startday"    VALUE="<?= $startday    ?>">
@@ -404,12 +405,13 @@ if ( $errmsg ||
     <INPUT TYPE=HIDDEN NAME="type"        VALUE="<?= $type        ?>">
     <INPUT TYPE=HIDDEN NAME="rep_type"    VALUE="<?= $rep_type    ?>">
     <INPUT TYPE=HIDDEN NAME="room_id"     VALUE="<?= $room_id     ?>">
-    <INPUT TYPE=HIDDEN NAME="create_by"   VALUE="<?= $create_by   ?>">
+    <INPUT TYPE=HIDDEN NAME="create_by"
+                       VALUE="<?= $htmlEntit($create_by) ?>">
     <INPUT TYPE=HIDDEN NAME="rep_id"      VALUE="<?= $rep_id      ?>">
     <INPUT TYPE=HIDDEN NAME="edit_type"   VALUE="<?= $edit_type   ?>">
     <INPUT TYPE=HIDDEN NAME="confirmed"   VALUE="1">
-    <?= $cond_acc  ? "<INPUT TYPE=HIDDEN NAME=\"acc\" VALUE=\"on\" >\n" : '' ?>
-    <?= $oldId ? "<INPUT TYPE=HIDDEN NAME=\"id\"  VALUE=\"$oldId\">\n" : '' ?>
+    <?= $cond_acc ? "<INPUT TYPE=HIDDEN NAME=\"acc\" VALUE=\"on\" >\n" : '' ?>
+    <?= $oldId ? "<INPUT TYPE=HIDDEN NAME=\"id\" VALUE=\"$oldId\">\n" : '' ?>
 
     <!-- the proceeding buttons -->
     <p>

@@ -29,15 +29,24 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
     exit;
   }
 
-  $search_pattern_sql = "'%" . addslashes($search_str) . "%'";
-  $where_clause  = "( ( storno    = 0    AND
-			end_time >= $now AND
-			( create_by   LIKE $search_pattern_sql OR
-			  name        LIKE $search_pattern_sql OR
-			  description LIKE $search_pattern_sql ) ) ";
+  # switched from "LIKE %...%" to "INSTR(...) > 0" because:
+  # - searching for only a substring anyway
+  # - equally fast
+  # - MySQL's INSTR() respects "ä = ae" relations in collation
+  #   utf8mb4_german2_ci (used for the booking description column),
+  #   whereas LIKE does not
+  # if ever switching back to LIKE (perhaps due to switching to a DBMS
+  # not supporting INSTR()), escaping the LIKE metacharacters %, _, and \
+  # must be added to the usual SQL string escaping
+  $search_str_sql = "'" . db_escape_string($search_str) . "'";
+  $where_clause   = "( ( storno    = 0    AND
+                         end_time >= $now AND
+                         ( INSTR(create_by  , $search_str_sql) > 0  OR
+                           INSTR(name       , $search_str_sql) > 0  OR
+                           INSTR(description, $search_str_sql) > 0 ) )";
   if ( preg_match('/^\d+$/u', $search_str) )
     # maybe a booking number shall be searched for
-    $where_clause .= "OR id = $search_str";
+    $where_clause .= " OR id = $search_str";
   $where_clause .= ')';
 		   
   $order_clause = 'start_time asc';
@@ -69,18 +78,18 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
   
   $sel_owner = check_arg('sel_owner');
   if     ( $sel_owner == 'all_but_me' ) {
-    $where_clause  .= " AND ( name     != '" . addslashes($user) . "' OR " .
-			     "userclub != '$userclub' )";
+    $where_clause  .= " AND ( name   != '" . db_escape_string($user) .
+                      "' OR userclub != '$userclub' )";
     $query_display .= ' ' . $lang['qd_forallbutme'];
   }
   elseif ( preg_match('/^club_(.+)/u', $sel_owner, $matches) ) {
-    $where_clause  .= " AND userclub = '" . addslashes($matches[1]) . "'";
+    $where_clause  .= " AND userclub = '" . db_escape_string($matches[1]) . "'";
     $query_display .= ' ' . $lang['qd_for'] . ' <font color="blue">' .
 		      $htmlEntit(mb_strtoupper($matches[1])) . $lang['members']
 		      . '</font>';
   }
   elseif ( $sel_owner != 'all' ) {
-    $where_clause  .= " AND name = '" . addslashes($sel_owner) . "'" .
+    $where_clause  .= " AND name = '" . db_escape_string($sel_owner) . "'" .
 		      " AND userclub = '$userclub'";
     $query_display .= ' ' . $lang['qd_for'] .
 		      ' <font color="blue">' .
@@ -117,7 +126,7 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
     $e_from_month = check_arg('e_from_month', '/^\d+$/',    1);
     $e_from_year  = check_arg('e_from_year',  '/^\d+$/', 2000);
     $e_from_time  = mktime(0, 0, 0, $e_from_month, $e_from_day, $e_from_year);
-    $where_clause  .= ' AND end_time >= ' . $e_from_time;
+    $where_clause  .= ' AND trip_end >= ' . $e_from_time;
     $query_display .= ', ' . $lang['qd_e_from'] . ' <font color="blue">' .
 		      timeString($e_from_time, 5) . '</font>';
   }
@@ -127,7 +136,8 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
     $e_to_day       = check_arg('e_to_day',   '/^\d+$/',    1);
     $e_to_month     = check_arg('e_to_month', '/^\d+$/',    1);
     $e_to_year      = check_arg('e_to_year',  '/^\d+$/', 2000);
-    $where_clause  .= ' AND end_time < ' .
+    # "<=" relation means: end time at 24:00 still counts as "at that day"
+    $where_clause  .= ' AND trip_end <= ' .
 		      mktime(0, 0, 0, $e_to_month, $e_to_day + 1, $e_to_year);
     $query_display .= ', ' . $lang['qd_e_to'] . ' <font color="blue">' .
 		      timeString(mktime(0, 0, 0, $e_to_month,
@@ -135,13 +145,13 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
 		      '</font>';
   }
 
-  $search_descr = check_arg('search_descr');
-  if ( $search_descr ) {
-    $where_clause  .= " AND description LIKE '%" .
-		      addslashes($search_descr) . "%'";
+  if ( ($search_descr = check_arg('search_descr')) !== null ) {
+    # switched from "LIKE %...%" to "INSTR(...) > 0" -- see above
+    $where_clause  .= " AND INSTR(description, '" .
+                      db_escape_string($search_descr) . "') > 0";
     $query_display .= ', ' . $lang['qd_descr_cont'] .
 		      ' "<font color="blue">' .
-		      $htmlEntit($search_descr) . '</font>"';
+		      $htmlEntit(db_escape_string($search_descr)) . '</font>"';
   }
   
   $active   = check_arg('active',   '/^on$/');
@@ -157,11 +167,12 @@ if ( ($search_str = check_arg('search_str')) != NULL ) {
   
   $sel_booker = check_arg('sel_booker');
   if     ( $sel_booker == 'all_but_me' ) {
-    $where_clause  .= " AND create_by != '" . addslashes($user) . "'";
+    $where_clause  .= " AND create_by != '" . db_escape_string($user) . "'";
     $query_display .= ', ' . $lang['qd_chg_not_me'];
   }
   elseif ( $sel_booker != 'all' ) {
-    $where_clause  .= " AND create_by = '" . addslashes($sel_booker) . "'";
+    $where_clause  .= " AND create_by = '" . db_escape_string($sel_booker)
+                      . "'";
     $query_display .= ', ' . $lang['qd_chg_by'] .
 		      ' <font color="blue">' .
 		      $htmlEntit($sel_booker) . '</font>';
@@ -376,8 +387,8 @@ while ( $row = $result->fetch_assoc() )
     <TD        style="border-right: none;">
       <?= timeString($row['end_time'], 9) ?></TD>
     <TD nowrap style="border-left: none;">
-      <?= timeString($row['end_time']) ?></TD>
-    <TD nowrap><?= durationString($row['end_time'] - $row['start_time'], 2) ?>
+      <?= timeString($row['trip_end']) ?></TD>
+    <TD nowrap><?= durationString($row['trip_end'] - $row['start_time'], 2) ?>
 	       </TD>
     <TD nowrap><A HREF="view_entry.php<?= $club_url ?>&id=<?= $row['id'] ?>"
 	       ><img alt="show" src="img/magnify.gif"

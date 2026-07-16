@@ -37,11 +37,18 @@ if ( ! $b || $b['storno'] )
 }
 
 # check whether we are supposed to delete this booking
-if (    $b['userclub'] != $userclub
-     || ! (      $auth['delete_for_others'] >= 2
-	    || ( $auth['delete_for_others'] >= 1 && $b['create_by'] == $user )
-	    ||   $b['name'] == $user
-	    ||   authGetUserLevel() >= USER_LEVEL_PRIVILEGED ) )
+if ( ! ( ( # active user and booking belong to same club (in- or external)
+           # -> permission settings of user club apply
+           $userclub == $b['userclub']
+           && ( $auth['delete_for_others'] >= 2
+                || ($auth['delete_for_others'] >= 1 && $b['create_by'] == $user)
+                || $b['name'] == $user
+                || authGetUserLevel() >= USER_LEVEL_PRIVILEGED ) )
+         ||
+         ( # active user is internal, booking is external
+           # -> only admin is allowed delete
+           $userclub == $club && $b['userclub'] != $club
+           && authGetUserLevel(true) == USER_LEVEL_ADMIN ) ) )
   showAccessDenied();
 
 
@@ -55,19 +62,7 @@ $area  = $b['area_id'];
 if ( $zemtuEntryId = $b['zemtu_id'] ) {
   # delete Zemtu booking first (no matter whether our booking shall be
   # deleted or cancelled)
-  $zemtuErrMsg = '';
-  
-  $zemtuAuthToken =
-    db_query("SELECT zemtu_auth_token FROM `user`
-	       WHERE club = '$b[userclub]'
-		 AND id   = '" . addslashes($b['name']) . "'",
-	     DB_RETURN_SINGLE_VALUE);
-  if ( ! $zemtuAuthToken )
-    $zemtuErrMsg = langMsg('no_zemtu_token',
-                           mb_strtoupper($b['userclub']) . "-$b[name]");
-
-  if ( ! $zemtuErrMsg )
-    $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $zemtuAuthToken);
+  $zemtuErrMsg = zemtuDeleteEntry($zemtuEntryId, $b['name'], $b['userclub']);
 
   if ( $zemtuErrMsg ) {
     # deleting the Zemtu booking failed (for whatever reason)
@@ -107,7 +102,7 @@ if ( $removed > 0 )
     $storno_url_suffix = "&cancelid=$id";
   else
     $storno_url_suffix = '&delstart=' . $b['start_time'] .
-			 '&delend='   . $b['end_time'] .
+			 '&delend='   . $b['trip_end'] .
 			 '&delroom='  . $b['room_id'] .
 			 '&delname='  . $b['name'];
 

@@ -42,7 +42,7 @@ function setCurrentViewtype() {
     db_query("update `user`
 		 set viewtype = $viewtype_no
 	       where club     = '$userclub'
-		 and id       = '" . addslashes($user) . "'");
+		 and id       = '" . db_escape_string($user) . "'");
   }
 } # function setCurrentViewtype()
 
@@ -132,7 +132,7 @@ function displayCalendarViewHeader($optionalArgs = []) {
                                  ? ''
                                  : $lang['bookmsg_for'] . $htmlEntit($b['name']) ) .
                              $lang['bookmsg_from'] . timeString($b['start_time']) .
-                             $lang['bookmsg_to']   . timeString($b['end_time']) .
+                             $lang['bookmsg_to']   . timeString($b['trip_end']) .
                              '</a>';
             if ( isset($cancelid) ) {
               # change of existing booking
@@ -153,7 +153,7 @@ function displayCalendarViewHeader($optionalArgs = []) {
             echo $lang['bookmsg_book'] . ' <em>' . $htmlEntit($b['room_name']) .
                  $lang['bookmsg_for']  . $htmlEntit($b['name']) .
                  $lang['bookmsg_from'] . timeString($b['start_time']) .
-                 $lang['bookmsg_to']   . timeString($b['end_time']) .
+                 $lang['bookmsg_to']   . timeString($b['trip_end']) .
                  '</em> ' . $lang['bookmsg_canc'] .
                  " (<a href=\"view_entry.php$url_args&id=$cancelid&" .
                  "cancelinfo=1\">" .

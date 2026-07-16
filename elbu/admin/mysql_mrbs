@@ -4,7 +4,7 @@
 ELBU_BASEDIR="`readlink -m $0/../..`"
 . "$ELBU_BASEDIR/admin/db.conf"
 
-if [[ "$DBUSER" = "$DBADMIN" ]]; then
+if [ "$DBUSER" = "$DBADMIN" ]; then
   # operational and admin user of database are the same
   # -> use the password that is known anyway
   PASSWD_OPT="--password=$DBUSERPWD"

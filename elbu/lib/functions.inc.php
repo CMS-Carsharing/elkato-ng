@@ -145,7 +145,7 @@ function print_header($optionalArgs = [])
             </TD>
             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <A HREF="admin_index.php<?= $url_args ?>"
-                ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                ><?= $lang[authGetUserLevel(true) >= USER_LEVEL_ADMIN
                        ? 'admin' : 'settings']?></A>
             </TD>
             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
@@ -201,7 +201,10 @@ function print_header($optionalArgs = [])
       <div class="mobilePageHead mobileOnly">
         <!-- invisible left-side dropdown menu button spacer -->
         <div style="width: 24px"></div>
-        <div style="flex-grow: 1; text-align: center"><?= $club_name ?></div>
+        <div style="flex-grow: 1; text-align: center">
+          <?= $club_home ? "<a href=\"$club_home\">$club_name</a>"
+                         : $club_name ?>
+        </div>
         <div class=dropdownMenuButton>
           <!-- the dropdown menu button -->
           <div style="font-size: 1.7rem; line-height: 1.2"
@@ -269,7 +272,7 @@ function print_header($optionalArgs = [])
               <p>
                 <A onClick="closeDropdownMenu('mainMenu')"
                    HREF="admin_index.php<?= $url_args ?>"
-                 ><?= $lang[authGetUserLevel() >= USER_LEVEL_ADMIN
+                 ><?= $lang[authGetUserLevel(true) >= USER_LEVEL_ADMIN
                         ? 'admin' : 'settings']?></A>
               </p>
               <p>
@@ -405,7 +408,7 @@ function load_user_preferences() {
   # (the opposite is done in setCurrentViewtype() in week_day.inc.php)
   $res = db_query("SELECT * FROM `user`
 		    WHERE club = '$userclub'
-		      AND id = '" . addslashes($user) . "'");
+		      AND id = '" . db_escape_string($user) . "'");
   if ( $row = $res->fetch_assoc() ) {
     switch ( $row['viewtype'] ) {
       # These are the legacy view codes which indicate that the user
@@ -1284,7 +1287,7 @@ function getUserDescr($id, $uclub = NULL)
   
   return db_query("SELECT description FROM `user`
 		    WHERE club = '$uclub'
-		      AND id = '" . addslashes($id) . "'",
+		      AND id = '" . db_escape_string($id) . "'",
 		  DB_RETURN_SINGLE_VALUE);
 }
 
@@ -1334,13 +1337,13 @@ function setParam($name, $value)
 
   # first try to set the existing entry
   if ( db_query("UPDATE `param`
-		    SET value = '" . addslashes($value) . "'
+		    SET value = '" . db_escape_string($value) . "'
 		  WHERE club  = '$club'
 		    AND name  = '$name'") == 0 )
     # no entry changed -> insert newly
     db_query("INSERT INTO `param`
 		     (  club,    name,                   value)
-	      VALUES ('$club', '$name', '" . addslashes($value) . "')");
+	      VALUES ('$club', '$name', '" . db_escape_string($value) . "')");
 }
 
 function getParam($paramName, $defaultValue = NULL)
@@ -1393,8 +1396,9 @@ function check_arg($name, $regexp = FALSE, $default_value = NULL)
 
 
 function htmlEntit($str) {
-  # convert HTML "active chars" only, no non-ASCII characters
-  return htmlspecialchars($str, ENT_NOQUOTES);
+  # convert HTML "active chars" only, including single + double quotes
+  # (for usage in "<input value="...">"), but no other non-ASCII characters
+  return htmlspecialchars($str, ENT_QUOTES | ENT_HTML5);
 }
 $htmlEntit = 'htmlEntit';
 

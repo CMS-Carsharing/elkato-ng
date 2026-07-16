@@ -73,7 +73,7 @@ CREATE TABLE `entry`
   create_by   varchar(25)      NOT NULL,
   name        varchar(80)      NOT NULL,
   type        char             DEFAULT 'E',
-  description varchar(80)      DEFAULT '',
+  description varchar(80)      DEFAULT ''  COLLATE utf8mb4_german2_ci,
 
   storno      int              DEFAULT 0,
 

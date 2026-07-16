@@ -34,8 +34,8 @@ function setLock($lockObject, $lockKey, $waitForLock = true) {
 					 user, userclub)
 				 VALUES ('$club',
 					 '$lockObject',
-					 '" . addslashes($lockKey) . "',
-					 '" . addslashes($user)    . "',
+					 '" . db_escape_string($lockKey) . "',
+					 '" . db_escape_string($user)    . "',
 					 '$userclub')",
 				DB_RETURN_DUP_KEY_CHECK)) ) {
     # no success -> investigate error reason more thoroughly
@@ -90,7 +90,7 @@ function releaseLock($lockObject, $lockKey) {
   if ( db_query("DELETE FROM `lock`
 		  WHERE club       = '$club'
 		    AND object     = '$lockObject'
-		    AND object_key = '" . addslashes($lockKey) . "'") )
+		    AND object_key = '" . db_escape_string($lockKey) . "'") )
     # lock entry deleted
     logmsg(lck, 1, 'lock released for ' . printLockInfo($lockObject, $lockKey));
   else # no lock entry deleted--so none was pending, never mind

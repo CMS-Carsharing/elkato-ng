@@ -80,6 +80,11 @@ $auth['read_access']  = 1;
 #	only belonging entries (user=create_by or user=name) = 1
 #	every entry                                          = 2
 #	admin rooms and areas: administrator                 = 3
+# Comment: This permission control approach is conceptually nonsense
+#          (setting admin rights as global constant?!) and obsolete,
+#          as is function getWritable() in mrbs_auth.inc.php.
+#          Both should be removed completely whenever the whole
+#          permission concept is thoroughly revised.
 $auth['write_access'] = 0;
 
 # initialize empty array for privileged bookers

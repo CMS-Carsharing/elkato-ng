@@ -95,10 +95,10 @@ function mrbsCheckFree($room_id, $starttime, $endtime, $ignore)
  * 
  * Delete an entry, or optionally all entrys.
  * 
- * $user   - Who's making the request
  * $id     - The entry to delete
  * $series - If set, delete the series, except user modified entrys
  * $all    - If set, include user modified entrys in the series delete
+ * $newid  - If set, the ID of the booking superseding the current one
  *
  * Returns:
  *   0        - An error occured
@@ -108,7 +108,7 @@ function mrbsDelEntry($id, $series, $all, $newid = -1)
 {
   global $user, $club, $now;
   
-  logmsg(ent, 2, "--> mrbsDelEntry($user, $id, $series, $all)");
+  logmsg(ent, 2, "--> mrbsDelEntry($id, $series, $all, $newid)");
   $res = db_query("SELECT repeat_id FROM `entry`
 		    WHERE club = '$club'
 		      AND id = $id");
@@ -137,6 +137,8 @@ function mrbsDelEntry($id, $series, $all, $newid = -1)
   
   while( $row = $res->fetch_assoc() )
   {
+    # this check is completely broken; see comment on getWritable() in
+    # mrbs_auth.inc.php
     if ( ! getWritable($row['create_by'], $user, $row['name']) )
       continue;
     
@@ -157,7 +159,7 @@ function mrbsDelEntry($id, $series, $all, $newid = -1)
       $num_del = db_query("UPDATE `entry`
 			      SET storno    = '" . ( $newid > 0
 						     ? '2' : '1' ) . "',
-				  create_by = '" . addslashes($user) . "'
+				  create_by = '" . db_escape_string($user) . "'
 			    WHERE club = '$club'
 			      AND id   = $row[id]");
       $stornoed++;
@@ -253,11 +255,11 @@ function mrbsCreateSingleEntry($starttime,
 		  $entry_type,
 		  $repeat_id,
 		  $room_id,
-		  '" . addslashes($user) . "',
-		  '" . addslashes($name) . "',
+		  '" . db_escape_string($user) . "',
+		  '" . db_escape_string($name) . "',
 		  '$userclub',
 		  '$type',
-		  '" . addslashes($description) . "')";
+		  '" . db_escape_string($description) . "')";
   $res = db_query($sql);
 
  /*
@@ -321,8 +323,8 @@ function mrbsCreateRepeatEntry($starttime, $endtime, $rep_type, $rep_enddate, $r
 {
   global $club;
   
-  $name        = addslashes($name);
-  $description = addslashes($description);
+  $name        = db_escape_string($name);
+  $description = db_escape_string($description);
   
   logmsg(ent, 2, "-->mrbsCreateRepeatEntry($starttime, $endtime, " .
 		 "$rep_type, $rep_enddate, $rep_opt, $room_id, $creator, " .

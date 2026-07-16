@@ -8,7 +8,7 @@ getAuthorised(USER_LEVEL_ADMIN);
 set_date_if_unset();
 
 $userid         = toUpperCaseGermanDoubleS(check_arg('userid'));
-$userid_slashed = addslashes($userid);
+$userid_for_sql = db_escape_string($userid);
 
 
 # This is gonna blast away something. We want them to be really
@@ -22,13 +22,13 @@ if ( check_arg('confirm', '/^Y$/') )
   db_query("delete from `entry`
 	     where club     = '$club'
 	       and userclub = '$club'
-	       and name     = '$userid_slashed'");
+	       and name     = '$userid_for_sql'");
   logmsg(adm, 1, "Deleted all bookings for user $userid");
   
   # Now take out the user itself
   db_query("delete from `user`
 	     where club = '$club'
-	       and id   = '$userid_slashed'");
+	       and id   = '$userid_for_sql'");
   logmsg(adm, 1, "Deleted user $userid");
   log_admin('delete', 'user', '', $userid, '',
 	    new clUser(array('club'          => $club,
@@ -50,7 +50,7 @@ else
 	    from `entry`
 	   where club     = '$club'
 	     and userclub = '$club'
-	     and name     = '$userid_slashed'";
+	     and name     = '$userid_for_sql'";
   $res = db_query($sql);
   
   if ( $res->num_rows > 0 )
