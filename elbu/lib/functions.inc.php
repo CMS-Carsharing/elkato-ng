@@ -135,7 +135,7 @@ function print_header($optionalArgs = [])
           <TR>
             <TD CLASS=banner VALIGN=MIDDLE ALIGN=CENTER>
               <?php
-                if ( basename($SCRIPT_NAME) != 'logout.php' ) {
+                if ( basename($_SERVER['SCRIPT_NAME']) != 'logout.php' ) {
                   ?>
                     <A HREF="logout.php<?= $url_args ?>&do_logout=0"><!--
                       --><?= $lang['logout'] ?></A>
@@ -280,7 +280,7 @@ function print_header($optionalArgs = [])
                    HREF="help.php<?= $url_args ?>"><?= $lang['help'] ?></A>
               </p>
               <?php
-                if ( basename($SCRIPT_NAME) != 'logout.php' ) {
+                if ( basename($_SERVER['SCRIPT_NAME']) != 'logout.php' ) {
                   ?>
                     <p>
                       <A onClick="closeDropdownMenu('mainMenu')"
@@ -376,7 +376,7 @@ function get_web_browser () {
 
 function browserType($name) {
   # open for later additions on demand
-  return preg_match("/$name/ui", $_SERVER['HTTP_USER_AGENT']);
+  return preg_match("/$name/ui", $_SERVER['HTTP_USER_AGENT'] ?? '');
 }
 
 
@@ -588,9 +588,11 @@ function mysql_date_to_str ( $indate ) {
   if ( strlen ( $indate ) > 0 ) {
     $list = explode('-', $indate);
     $d    = mktime (0, 0, 0, $list[1], $list[2], $list[0]);
-    return strftime('%A, %B %d, %Y', $d);
+    #return strftime('%A, %B %d, %Y', $d); # PHP < 8.0
+    return timeString($d, 'EEEE, MMMM dd, y');
   } else {
-    return strftime('%A, %B %d, %Y');
+    #return strftime('%A, %B %d, %Y'); # PHP < 8.0
+    return timeString(time(), 'EEEE, MMMM dd, y');
   }
 }
 
@@ -661,164 +663,164 @@ function timeString($t, $format = 0)
 {
   global $lang, $lang_set;
 
-  switch ( $format ) {
-    case 0:
-      # numerical date and time, without seconds
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  return strftime ('%d.%m.%y, %H:%M', $t);
-	  break;
-	default:
-	  return strftime ('%Y-%m-%d, %I:%M %p', $t);
-      }
-      break;
-    case 1:
-      # numerical date and time with seconds
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  return strftime ('%d.%m.%y, %H:%M:%S', $t);
-	  break;
-	default:
-	  return strftime ('%Y-%m-%d, %I:%M:%S %p', $t);
-      }
-      break;
-    case 2:
-      # day and month abbreviation, for trailer
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  return strftime ('%d.&nbsp;%b', $t);
-	  break;
-	default:
-	  return strftime ('%b&nbsp;%d', $t);
-      }
-      break;
-    case 3:
-      # date - incl. abbr. weekday -  and time, without seconds
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  # two-letter day abbreviations in German
-	  return mb_substr(strftime('%a', $t), 0, 2) .
-		 strftime ('., %d.%m.%y, %H:%M', $t) . ' Uhr';
-	  break;
-	default:
-	  return strftime ('%a %Y-%m-%d, %I:%M %p', $t);
-      }
-      break;
-    case 4:
-      # format for day header in week view table
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  # two-letter day abbreviations in German
-	  return mb_substr(strftime('%a', $t), 0, 2) .
-		 strftime ('.<br>%d.<br>%b.', $t);
-	  break;
-	default:
-	  return strftime ('%a.<br>%b.<br>%d', $t);
-      }
-      break;
-    case 5:
-      # numerical date
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  return strftime ('%d.%m.%y', $t);
-	  break;
-	default:
-	  return strftime ('%Y-%m-%d', $t);
-      }
-      break;
-    case 6:
-      # numerical date and time, without year and seconds
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  return strftime ('%d.%m. %H:%M', $t);
-	  break;
-	default:
-	  return strftime ('%m-%d, %I:%M %p', $t);
-      }
-      break;
-    case 7:
-      # format for day header in mobile day view table
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  # two-letter day abbreviations in German
-	  return mb_substr(strftime('%a', $t), 0, 2) .
-		 strftime ('.,&nbsp;%d.&nbsp;%b.', $t);
-	  break;
-	default:
-	  return strftime ('%a.,&nbsp;%b.&nbsp;%d', $t);
-      }
-      break;
-    case 8:
-      # numerical time, without seconds
-      return strftime ('%H:%M', $t);
-      break;
-    case 9:
-      # abbreviated weekday
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  # two-letter day abbreviations in German
-	  return mb_substr(strftime('%a', $t), 0, 2) . '.';
-	  break;
-	default:
-	  return strftime ('%a', $t);
-      }
-      break;
-    case 10:
-      # format for day header in mobile-friendly week view table (see also 4);
-      # target: as short as possible as to make the header column as narrow
-      # as possible
-      static $cachedYear, $formatString;
+  # this initialization of a static variable by a non-constant expression
+  # works as of PHP 8.1 (although the PHP doc says it's as of 8.3,
+  # see https://www.php.net/manual/en/language.variables.scope.php#language.variables.scope.static)
+  static $oDateFormatter = new IntlDateFormatter(NULL);
 
-      # The year number shall be omitted for the current year. Date formatting
-      # therefore depends on the given year and the GUI language. Since the
-      # language never changes during script execution and the year changes
-      # only rarely, we cache the given year and recompile the date format
-      # only when the year has changed since the previous call.
-      $givenYear = date('Y', $t);
-      if ( ! isset($cachedYear) || $cachedYear != $givenYear ) {
-        $cachedYear = $givenYear; # cache year for subsequent call
-
+  if ( is_int($format) ) {
+    # numeric arg denotes one of the following predefined, localized
+    # formats
+    switch ( $format ) {
+      case 0:
+        # numerical date and time, without seconds
         switch ( $lang_set['tag'] ) {
           case 'de':
-            $formatString = 'j.n.'; # <day>.<month>. w/o leading zeroes
+            $oDateFormatter->setPattern('dd.MM.yy, HH:mm');
             break;
           default:
-            # various resources suggest that there is no worldwide-used,
-            # consistent English date writing format; therefore we arbitrarily
-            # choose one that is at least mathematically logical: [Y/]m/d
-            $formatString = 'n/j'; # <month>/<day> w/o leading zeroes
+            $oDateFormatter->setPattern('y-MM-dd, HH:mm aaaa');
         }
+        break;
+        
+      case 1:
+        # numerical date and time with seconds
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $oDateFormatter->setPattern('dd.MM.yy, HH:mm:ss');
+            break;
+          default:
+            $oDateFormatter->setPattern('y-MM-dd, HH:mm:ss aaaa');
+        }
+        break;
+        
+      case 2:
+        # day (w/o leading zero) and month abbreviation, for trailer
+        switch ( $lang_set['tag'] ) {
+          case 'de': $oDateFormatter->setPattern("d'.&nbsp;'LLL"); break;
+          default:   $oDateFormatter->setPattern("LLL'&nbsp;'d");
+        }
+        break;
+        
+      case 3:
+        # date – incl. abbr. weekday – and time, without seconds
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $oDateFormatter->setPattern("eee, dd.MM.yy, HH:mm 'Uhr'");
+            break;
+          default:
+            $oDateFormatter->setPattern('eee y-MM-dd, HH:mm aaaa');
+        }
+        break;
+        
+      case 4:
+        # format for day header in week view table: abbrev. weekday,
+        # abbrev. month, and year, each on a line itself
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $oDateFormatter->setPattern("eee'<br>'dd.'<br>'LLL.");
+            break;
+          default:
+            $oDateFormatter->setPattern("eee.'<br>'LLL.'<br>'dd");
+        }
+        break;
+        
+      case 5:
+        # numerical date (German: w/ 2-digit year)
+        switch ( $lang_set['tag'] ) {
+          case 'de': $oDateFormatter->setPattern('dd.MM.yy'); break;
+          default:   $oDateFormatter->setPattern('y-MM-dd');
+        }
+        break;
+        
+      case 6:
+        # numerical date and time, without year and seconds
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $oDateFormatter->setPattern('dd.MM. HH:mm');
+            break;
+          default:
+            $oDateFormatter->setPattern('MM-dd, HH:mm aaaa');
+        }
+        break;
+        
+      case 7:
+        # format for day header in mobile day view table
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $oDateFormatter->setPattern("eee,'&nbsp;'dd.'&nbsp;'LLL.");
+            break;
+          default:
+            $oDateFormatter->setPattern("eee.,'&nbsp;'LLL.'&nbsp;'dd");
+        }
+        break;
+        
+      case 8:
+        # numerical time (24 hours), without seconds
+        $oDateFormatter->setPattern('HH:mm');
+        break;
+        
+      case 9:
+        # abbreviated weekday (German: with period)
+        $oDateFormatter->setPattern('eee');
+        break;
+        
+      case 10:
+        # format for day header in mobile-friendly week view table (see also 4);
+        # target: as short as possible as to make the header column as narrow
+        # as possible
+        static $cachedYear, $formatString;
   
-        if ( $givenYear != date('Y') )
-          # different year than now -> display year number
+        # The year number shall be omitted for the current year. Date formatting
+        # therefore depends on the given year and the GUI language. Since the
+        # language never changes during script execution and the year changes
+        # only rarely, we cache the given year and recompile the date format
+        # only when the year has changed since the previous call.
+        $givenYear = date('Y', $t);
+        
+        if ( ! isset($cachedYear) || $cachedYear != $givenYear ) {
+          $cachedYear = $givenYear; # cache year for subsequent call
+          $printYear  = $givenYear != date('Y');
+  
           switch ( $lang_set['tag'] ) {
             case 'de':
-              $formatString .= 'y'; break;
+              $formatString = 'ccc '  # 2-letter weekday abbrev. w/o period
+                            . 'd.M.'  # <day>.<month>. w/o leading zeroes
+                            . ($printYear ? 'yy' : ''); # 2-digit year
+              break;
+  
             default:
-              $formatString  = "y/$formatString";
+              # various resources suggest that there is no worldwide-used,
+              # consistent English date writing format; therefore we arbitrarily
+              # choose one that is at least mathematically logical: [Y/]m/d
+              $formatString = 'cccccc ' # 2-letter weekday abbrev. w/o period
+                            . ($printYear ? 'yy/' : '') # 2-digit year
+                            . 'M/d';    # <month>/<day> w/o leading zeroes
           }
-      }
-
-      return # two-letter day name abbreviations for all languages
-             mb_substr(strftime('%a', $t), 0, 2) . '&nbsp;' .
-             # use date() instead of strftime() for date formatting
-             # because the latter does not reliably support omitting
-             # the leading zeroes of the day and month numbers
-             date($formatString, $t);
-      break;
-
-    case 11:
-      # date with non-abbreviated weekday and month name (for day view header)
-      switch ( $lang_set['tag'] ) {
-	case 'de':
-	  return strftime('%A, %e. %B %Y', $t);
-	  break;
-	default:
-	  return strftime('%A, %B %e, %Y', $t);
-      }
-      break;
+        }
+        $oDateFormatter->setPattern($formatString);
+        break;
+  
+      case 11:
+        # date with non-abbreviated weekday and month name (for day view header)
+        switch ( $lang_set['tag'] ) {
+          case 'de':
+            $oDateFormatter->setPattern('eeee, d. MMMM y');
+            break;
+          default:
+            $oDateFormatter->setPattern('eeee, MMMM d, y');
+        }
+        break;
+    }
   }
-}
+
+  else {
+    # use non-numeric argument directly as IntlDateFormatter format pattern
+    $oDateFormatter->setPattern($format);
+  }
+
+  return $oDateFormatter->format($t);
+} # function timeString()
 
 
 function durationString($duration, $format = 0)
@@ -958,6 +960,8 @@ function toUpperCaseGermanDoubleS($text) {
   #
   # This function emulates this normalization by converting everything
   # but 'ß' to uppercase.
+
+  if ( $text === null ) return null; # catch pathological case
   
   return join('ß', array_map('mb_strtoupper', mb_split('ß', $text)));
 } # function userIdToUpperCase()
@@ -1000,25 +1004,26 @@ function genDateSelector($prefix, $day, $month, $year, $optionalArgs = [])
                     # (especially since the English ones have 3 letters)
                     "width: $lang[dayname_abbrev_width]em\"></span>";
   
-  echo "<SELECT NAME=\"${prefix}day\"" .
+  echo "<SELECT NAME=\"{$prefix}day\"" .
        "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   for ( $i = 1; $i <= 31; $i++ )
     echo '<OPTION' . ($i == $day ? ' SELECTED' : '') . ">$i\n";
   
   echo '</SELECT>';
-  echo "<SELECT NAME=\"${prefix}month\"" .
+  echo "<SELECT NAME=\"{$prefix}month\"" .
        "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
-  
+
   for ( $i = 1; $i <= 12; $i++ )
   {
-    $m = strftime('%b', mktime(0, 0, 0, $i, 1, $year));
+    #$m = strftime('%b', mktime(0, 0, 0, $i, 1, $year)); # PHP < 8.0
+    $m = timeString(mktime(0, 0, 0, $i, 1, $year), 'LLL');
     
     print "<OPTION VALUE=\"$i\"" . ($i == $month ? ' SELECTED' : '') . ">$m\n";
   }
   
   echo '</SELECT>';
-  echo "<SELECT NAME=\"${prefix}year\" " .
+  echo "<SELECT NAME=\"{$prefix}year\" " .
        "onchange=\"setDateSelDayname('$daynameFieldIdPrefix')\">\n";
   
   #$min = min($year, date('Y')) - 1;
@@ -1053,14 +1058,14 @@ function genTimeSelector($prefix, $hour, $minute)
   if ( $hour   < 0 ) $hour   = date('h');
   if ( $minute < 0 ) $minute = date('M') - date('M') % $minute_step;
   
-  echo "<SELECT NAME=\"${prefix}hour\">\n";
+  echo "<SELECT NAME=\"{$prefix}hour\">\n";
   
   for ( $i = 0; $i < 24; $i++ )
     echo '<OPTION' . ($i == $hour ? ' SELECTED' : '') . '>' .
 	 sprintf('%02d', $i) . "\n";
   
   echo '</SELECT>';
-  echo "<SELECT NAME=\"${prefix}minute\">\n";
+  echo "<SELECT NAME=\"{$prefix}minute\">\n";
 
   for ( $i = 0; $i < 60; $i += $minute_step )
     print '<OPTION' . ($i == $minute ? ' SELECTED' : '') . '>' .
@@ -1081,9 +1086,9 @@ function do_storno($start_time, $end_time, $new_id = -1, $room_id = -1) {
   logmsg(ent, 2, '--> do_storno(' . logTime($start_time) .
 		 ", $new_id, $room_id)");
   
-  logmsg(dbg, 2, 'Now:            ' . strftime('%Y-%m-%d %H-%M-%S', $now));
-  logmsg(dbg, 2, 'Start time:     ' . strftime('%Y-%m-%d %H-%M-%S',
-					       $start_time));
+  logmsg(dbg, 2, 'Now:            ' . timeString($now, 'y-MM-dd HH:mm:ss'));
+  logmsg(dbg, 2, 'Start time:     ' . timeString($start_time,
+                                                       'y-MM-dd HH:mm:ss'));
   logmsg(dbg, 2, 'Difference:     ' . durationString($start_time - $now));
   logmsg(dbg, 2, 'Storno allowed: ' . durationString($storno_allowed_before));
 
@@ -1137,9 +1142,10 @@ function set_date_if_unset() {
       formatTimeFromShortStr($dateAsStr, ['Y', 'm', 'd']);
   } else {
     # no date given --> assume today
-    $day   = date('d');
-    $month = date('m');
-    $year  = date('Y');
+    $dateArgFound = false;
+    $day          = date('d');
+    $month        = date('m');
+    $year         = date('Y');
     # let $date_url and $date_input unset in this case (see below)
   }
 

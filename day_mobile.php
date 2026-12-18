@@ -1,5 +1,9 @@
 <?php
 
+#
+# experimental and unfinished day calendar view for mobile devices
+#
+
 require 'include.inc.php';
 require 'week_day.inc.php';
 
@@ -77,7 +81,7 @@ echo "<table width=100%><tr><td align=left>" .
      "<a href=calendar.php$club_url$area_url&year=$yy&month=$ym&day=$yd>" .
      "&lt;&lt; $lang[daybefore]</a></td>\n" .
      "<td align=center><a href=calendar.php$club_url$area_url>" .
-     "$lang[gotothisday]</a></td>\n" .
+     "$lang[gototoday]</a></td>\n" .
      "<td align=right><a href=calendar.php$club_url$area_url&year=$ty&" .
      "month=$tm&day=$td>$lang[dayafter] &gt;&gt;</a></td></tr></table>";
 

@@ -366,7 +366,7 @@ for ( $daystart = $begindate;
     } else { # $resolution != 3600
       # enough space for enumerating every hour with 2 digits
       $hourspaces_last = str_repeat('_', 3600 / $resolution - 2);
-      $hourspaces      = "${hourspaces_last}&nbsp;";
+      $hourspaces      = "{$hourspaces_last}&nbsp;"; 
       for ( $hourcount = 0; $hourcount < 23; $hourcount++ ) {
 	if     ( $dayDuration < 86400 && $hourcount == 2 ) # DST start time leap
 	  $hourcount++; # 2:00 AM = 3:00 AM

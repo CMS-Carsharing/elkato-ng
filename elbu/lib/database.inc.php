@@ -91,12 +91,24 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
   # store query string for logging
   $queryString = new DbQueryString($iv_query);
 
-  # detect query type
+  # detect query type and set required log level
   if ( preg_match('/^select/ui', $queryString->raw) ) {
-    $queryType = DB_QUERY_TYPE_SELECT; $loglevel = 2;
-  } else {
+    $queryType = DB_QUERY_TYPE_SELECT;
+    $loglevel  = 2;
+  }
+  else {
     # all manipulation query types
-    $queryType = DB_QUERY_TYPE_MODIFY; $loglevel = 1;
+    $queryType = DB_QUERY_TYPE_MODIFY;
+    
+    if ( preg_match('/^\s*(delete\s+from|insert\s+into|update)\s+' .
+                    '`?(lock|number_range)`?/ui',
+                    $queryString->raw) ) {
+      # "administrative" tables -> high traffic and less interesting
+      $loglevel = 2;
+    } else {
+      # all "real" data tables
+      $loglevel = 1;
+    }
   }
 
   # logging in advance
@@ -134,12 +146,13 @@ function db_query($iv_query, $iv_resultType = DB_RETURN_DEFAULT) {
     # since > 0 for all successful INSERTs)
     $retVal = $db_conn->affected_rows;
     
-    logmsg(dbs, 1, "Rows affected by DB query: $db_conn->affected_rows");
+    logmsg(dbs, $loglevel,
+           "Rows affected by DB query: $db_conn->affected_rows");
     # here, no result set exists for which free() could be performed
   }
   else # $queryType == DB_QUERY_TYPE_SELECT
   {
-    logmsg(dbs, 2, "Result has $queryResult->num_rows rows");
+    logmsg(dbs, $loglevel, "Result has $queryResult->num_rows rows");
     
     # distinction on what is supposed to be returned
     switch ( $iv_resultType ) {
@@ -206,6 +219,10 @@ function db_escape_string($str) {
 #
 # Initialization
 #
+# no implicit database error handling (as in PHP < 8.1);
+# we keep handling errors ourselves
+mysqli_report(MYSQLI_REPORT_OFF);
+
 # Establish a database connection.
 # "persistent" is faster and--regarding table locks etc.--
 # uncritical for us since we don't use them
@@ -218,10 +235,10 @@ if ( $db_conn->connect_error ) {
   exit;
 }
 
-# - this is necessary if the MySQL server defaults to a different charset;
+# – this is necessary if the MySQL server defaults to a different charset;
 #   in a shared hosting environment we may not be allowed to set the server
 #   default, thus we better set the connection charset here
-# - moreover, it is precondition for mysqli_real_escape_string()
+# – moreover, it is precondition for mysqli_real_escape_string()
 #   (see above, function db_escape_string())
 $db_conn->set_charset('utf8mb4');
 

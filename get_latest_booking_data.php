@@ -1,6 +1,11 @@
 <?php
 
 #
+# experimental, unfinished, and non-functional approach to a
+# booking data dump function
+#
+
+#
 # retrieve logon data
 #
 if ( isset($_SERVER['HTTP_CGI_AUTHORIZATION']) ) {

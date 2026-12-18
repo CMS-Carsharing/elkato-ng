@@ -143,7 +143,8 @@ function getTimePos($t, $timeRole = 'start') {
 #set_date_if_unset();
 
 # log which browser is being used (for text week table troubleshooting)
-logmsg(inf, 1, "Browser type: $_SERVER[HTTP_USER_AGENT]");
+logmsg(inf, 1, 'Browser type: ' .
+               ($_SERVER['HTTP_USER_AGENT'] ?? '<none specified>'));
 
 # needed in displayCalendarViewHeader and later on
 $newid = check_arg('newid', '/^\d+$/');
@@ -166,12 +167,18 @@ if ( $row = db_query("SELECT table_font_spacing, table_align
   $resnames_font_spacing = $row['table_font_spacing'];
   $resnames_alignment    = $row['table_align'];
 }
+else {
+  # happens if newly created group has no areas yet
+  $resnames_font_spacing = $resnames_alignment = null;
+}
+
 switch ( $resnames_font_spacing ) {
   case 'm': $resnames_font_spec = 'white-space: pre;
 				   font-family: monospace;'; break;
   case 'p':
   default:  $resnames_font_spec = 'white-space: nowrap;';
 }
+
 switch ( $resnames_alignment ) {
   case 'l': $resnames_align = 'left' ; break;
   case 'r': $resnames_align = 'right'; break;
@@ -244,6 +251,11 @@ list($daytimeLoopType,
 
 
 $unitsPerHour = 3600 / $resolution;
+
+# initialize measurement variables to prevent undefined variable warnings
+$widthHourGap = $widthHourSep = $widthHourSepPad = $widthUnit =
+$widthUnitGap = $widthUnitSep = $widthUnitSepPad = 0;
+
 
 switch ( $viewtypeBackgroundAndHourCount ) {
   case 'image':  # predetermined by image sizes
@@ -498,6 +510,12 @@ $mobileJS =
 displayCalendarViewHeader(['additionalStyle' => $mobileCSS,
                            'additionalJS'    => $mobileJS]);
 
+#ini_set('display_errors', 'On');
+#ini_set('error_reporting', E_ALL);
+
+# just for demonstrating our error handling
+#$a = $bb;    # warning
+#$b = 1 / 0;  # fatal error
 
 #y? are year, month and day of lastweek
 #t? are year, month and day of nextweek
@@ -930,7 +948,7 @@ for ( $daystart = $begindate;
       } else { # $resolution != 3600
         # enough space for enumerating every hour with 2 digits
         $hourspaces_last = str_repeat('_', 3600 / $resolution - 2);
-        $hourspaces      = "${hourspaces_last}&nbsp;";
+        $hourspaces      = "{$hourspaces_last}&nbsp;";
         for ( $hourcount = 0; $hourcount < 23; $hourcount++ ) {
           if     ( $dayDuration < 86400 && $hourcount == 2 )
             # DST start time leap
@@ -1242,9 +1260,11 @@ for ( $daystart = $begindate;
             break;
 
           case 'svg':
+            /* previously: <svg class="dayBg<?= $dstWidthClass ?>"
+               – was this occurrence of $dstWidthClass a bug?!
+            */
             ?>
-              <svg class="dayBg<?= $dstWidthClass ?>"
-                   style="height: <?= $svgHeight ?>px">
+              <svg class="dayBg" style="height: <?= $svgHeight ?>px">
                 <use xlink:href="#<?= "$viewtypeBackgroundId" ?>" />
               </svg>
             <?php

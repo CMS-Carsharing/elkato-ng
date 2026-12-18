@@ -31,9 +31,14 @@ else
 #
 # printout header
 #
+$timeFormatPattern =
+    (new IntlDatePatternGenerator)->getBestPattern('eeeYYYYMMMddjmmss');
+
 echo '# ' . mb_strtoupper($club) . ' activity log, '
-     . strftime('%m.%Y', $from) . ' to ' . strftime('%m.%Y', $to) . $line_sep;
-echo '# Printout started: ' . strftime('%c') . $line_sep;
+     . timeString($from, 'MM.y') . ' to ' . timeString($to, 'MM.y') . $line_sep;
+echo '# Printout started: ' .
+     # strftime('%c') . # PHP < 8.0
+     timeString(time(), $timeFormatPattern) . $line_sep;
 echo str_repeat('#', 80) . $line_sep;
 
 #
@@ -79,4 +84,6 @@ while (      $year_count  <= $to_year
 # trailer
 #
 echo str_repeat('#', 80) . $line_sep;
-echo '# Printout finished: ' . strftime('%c') . $line_sep;
+echo '# Printout finished: ' .
+     # strftime('%c') . # PHP < 8.0
+     timeString(time(), $timeFormatPattern) . $line_sep;

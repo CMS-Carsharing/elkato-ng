@@ -18,6 +18,9 @@
 # logs, backups, data exports, session data
 /elbu/var/*
 
+# yet to be further organized: external libraries
+/extlib
+
 # files used for local testing only
 /*test*
 

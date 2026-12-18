@@ -1,4 +1,8 @@
 <?php
+  # in case this script is included within a function
+  global $lang, $club_url, $area_url, $day, $month, $year;
+
+
   if ( ! $gl->isScrollingWeekView ) {
     # container for page "body", i.e. contents without header,
     # opened in print_header()

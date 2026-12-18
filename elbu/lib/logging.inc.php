@@ -14,7 +14,26 @@ define('lck', 'lck');
 define('php', 'php');
 define('trs', 'trs'); # don't remember what this was actually meant for ...
 
-# our own error handler, prevents writing errors to normal output
+function getLoggingTimeLabel() {
+  #$t = strftime('%Y%m%d %H:%M:%S', time()); # PHP < 8.0
+
+  # this initialization of a static variable by a non-constant expression
+  # works as of PHP 8.1 (although the PHP doc says it's as of 8.3,
+  # see https://www.php.net/manual/en/language.variables.scope.php#language.variables.scope.static)
+  static $oDateFormatter = new IntlDateFormatter(NULL,
+                                                 IntlDateFormatter::FULL,
+                                                 IntlDateFormatter::FULL,
+                                                 NULL, NULL,
+                                                 'yyyyMMdd HH:mm:ss');
+  return $oDateFormatter->format(time());
+}
+
+
+# our own error handler
+# – logs errors to application logfile
+# – shows generalized error hint to user
+# – prevents writing detailed error info to normal output
+#   in case display_errors = On
 function writeErrorToLogfile($errno, $errstr, $errfile, $errline)
 {
   global $php_error_reported, $mrbs_admin_email, $lang;
@@ -22,10 +41,12 @@ function writeErrorToLogfile($errno, $errstr, $errfile, $errline)
   $errlevel = 1;
 
   switch ( $errno ) {
-#    case E_FATAL:        $errclass = 'FATAL';
-#			 $errlevel = 0;              break;
+    # ?!? – there is no such error type "E_FATAL"
+    #case E_FATAL:        $errclass = 'FATAL';
+    #                     $errlevel = 0;              break;
+    # E_ERROR errors do not trigger the registered error handler
     case E_ERROR:        $errclass = 'ERROR';
-			 $errlevel = 0;              break;
+                         $errlevel = 0;              break;
     case E_WARNING:      $errclass = 'WARNING';      break;
     case E_NOTICE:       $errclass = 'NOTICE';
 			 $errlevel = 2;              break;
@@ -33,13 +54,15 @@ function writeErrorToLogfile($errno, $errstr, $errfile, $errline)
     case E_USER_WARNING: $errclass = 'USER_WARNING'; break;
     case E_USER_NOTICE:  $errclass = 'USER_NOTICE';  
 			 $errlevel = 2;              break;
+    # this also works if called by exceptionHandler (see below)
+    # and exception classname given in $errno
     default:             $errclass = $errno;
   }
   logmsg(php, $errlevel, "$errclass $errfile:$errline: $errstr");
 
   if ( ! isset($php_error_reported) && $errlevel <= 1 ) {
     echo "<a href=\"mailto:$mrbs_admin_email?subject=" .
-	 $lang['prog_err'] . ' ' . strftime('%Y%m%d %H:%M:%S', time()) .
+	 $lang['prog_err'] . ' ' . getLoggingTimeLabel() .
 	 '"><b><font color=red>&nbsp;' . $lang['prog_err_notice'] .
 	 '&nbsp;</font></b></a>';
     $php_error_reported = 1;
@@ -48,6 +71,15 @@ function writeErrorToLogfile($errno, $errstr, $errfile, $errline)
 
 # set error handler active
 $php_error_handler = set_error_handler('writeErrorToLogfile');
+
+
+# same for fatal errors and uncaught exceptions
+function exceptionHandler(Throwable $e) {
+  writeErrorToLogfile(get_class($e), $e->getMessage(),
+                      $e->getFile(), $e->getLine());
+}
+
+set_exception_handler('exceptionHandler');
 
 
 function logArray($a)
@@ -67,7 +99,8 @@ function logArray($a)
 function logTime($t)
 # format time for logging/debugging output
 {
-  return "${t}[" . strftime('%Y%m%d:%H%M%S', $t) . ']';
+  #return "{$t}[" . strftime('%Y%m%d:%H%M%S', $t)     . ']'; # PHP < 8.0
+  return "{$t}[" . timeString($t, 'yyyyMMdd:HHmmss') . ']';
 }
 
 
@@ -91,11 +124,8 @@ function logmsg($type, $level, $msg)
     exit;
   }
   
-  # get time
-  $t = strftime('%Y%m%d %H:%M:%S', time());
-  
   # log msg
-  fputs($f, "$t $thread_num ".
+  fputs($f, getLoggingTimeLabel() . " $thread_num ".
 	    str_pad(strtoupper($type), 3) . $level .
 	    " $msg\n");
   
@@ -132,8 +162,11 @@ function booking_logfile($y = 0, $m = 0, $c = '') {
   if ( ! $m )  $m = date('m', $now);
   if ( ! $c )  $c = $club;
   
-  return
-    strftime("$logpath/booking_${c}_%Y%m.log", mktime(0, 0, 0, $m, 1, $y));
+  # return # PHP < 8.0
+  #   strftime("$logpath/booking_${c}_%Y%m.log", mktime(0, 0, 0, $m, 1, $y));
+
+  return "$logpath/booking_{$c}_" .
+         timeString(mktime(0, 0, 0, $m, 1, $y), 'yMM') . '.log';
 }
 
 
@@ -197,14 +230,17 @@ function log_booking_internal($activity, $b, $superseded_id, $c)
       # NOTE: since neither str_fit() nor str_pad() support multibyte encoding,
       # this has to be reworked completely if ever used again
       fputs($f, str_pad('LOGFILE',   7) . ',' .
-		strftime('%d.%m.%y,%H:%M:%S,', time()) .
+		#strftime('%d.%m.%y,%H:%M:%S,', time()) . # PHP < 8.0
+                timeString(time(), 'dd.MM.yy,HH:mm:ss,') .
 		str_fit(mb_strtoupper($club), 15) . ',' .
 		str_fit($user,      15) . ',' .
 		str_fit($b['name'], 15) . ',' .
 		str_fit(toUpperCaseGermanDoubleS($b['room_name']), 10) . ',' .
 		"$act," .
-		strftime('%d.%m.%y,%H:%M:%S,', $b['start_time']) .
-		strftime('%d.%m.%y,%H:%M:%S,', $b['end_time'])   .
+		#strftime('%d.%m.%y,%H:%M:%S,', $b['start_time']) . # PHP < 8.0
+		#strftime('%d.%m.%y,%H:%M:%S,', $b['end_time'])   . # PHP < 8.0
+                timeString($b['start_time'], 'dd.MM.yy,HH:mm:ss,') .
+                timeString($b['end_time'],   'dd.MM.yy,HH:mm:ss,') .
 		str_pad($b['id'], 6, '0', STR_PAD_LEFT) . ',' .
 		'"' . str_fit($b['description'], 25) . '"' .
 		"\n");
@@ -224,20 +260,24 @@ function log_booking_internal($activity, $b, $superseded_id, $c)
 				  ? '' : mb_strtoupper($b['userclub']) . '-' );
       $hcl = ( $c    == $club     ? '' : '->' . mb_strtoupper($club)     );
       
-      fputs($f, strftime('%d.%m.%y %H:%M:%S ', time()) .
+      fputs($f, #strftime('%d.%m.%y %H:%M:%S ', time()) . # PHP < 8.0
+		timeString(time(), 'dd.MM.yy HH:mm:ss ') .
 		"$ucl$user$hcl: " .
 		strtoupper($activity) . ' ' .
-		( $superseded_id ? "${superseded_id}->" : '' ) .
+		( $superseded_id ? "{$superseded_id}->" : '' ) .
 		$b['id'] . ' ' .
 		toUpperCaseGermanDoubleS($b['room_name']) . ' ' .
-		strftime('%d.%m.%y %H:%M--', $b['start_time']) .
-		strftime('%d.%m.%y %H:%M ',  $b['end_time']) .
+		#strftime('%d.%m.%y %H:%M--', $b['start_time']) . # PHP < 8.0
+		#strftime('%d.%m.%y %H:%M ',  $b['end_time']) .   # PHP < 8.0
+                timeString($b['start_time'], 'dd.MM.yy HH:mm--') .
+                timeString($b['end_time'],   'dd.MM.yy HH:mm ') .
 		$bcl . $b['name'] .
 		( $activity == 'create' || $activity == 'change'
 		  ? ''
 		  : ", $done_by_label $bcl" .
 		    $b['create_by'] . ' at ' .
-		    strftime('%d.%m.%y %H:%M:%S', $b['updated']) ) .
+		    #strftime('%d.%m.%y %H:%M:%S', $b['updated']) ) . # PHP < 8
+                    timeString($b['updated'], 'dd.MM.yy HH:mm:ss') ) .
 		': ' . $b['description'] .
 		"\n");
   }
@@ -247,7 +287,7 @@ function log_booking_internal($activity, $b, $superseded_id, $c)
 
 function log_admin($activity, $obj_type, $obj_id, $obj_name,
 		   $obj_descr = '',
-		   clMasterData $oData = null)
+		   ?clMasterData $oData = null)
 {
   global $club, $user, $logging_format, $realtime_backup;
 
@@ -295,7 +335,8 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
       # NOTE: since neither str_fit() nor str_pad() support multibyte encoding,
       # this has to be reworked completely if ever used again
       fputs($f, str_pad('LOGFILE',    7) . ',' .
-		strftime('%d.%m.%y,%H:%M:%S,', time()) .
+		#strftime('%d.%m.%y,%H:%M:%S,', time()) . # PHP < 8.0
+                timeString(time(), 'dd.MM.yy,HH:mm:ss,') .
 		str_fit(mb_strtoupper($club), 15) . ',' .
 		str_fit($user,       15) . ',' .
 		str_fit($booked_for, 15) . ',' .
@@ -309,7 +350,8 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
       break;
     case  1:
     default:
-      fputs($f, strftime('%d.%m.%y %H:%M:%S ', time()) .
+      fputs($f, #strftime('%d.%m.%y %H:%M:%S ', time()) . # PHP < 8.0
+		timeString(time(), 'dd.MM.yy HH:mm:ss ') .
 		$user . ' ADMIN: ' .
 		strtoupper($activity) . ' ' .
 		strtoupper($obj_type) . ' ' .
@@ -323,7 +365,7 @@ function log_admin($activity, $obj_type, $obj_id, $obj_name,
   # collect actions actually changing data for real-time backup
   if ( $oData )
     switch ( $activity ) {
-      # todo: review this listing again about what ever occurs really
+      # todo: review this listing again about what ever really occurs
       case 'view': # these do not ...
       case 'edit': # ... change any data
 	break;
@@ -356,42 +398,68 @@ function flush_realtime_backup() {
   # (further checks for valid e-mail addresses should be added ...)
   if ( isset($realtime_backup['data']) &&
        isset($realtime_backup['recipient']) ) {
-    $mail_body = strftime('%Y-%m-%d %H:%M:%S', $now) .
+    $mail_body = #strftime('%Y-%m-%d %H:%M:%S', $now) . # PHP < 8.0
+                 timeString($now, 'yyyy-MM-dd HH:mm:ss') .
 		 " $user@$userclub $club $_SERVER[SERVER_NAME]\n\n";
   
     foreach ( $realtime_backup['data'] as $data_record ) {
-      if ( ($b = $data_record['booking']) != NULL ) {
+      if ( ($b = $data_record['booking'] ?? NULL) !== NULL ) {
 	$mail_subject = $realtime_backup['subject_booking'];
 	$mail_body   .= "$data_record[action]:\n" .
 			"  club        " . mb_strtoupper($b['club']) . "\n" .
 			"  number      $b[id]\n" .
 			"  room        $b[room_name]\n" .
-			"  from        " . strftime('%a, %Y-%m-%d, %H:%M',
-						    $b['start_time']) . "\n";
+			"  from        " . # PHP < 8.0
+                                           #strftime('%a, %Y-%m-%d, %H:%M',
+                                           #         $b['start_time']) . "\n";
+                                           timeString($b['start_time'],
+                                                      'ccc, y-MM-dd, HH:mm')
+                                         . "\n";
 	if ( empty($b['trip_end']) || $b['trip_end'] == $b['end_time'] )
-	  $mail_body .= "  to          " . strftime('%a, %Y-%m-%d, %H:%M',
-						    $b['end_time']) . "\n";
+	  $mail_body .= "  to          " . # PHP < 8.0
+                                           #strftime('%a, %Y-%m-%d, %H:%M',
+                                           #         $b['end_time']) . "\n";
+                                           timeString($b['end_time'],
+                                                      'ccc, y-MM-dd, HH:mm')
+                                         . "\n";
 	else
-	  $mail_body .= "  to          " . strftime('%a, %Y-%m-%d, %H:%M',
-						    $b['trip_end']) . "\n" .
-			"  charge to   " . strftime('%a, %Y-%m-%d, %H:%M',
-						    $b['end_time']) . "\n";
+	  $mail_body .= "  to          " . # PHP < 8.0
+                                           #strftime('%a, %Y-%m-%d, %H:%M',
+                                           #         $b['trip_end']) . "\n" .
+                                           timeString($b['trip_end'],
+                                                      'ccc, y-MM-dd, HH:mm')
+                                         . "\n" .
+			"  charge to   " . # PHP < 8.0
+                                           #strftime('%a, %Y-%m-%d, %H:%M',
+                                           #         $b['end_time']) . "\n";
+                                           timeString($b['end_time'],
+                                                      'ccc, y-MM-dd, HH:mm')
+                                         . "\n";
 	$mail_body   .= "  user club   " . mb_strtoupper($b['userclub']) .
                                                                        "\n" .
 			"  user        $b[name]\n" .
 			"  booked by   $b[create_by]\n" .
-			"  at          " . strftime('%a, %Y-%m-%d, %H:%M',
-						    $b['updated']) . "\n" .
+			"  at          " . # PHP < 8.0
+                                           #strftime('%a, %Y-%m-%d, %H:%M',
+                                           #         $b['updated']) . "\n" .
+                                           timeString($b['updated'],
+                                                      'ccc, y-MM-dd, HH:mm')
+                                         . "\n" .
 			"  description $b[description]\n\n";
       }
-      elseif ( ($oData = $data_record['dataObj']) != NULL ) {
+      elseif ( ($oData = $data_record['dataObj'] ?? NULL) !== NULL ) {
 	$mail_subject = $realtime_backup['subject_admin'];
 	$mail_body   .= get_class($oData) . " $data_record[action]:\n" .
 			preg_replace('/^/um', '  ',
-				     $oData->writeRealtimeBackup($oPrefValues));
+				     $oData->writeRealtimeBackup(
+                                                       $oPrevValues ?? NULL));
   
 	# memorize the source record for change display at 'changeafter'
-	if ( $data_record['action'] == 'changebefore' ) $oPrefValues = $oData;
+	if ( $data_record['action'] == 'changebefore' )
+          $oPrevValues = $oData;
+        else
+          # clear before-change values in case another backup item follows
+          $oPrevValues = NULL;
       }
       else { # should not happen
 	$mail_subject = $realtime_backup['subject_admin']; # only as dummy
@@ -501,12 +569,18 @@ function flush_realtime_backup() {
 			      utf8_encode($thisBooking['user_descr']));
       $writer->endElement();
       $writer->startElement('start');
-      $writer->writeAttribute('datetime', strftime('%d.%m.%Y, %H:%M',
-						   $thisBooking['start_time']));
+      # PHP < 8.0
+      #$writer->writeAttribute('datetime', strftime('%d.%m.%Y, %H:%M',
+      #                                            $thisBooking['start_time']));
+      $writer->writeAttribute('datetime', timeString($thisBooking['start_time'],
+                                                     'dd.MM.yyyy, HH:mm'));
       $writer->endElement();
       $writer->startElement('end');
-      $writer->writeAttribute('datetime', strftime('%d.%m.%Y, %H:%M',
-						   $thisBooking['end_time']));
+      # PHP < 8.0
+      #$writer->writeAttribute('datetime', strftime('%d.%m.%Y, %H:%M',
+      #                                             $thisBooking['end_time']));
+      $writer->writeAttribute('datetime', timeString($thisBooking['end_time'],
+                                                     'dd.MM.yyyy, HH:mm'));
       $writer->endElement();
       $writer->startElement('car');
       $writer->writeAttribute('name', utf8_encode($thisBooking['room_name']));
