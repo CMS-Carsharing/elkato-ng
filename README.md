@@ -23,7 +23,7 @@ Link to [elkato homepage](http://www.elkato.de) (German only)
 On the webserver side:
 
 * Apache Webserver (version 2.4 is supported, but other versions are likely to work, too)
-* PHP 7.x
+* PHP >= 8.1
 * MySQL/MariaDB database server
 
 As client, just a web browser is needed.
