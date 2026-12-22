@@ -17,9 +17,9 @@ require 'enqueue.inc.php';
  */
 function mrbsCheckFree($room_id, $starttime, $endtime, $ignore)
 {
-  global $club, $club_url;
+  global $club, $club_url, $db_conn;
   
-  logmsg(ent, 2, "--> mrbsCheckFree($roomid, " . logTime($starttime) . ', '.
+  logmsg(ent, 2, "--> mrbsCheckFree($room_id, " . logTime($starttime) . ', '.
 		 logTime($endtime) . ", $ignore)");
   $sql = "SELECT *
 	    FROM `entry`

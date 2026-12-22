@@ -126,6 +126,7 @@ $lang['response_no_token'] = 'Konnte Token nicht aus HTTP-Response extrahieren';
 
 switch ( basename($_SERVER['PHP_SELF']) ) {
   case 'calendar.php':
+  case 'day_mobile.php': # experimental
     $lang['ext_access']         = 'Quernutzung';
     $lang['own_club']           = 'Eigener Verein';
     $lang['other_clubs']        = 'Andere Anbieter';
@@ -183,6 +184,8 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['to_confirmation']    = 'Weiter zur Buchungsbest&auml;tigung';
     $lang['save']               = 'Speichern';
     $lang['cancel_booking']     = 'Eingabe der Buchung abbrechen.';
+    
+    # see also del_entry.php; always maintain these in both places
     $lang['cancelled_hd']       = 'Buchung storniert';
     $lang['cancelled_msg']      = 'Die gew&auml;hlte Buchung ist bereits ' .
 				  'storniert und kann nicht mehr ' .
@@ -244,6 +247,23 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['no_zemtu_token']        = 'Nutzer &1 hat kein Zemtu-Auth-Token';
     $lang['zemtu_deletion_failed'] = 'Zemtu-Buchung &1 konnte nicht ' .
                                      'gel&ouml;scht werden:';
+
+    # see also edit_entry.php; always maintain these in both places
+    $lang['cancelled_hd']          = 'Buchung storniert';
+    $lang['cancelled_msg']         = 'Die gew&auml;hlte Buchung ist bereits ' .
+				     'storniert und kann nicht mehr ' .
+				     'gel&ouml;scht werden.';
+    $lang['not_found_hd']          = 'Nicht gefunden';
+    $lang['not_found_msg']
+      = 'Die gew&auml;hlte Buchung wurde nicht in der Datenbank gefunden. ' .
+	"M&ouml;gliche Ursachen sind:\n" .
+	"<ul><li>Die Buchung wurde kostenfrei storniert oder ersetzt.\n" .
+	'    <li>Die Buchung liegt so weit in der Vergangenheit, ' .
+		'dass sie im Rahmen der regelm&auml;&szlig;en ' .
+		"Altdatenentsorgung gel&ouml;scht wurde.\n" .
+	"    <li>Die Buchungsnummer wurde noch nicht vergeben.\n" .
+
+	'</ul>';
     break;
 
   case 'edit_entry_handler.php':
@@ -397,6 +417,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     break;
 
   case 'admin_infolink.php':
+    $lang['admin_infolink_hd']    = 'Infoseiten-Link aktivieren';
     $lang['timestamp_set']        = 'Zeitpunkt gesetzt';
     $lang['prev_msg_at']          = 'Letzte Info-Nachricht von:';
     $lang['set_timestamp_to_now'] = 'Zeitpunkt der letzten Nachricht ' .
@@ -439,10 +460,6 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['delete']               = 'L&ouml;schen';
     $lang['add_user']             = 'Nutzer hinzuf&uuml;gen';
     $lang['user_id']              = 'Nutzerkennung:';
-    break;
-
-  case 'admin_infolink.php':
-    $lang['admin_infolink_hd']    = 'Infoseiten-Link aktivieren';
     break;
 
   case 'edit_user.php':

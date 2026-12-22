@@ -31,8 +31,8 @@ log_booking('view', $b);
 # headline, situation-dependent
 echo '<h2>' .
      $lang[$cancelinfo == 1 ? 'cancelinfo_hd'
-                            : $cancelinfo == 2 ? 'changeinfo_hd'
-                                               : 'view_detail'] .
+                            : ($cancelinfo == 2 ? 'changeinfo_hd'
+                                                : 'view_detail')] .
      "</h2>\n";
 
 showBooking($b, TRUE);
@@ -66,7 +66,7 @@ if ( ! $b['storno'] )
     <?php
   } else
     # without Zemtu booking -> changeable normally
-    echo "<a href=\"edit_entry.php$club_url&id=$id&retarea=$area_id" .
+    echo "<a href=\"edit_entry.php$club_url&id=$id&retarea=$area" .
 		  "&retday=$day&retmonth=$month&retyear=$year\">" .
 	     $lang['editentry'] . "</a>
 	  <br>\n";

@@ -53,9 +53,9 @@ if ( ! ( ( # active user and booking belong to same club (in- or external)
 
 
 # booking deletable; let's do it
-$day   = strftime('%d', $b['start_time']);
-$month = strftime('%m', $b['start_time']);
-$year  = strftime('%Y', $b['start_time']);
+$day   = timeString($b['start_time'], 'd');
+$month = timeString($b['start_time'], 'M');
+$year  = timeString($b['start_time'], 'y');
 $area  = $b['area_id'];
 
 
@@ -84,7 +84,7 @@ if ( $zemtuEntryId = $b['zemtu_id'] ) {
 }
 
 
-list ($removed, $stornoed, $tolate) = mrbsDelEntry($id, $series, 1);
+list ($removed, $stornoed, $tolate) = mrbsDelEntry($id, $series ?? NULL, 1);
 
 #if ( $stornoed > 0 )
 #{

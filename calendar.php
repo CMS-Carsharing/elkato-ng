@@ -3,6 +3,10 @@
 require_once 'include.inc.php';
 require_once 'week_day.inc.php';
 
+#echo '<br>-' . strftime('%s', time())  . '-' .
+#     '<br>-' . timeString(time(), (new IntlDatePatternGenerator)
+#                                      ->getBestPattern('YYYYMMdd'))  . '-';
+#exit;
 
 # this also sets the view type preference
 getAuthorised();

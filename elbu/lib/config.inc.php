@@ -43,7 +43,7 @@ $logtype['dbs'] = 1;
 $logtype['ent'] = 1;
 $logtype['err'] = 1;
 $logtype['inf'] = 1;
-$logtype['lck'] = 1;
+$logtype['lck'] = 0;
 $logtype['log'] = 1;
 $logtype['php'] = 1;
 
@@ -87,8 +87,10 @@ $auth['read_access']  = 1;
 #          permission concept is thoroughly revised.
 $auth['write_access'] = 0;
 
-# initialize empty array for privileged bookers
+# initialize empty arrays for certain lists
+$auth['admin']      = array();
 $auth['privileged'] = array();
+$auth['ext']        = array();
 
 # Resolution - ie what blocks can be booked.
 # Default is half an hour - 1800 seconds
@@ -122,8 +124,13 @@ if ( ! empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) )
     }
   }
 
+#$lang_set['tag'] = 'en'; # FOR TESTING ONLY
+
 require "lang.$lang_set[tag]"; # import language-dependent texts
+
 setlocale(LC_ALL, $locale_list[$lang_set['tag']]);
+ini_set('intl.default_locale', setlocale(LC_ALL, 0)); # for IntlDateFormatter
+
 $gl->lang_set = $lang_set;
 $gl->lang     = $lang; # no reference possible, but a copy is okay here, too
 

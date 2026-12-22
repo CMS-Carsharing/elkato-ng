@@ -11,6 +11,16 @@ set_date_if_unset();
 print_header();
 
 
+# initialize variables which do not always later receive values from the
+# request arguments
+$d_from_day = $d_from_month = $d_from_year =
+$d_to_day   = $d_to_month   = $d_to_year   =
+$e_from_day = $e_from_month = $e_from_year =
+$e_to_day   = $e_to_month   = $e_to_year   =
+$s_from_day = $s_from_month = $s_from_year =
+$s_to_day   = $s_to_month   = $s_to_year   = NULL;
+
+
 if ( ($search_str = check_arg('search_str')) != NULL ) {
   # this is a simple search
   

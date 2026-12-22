@@ -91,10 +91,20 @@ class Calendar
 //      $basetime = mktime(12,0,0,6,11,2000);
       $basetime = mktime(12,0,0,6,11 + ($weekstarts == 1),2000);
 
+      # this initialization of a static variable by a non-constant expression
+      # works as of PHP 8.1 (although the PHP doc says it's as of 8.3,
+      # see https://www.php.net/manual/en/language.variables.scope.php#language.variables.scope.static)
+      static $oDateFormatter = new IntlDateFormatter(NULL,
+                                                     IntlDateFormatter::FULL,
+                                                     IntlDateFormatter::FULL,
+                                                     NULL, NULL,
+                                                     'ccccc');
+      
       for($i = 0, $s = ""; $i < 7; $i++)
       {
          $show = $basetime + ($i * 24 * 60 * 60);
-         $fl = mb_substr(strftime('%a',$show),0,1);
+         #$fl = mb_substr(strftime('%a',$show),0,1);
+         $fl = $oDateFormatter->format($show);
         	$s .= "<td align=center valign=top class=calendarHeader>$fl</td>\n";
       }
       return $s;
@@ -108,11 +118,30 @@ class Calendar
     	$daysInMonth = $this->getDaysInMonth($this->month, $this->year);
     	$date = mktime(12, 0, 0, $this->month, 1, $this->year);
     	
-	  	$first = strftime("%w",$date);
+        # this initialization of a static variable by a non-constant
+        # expression works as of PHP 8.1 (although the PHP doc says it's
+        # as of 8.3, see https://www.php.net/manual/en/language.variables.scope.php#language.variables.scope.static)
+        static $oDateFmtDayOfWeek =
+            new IntlDateFormatter(NULL,
+                                  IntlDateFormatter::FULL,
+                                  IntlDateFormatter::FULL,
+                                  NULL, NULL,
+                                  'c');
+	  	#$first = strftime("%w",$date); # PHP < 8.0
+                # IntlDateFormatter sets Sunday = 7,
+                # thus modulo 7 to mimic strftime's day-of-week counting mode
+                $first = $oDateFmtDayOfWeek->format($date) % 7;
 //    	$first = strftime("%u",$date);
 //		$first = ($weekstarts == 1) ? strftime("%w", $date) : strftime("%u", $date);
 
-    	$monthName = strftime("%B",$date);
+        static $oDateFmtMonthName =
+            new IntlDateFormatter(NULL,
+                                  IntlDateFormatter::FULL,
+                                  IntlDateFormatter::FULL,
+                                  NULL, NULL,
+                                  'MMMM');
+    	#$monthName = strftime("%B",$date); # PHP < 8.0
+    	$monthName = $oDateFmtMonthName->format($date);
     	
     	$prevMonth = $this->getCalendarLink($this->month - 1 >   0 ? $this->month - 1 : 12, $this->month - 1 >   0 ? $this->year : $this->year - 1);
     	$nextMonth = $this->getCalendarLink($this->month + 1 <= 12 ? $this->month + 1 :  1, $this->month + 1 <= 12 ? $this->year : $this->year + 1);

@@ -7,8 +7,9 @@
 #
 # basic PHP settings
 #
-# deactivate magic_quotes_runtime if active
-if( get_magic_quotes_runtime() ) set_magic_quotes_runtime(false);
+# deactivate magic_quotes_runtime if active (up to PHP 7.4)
+if ( function_exists('get_magic_quotes_runtime') && get_magic_quotes_runtime() )
+  set_magic_quotes_runtime(false);
 
 
 #

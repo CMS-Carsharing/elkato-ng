@@ -23,7 +23,7 @@ function logfile_period_choice($selected_month, $selected_year) {
     echo "<OPTION VALUE=$time_value" .
 	 ( $month_count == $selected_month &&
 	   $year_count  == $selected_year     ? ' SELECTED' : '' ) . '>' .
-	 strftime('%m/%Y', $time_value) . '</option>';
+	 timeString($time_value, 'MM/y') . '</option>';
     if ( $month_count < 12 )
       $month_count++;
     else {

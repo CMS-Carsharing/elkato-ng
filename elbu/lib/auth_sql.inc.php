@@ -99,7 +99,7 @@ function authCheckGivenUser(&$user, $pass)
   }
 
   # cross-login for user club allowed?
-  if ( $club != $userclub && ! $auth["ext"][$userclub] ) {
+  if ( $club != $userclub && ! ($auth['ext'][$userclub] ?? false) ) {
     logmsg(aut, 1, "External access from user club \"$userclub\" " .
 		   "to club \"$club\" not allowed!");
     logmsg(ent, 2, '<-- authCheckGivenUser(false)');
@@ -227,16 +227,19 @@ function getUserPassword()    {  global $pass;  return $pass;  }
 #
 # retrieve logon data
 #
-if ( $_SERVER['HTTP_CGI_AUTHORIZATION'] ) {
-  list($user, $pass) =
-    explode(':', base64_decode(preg_replace('/Basic\s+/ui', '',
-			       $_SERVER['HTTP_CGI_AUTHORIZATION'])), 2);
+if ( ! empty($cgi_auth = $_SERVER['HTTP_CGI_AUTHORIZATION'] ?? NULL) ) {
+  list($user, $pass) = explode(':',
+                               base64_decode(preg_replace('/Basic\s+/ui',
+                                                          '', $cgi_auth)),
+                               2);
   $user = toUpperCaseGermanDoubleS(trim($user));
-  logmsg(aut, 2, "Auth via CGI: User = $user, pwd = ***");
-} else {
-  $user = toUpperCaseGermanDoubleS(trim($_SERVER['PHP_AUTH_USER']));
-  $pass = $_SERVER['PHP_AUTH_PW'];
-  logmsg(aut, 2, "Auth via mod_php: User = $user, pwd = ***");
+
+  logmsg(aut, 2, "Auth via CGI: User = \"$user\", pwd = ***");
+}
+else {
+  $user = toUpperCaseGermanDoubleS(trim($_SERVER['PHP_AUTH_USER'] ?? ''));
+  $pass = $_SERVER['PHP_AUTH_PW'] ?? '';
+  logmsg(aut, 2, "Auth via mod_php: User = \"$user\", pwd = ***");
 }
 
 ?>

@@ -80,14 +80,17 @@ function print_report_line($b, $charge_time_flag = ' ') {
       # NOTE: since neither str_pad() nor str_pad() support multibyte encoding,
       # this has to be reworked completely if ever used again
       echo str_pad('BUCHDAT',   7) . ',' .
-	   strftime('%d.%m.%y,%H:%M:%S,', $b['updated']) .
+	   #strftime('%d.%m.%y,%H:%M:%S,', $b['updated']) . # PHP < 8.0
+           timeString($b['updated'], 'dd.MM.yy,HH:mm:ss,') .
 	   str_fit(mb_strtoupper($club), 15) . ',' .
 	   str_fit($b['create_by'],      15) . ',' .
 	   str_fit($b['name'],           15) . ',' .
 	   str_fit(toUpperCaseGermanDoubleS($b['room_name']), 10) . ',' .
 	   ( $b['storno'] > 0 ? 'X' : ' ' ) . ',' .
-	   strftime('%d.%m.%y,%H:%M:%S', $b['start_time']) . ',' .
-	   strftime('%d.%m.%y,%H:%M:%S', $b['trip_end']) . ',' .
+	   #strftime('%d.%m.%y,%H:%M:%S', $b['start_time']) . ',' . # PHP < 8.0
+	   #strftime('%d.%m.%y,%H:%M:%S', $b['trip_end'])   . ',' . # PHP < 8.0
+           timeString($b['start_time'], 'dd.MM.yy,HH:mm:ss') . 
+           timeString($b['trip_end'],   'dd.MM.yy,HH:mm:ss') .
 	   str_pad($b['id'], 6, '0', STR_PAD_LEFT) . ',' .
 	   '"' . str_fit($descriptionCooked,     25) . '"' .
 	   $report_line_sep;
@@ -99,13 +102,15 @@ function print_report_line($b, $charge_time_flag = ' ') {
       #  # this has to be reworked if ever used again
       #  echo str_pad(toUpperCaseGermanDoubleS($room_name), 10);
       echo reportEncode(
-             implode(';',
-                     [ # the booking table columns
-                       $b['name'] . ';' .
-                       ( $b['storno'] > 0 ? 'X' : '' ) . ';' .
-                       strftime('%d.%m.%y;%H:%M', $b['start_time']) . ';' .
-                       strftime('%d.%m.%y;%H:%M', $b['trip_end'])   . ';' .
-                       $descriptionCooked ])) .
+             implode(';', [ # the booking table columns
+                            $b['name'],
+                            ( $b['storno'] > 0 ? 'X' : '' ),
+                            # PHP < 8.0
+                            #strftime('%d.%m.%y;%H:%M', $b['start_time']),
+                            #strftime('%d.%m.%y;%H:%M', $b['trip_end']),
+                            timeString($b['start_time'], 'dd.MM.yy;HH:mm'),
+                            timeString($b['trip_end'],   'dd.MM.yy;HH:mm'),
+                            $descriptionCooked ])) .
 	   $report_line_sep;
       break;
 
@@ -118,8 +123,11 @@ function print_report_line($b, $charge_time_flag = ' ') {
                        #strftime('%d.%m.%y %H:%M:%S', $b['updated']) .
                        #     '               ',
                        sprintf('%d', $b['id']),
-                       strftime('%d.%m.%y %H:%M:%S', $b['start_time']),
-                       strftime('%d.%m.%y %H:%M:%S', $b['trip_end']),
+                       # PHP < 8.0
+                       #strftime('%d.%m.%y %H:%M:%S', $b['start_time']),
+                       #strftime('%d.%m.%y %H:%M:%S', $b['trip_end']),
+                       timeString($b['start_time'], 'dd.MM.yy HH:mm:ss'),
+                       timeString($b['trip_end'],   'dd.MM.yy HH:mm:ss'),
                        ( $b['userclub'] == $club
                            ? '' : mb_strtoupper($b['userclub']) ),
                        $b['name'],
@@ -148,8 +156,10 @@ function print_report_line($b, $charge_time_flag = ' ') {
       #echo strftime('%d.%m.%y %H:%M:%S', $b['updated']) .
       #     '               ';
       echo sprintf('%6d ', $b['id']) .
-	   strftime('%d.%m.%y %H:%M:%S ', $b['start_time']) .
-	   strftime('%d.%m.%y %H:%M:%S ', $b['trip_end'])   .
+	   #strftime('%d.%m.%y %H:%M:%S ', $b['start_time']) . # PHP < 8.0
+	   #strftime('%d.%m.%y %H:%M:%S ', $b['trip_end'])   . # PHP < 8.0
+           timeString($b['start_time'], 'dd.MM.yy HH:mm:ss ') .
+           timeString($b['trip_end'],   'dd.MM.yy HH:mm:ss ') .
 	   str_fit($b['name'],   14) . ' ' .
 	   ( $b['storno'] > 0 ? 'X' : ' ' ) . ' ' .
 	   str_fit($descriptionCooked,   24) . ' ' .
@@ -161,9 +171,12 @@ function print_report_line($b, $charge_time_flag = ' ') {
       echo reportEncode(
              implode("\t",
                      [ # the booking table columns
-                       strftime('%c', $b['start_time']),
-                       strftime('%c', $b['trip_end']),
-                       strftime('%c', $b['updated']),
+                       #strftime('%c', $b['start_time']), # PHP < 8.0
+                       #strftime('%c', $b['trip_end']),   # PHP < 8.0
+                       #strftime('%c', $b['updated']),    # PHP < 8.0
+                       timeString($b['start_time'], 'dd.MM.yy HH:mm:ss'),
+                       timeString($b['trip_end'],   'dd.MM.yy HH:mm:ss'),
+                       timeString($b['updated'],    'dd.MM.yy HH:mm:ss'),
                        $b['name'],
                        $b['description'],
                        ( $b['storno'] > 0 ? 'X' : ' ' ) ])) .
@@ -192,7 +205,7 @@ $report_end  = $report_end_inclusive + 86400;
 
 # retrieve room and owner selection
       $room_id   = check_arg('room_id',   '/^\d+$/');
-if ( ($sel_owner = check_arg('sel_owner')) == 'all' ) unset($sel_owner);
+if ( ($sel_owner = check_arg('sel_owner')) == 'all' ) $sel_owner = NULL;
 
 
 #
@@ -261,9 +274,12 @@ header('Content-type: text/plain' .
 header('Content-Disposition: attachment; ' .
        'filename="' .
        ( $room_id   ? getRoomName($room_id) . '_' : '' ) .
-       ( $sel_owner ? "${sel_owner}_"             : '' ) .
-       strftime('%Y%m%d', $report_start) . '_' .
-       strftime('%Y%m%d', $report_end_inclusive) . '.txt"');
+       ( $sel_owner ? "{$sel_owner}_"             : '' ) .
+       #strftime('%Y%m%d', $report_start) . '_' .   # PHP < 8.0
+       #strftime('%Y%m%d', $report_end_inclusive) . # PHP < 8.0
+       timeString($report_start,         'yMMdd') . '_' .
+       timeString($report_end_inclusive, 'yMMdd') .
+       '.txt"');
 
 
 if ( ! isset($report_line_sep) ) {
@@ -298,12 +314,21 @@ switch ( $reporting_format ) {
     echo ' / ';
     if ( $sel_owner )  echo reportEncode($sel_owner);
     else               echo 'all ' . mb_strtoupper($club) . ' users';
+    
+    $odatePatGen = new IntlDatePatternGenerator;
+    $dateFormatPattern = $odatePatGen->getBestPattern('YYYYMMdd');
+    $timeFormatPattern = $odatePatGen->getBestPattern('eeeYYYYMMMddjmmssz');
+        
     echo ', ' .
-	 strftime('%x', $report_start) .
+	 #strftime('%x', $report_start) . # PHP < 8.0
+         timeString($report_start, $dateFormatPattern) .
 	 ' to ' .
-	 strftime('%x', $report_end_inclusive) .
+	 #strftime('%x', $report_end_inclusive) . # PHP < 8.0
+         timeString($report_end_inclusive, $dateFormatPattern) .
 	 $report_line_sep;
-    echo '# Report started: ' . strftime('%c') . $report_line_sep;
+    echo '# Report started: ' .
+         #strftime('%c') . # PHP < 8.0
+         timeString(time(), $timeFormatPattern) . $report_line_sep;
     echo str_repeat('#', 80) . $report_line_sep;
 }
 
@@ -404,7 +429,9 @@ switch ( $reporting_format ) {
     break;
   default:
     echo str_repeat('#', 80) . $report_line_sep;
-    echo '# Report finished: ' . strftime('%c') . $report_line_sep;
+    echo '# Report finished: ' .
+         #strftime('%c') . # PHP < 8.0
+         timeString(time(), $timeFormatPattern) . $report_line_sep;
 }
 
 ?>

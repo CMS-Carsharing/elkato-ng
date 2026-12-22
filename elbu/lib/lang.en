@@ -119,6 +119,7 @@ $lang['response_no_token']  = 'Could not extract token from HTTP response';
 
 switch ( basename($_SERVER['PHP_SELF']) ) {
   case 'calendar.php':
+  case 'day_mobile.php': # experimental
     $lang['ext_access']         = 'External access';
     $lang['own_club']           = 'Own club';
     $lang['other_clubs']        = 'Other providers';
@@ -174,13 +175,15 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['to_confirmation']      = 'Proceed to Booking Confirmation';
     $lang['save']                 = 'Save';
     $lang['cancel_booking']       = 'Cancel editing your booking.';
+
+    # see also del_entry.php; always maintain these in both places
     $lang['cancelled_hd']         = 'Booking Cancelled';
     $lang['cancelled_msg']        = 'The chosen booking is already cancelled '.
 				  'and can no longer be edited.';
     $lang['not_found_hd']         = 'Booking not found';
-    $lang['not_found_msg']
-      = 'The chosen booking has not been found in the database. ' .
-	'Probably somebody has deleted it in the meantime.';
+    #$lang['not_found_msg']
+    #  = 'The chosen booking has not been found in the database. ' .
+    #    'Probably somebody has deleted it in the meantime.';
     $lang['not_found_msg']
       = 'The chosen booking has not been found in the database. ' .
 	'Possible reasons are:\n' .
@@ -233,6 +236,24 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
   case 'del_entry.php':
     $lang['no_zemtu_token']        = 'User &1 does not have a Zemtu auth token';
     $lang['zemtu_deletion_failed'] = 'Deleting Zemtu booking &1 failed:';
+
+    # see also edit_entry.php; always maintain these in both places
+    $lang['cancelled_hd']         = 'Booking Cancelled';
+    $lang['cancelled_msg']        = 'The chosen booking is already cancelled '.
+                                    'and can no longer be deleted.';
+    $lang['not_found_hd']         = 'Booking not found';
+    #$lang['not_found_msg']
+    #  = 'The chosen booking has not been found in the database. ' .
+    #    'Probably somebody has deleted it in the meantime.';
+    $lang['not_found_msg']
+      = 'The chosen booking has not been found in the database. ' .
+	'Possible reasons are:\n' .
+	'<ul><li>The booking was cancelled or replaced without ' .
+		'cancellation fee.\n' .
+	'    <li>The booking lies far in the past so that it has been ' .
+		'removed during the regular deletion of old data.\n' .
+	'    <li>The booking number is not yet used.\n' .
+	'</ul>';
     break;
 
   case 'edit_entry_handler.php':
@@ -371,6 +392,7 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     break;
 
   case 'admin_infolink.php':
+    $lang['admin_infolink_hd']    = 'Activate Info Page Link';
     $lang['timestamp_set']        = 'Timestamp set';
     $lang['prev_msg_at']          = 'Last message at:';
     $lang['set_timestamp_to_now'] = 'Set timestamp of last message to "now"';
@@ -406,10 +428,6 @@ switch ( basename($_SERVER['PHP_SELF']) ) {
     $lang['delete']               = 'Delete';
     $lang['add_user']             = 'Add User';
     $lang['user_id']              = 'User ID:';
-    break;
-
-  case 'admin_infolink.php':
-    $lang['admin_infolink_hd']    = 'Activate Info Page Link';
     break;
 
   case 'edit_user.php':

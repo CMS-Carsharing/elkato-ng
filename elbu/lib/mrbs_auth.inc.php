@@ -169,9 +169,11 @@ function showAccessDenied()
       <P>
        <?= $lang['norights'] ?>
       </P>
+  <?php if ( ! empty($_SERVER['HTTP_REFERER']) ) { ?>
       <P>
        <A HREF="<?= $_SERVER['HTTP_REFERER'] ?>"><?= $lang['returnprev'] ?></A>
       </P>
+  <?php } ?>
      </BODY>
     </HTML>
   <?php

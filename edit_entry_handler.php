@@ -71,6 +71,11 @@ set_area_if_unset();
 set_date_if_unset();
 
 
+# variables no longer used, but not yet thoroughly removed from the code;
+# initialize to prevent undefined variable warnings
+$hour = $minute = $type = $edit_type = null;
+
+
 #
 # get all form data
 #
@@ -121,7 +126,7 @@ else
 		      $endmonth,   $endday,      $endyear);
 
   # e-car charging duration calculation (yet to be amended later)
-  $endtime = $trip_end + ( is_array($ecar_charge_duration)
+  $endtime = $trip_end + ( is_array($ecar_charge_duration ?? null)
                            ? # value is given per vehicle
                              # -> pick the current one, if specified
                              $ecar_charge_duration[$room_id] ?? 0
@@ -202,8 +207,8 @@ if ( $oldId ) {
 }
 
 
-# initialize check sequence with empty error message
-$errmsg = '';
+# initialize check sequence with empty messages
+$errmsg = $wrnmsg = $confmsg = '';
 
 #
 # first check for fatal errors in input data
@@ -221,14 +226,18 @@ elseif ( date('m', $starttime) != $startmonth )
 elseif ( date('m', $trip_end)   != $endmonth )
   $errmsg = $lang['end_invalid']   . ": $endday.$endmonth.$endyear";
 
-elseif ( $starttime == $trip_end )
-  $errmsg = $lang['start_end_equal'] . 
-	    strftime(': %H:%M &ndash; %A, %d %B %Y', $starttime);
+elseif ( $starttime == $trip_end ) {
+  $datePattern =
+      (new IntlDatePatternGenerator)->getBestPattern('EEEEYYYYMMddHHmm');
+  $errmsg = "$lang[start_end_equal]: " . timeString($starttime, $datePattern);
+}
 
-elseif ( $starttime > $trip_end )
+elseif ( $starttime > $trip_end ) {
+  $datePattern = (new IntlDatePatternGenerator)->getBestPattern('YYYYMMdd');
   $errmsg = langMsg('end_before_start',
-                    strftime('%x, %H:%M', $starttime),
-                    strftime('%x, %H:%M', $trip_end));
+                    timeString($starttime, "$datePattern, HH:mm"),
+                    timeString($trip_end,  "$datePattern, HH:mm"));
+}
 
 elseif ( $duration > $max_booking_period &&
 	 authGetUserLevel() < USER_LEVEL_ADMIN )
@@ -256,15 +265,17 @@ elseif ( isTimestampInDstEndHour($endtime) )
 #
 # before checking for time conflicts, set lock unless confirmation pending
 #
-if ( ! $errmsg )
-  if ( $confirm_booking && ! $confirmed ) 
-    # confirmation pending -> don't lock
-    $roomLockSet = false;
-  else
-    # no confirmation pending ->
-    # booking is to be made in this run, thus set lock
-    if ( ! ($roomLockSet = setLock(LOCK_ROOM_FOR_BOOKING, $room_id)) )
-      $errmsg = $lang['locking_failed'];
+if ( $errmsg )
+  # error occurred, no booking will be made anyway -> don't lock
+  $roomLockSet = false;
+elseif ( $confirm_booking && ! $confirmed ) 
+  # confirmation pending, booking won't be made in this run -> don't lock
+  $roomLockSet = false;
+else
+  # no confirmation pending ->
+  # booking is to be made in this run, thus set lock
+  if ( ! ($roomLockSet = setLock(LOCK_ROOM_FOR_BOOKING, $room_id)) )
+    $errmsg = $lang['locking_failed'];
 
 #
 # next check for schedule conflicts
@@ -326,7 +337,7 @@ if ( $errmsg ||
   print_header(['javascript' => $javascript]);
 
   # the heading and error/warning message, if present
-  if     ( $errmsg )
+  if ( $errmsg )
     echo "<H2>$lang[problem]</H2>
 	  <table cellpadding=0 cellspacing=0>
 	  <tr><td valign=middle style=\"vertical-align: middle\">
@@ -402,13 +413,12 @@ if ( $errmsg ||
     <INPUT TYPE=HIDDEN NAME="endyear"     VALUE="<?= $endyear     ?>">
     <INPUT TYPE=HIDDEN NAME="endhour"     VALUE="<?= $endhour     ?>">
     <INPUT TYPE=HIDDEN NAME="endminute"   VALUE="<?= $endminute   ?>">
-    <INPUT TYPE=HIDDEN NAME="type"        VALUE="<?= $type        ?>">
-    <INPUT TYPE=HIDDEN NAME="rep_type"    VALUE="<?= $rep_type    ?>">
+    <INPUT TYPE=HIDDEN NAME="type"        VALUE="<?= $type     ?? null ?>">
+    <INPUT TYPE=HIDDEN NAME="rep_type"    VALUE="<?= $rep_type ?? null ?>">
     <INPUT TYPE=HIDDEN NAME="room_id"     VALUE="<?= $room_id     ?>">
     <INPUT TYPE=HIDDEN NAME="create_by"
-                       VALUE="<?= $htmlEntit($create_by) ?>">
-    <INPUT TYPE=HIDDEN NAME="rep_id"      VALUE="<?= $rep_id      ?>">
-    <INPUT TYPE=HIDDEN NAME="edit_type"   VALUE="<?= $edit_type   ?>">
+                       VALUE="<?= $htmlEntit($create_by ?? '') ?>">
+    <INPUT TYPE=HIDDEN NAME="edit_type"   VALUE="<?= $edit_type ?? null ?>">
     <INPUT TYPE=HIDDEN NAME="confirmed"   VALUE="1">
     <?= $cond_acc ? "<INPUT TYPE=HIDDEN NAME=\"acc\" VALUE=\"on\" >\n" : '' ?>
     <?= $oldId ? "<INPUT TYPE=HIDDEN NAME=\"id\" VALUE=\"$oldId\">\n" : '' ?>

@@ -99,35 +99,30 @@ if ( $is_admin ) {
  <tr><td class=conflist><?= $lang['admins'] ?></td>
      <td class=conflist>
        <?php
-	 $sep = '';
-         foreach  ( $auth['admin'] as $a ) {
-	   if ( $a != $auth['su_id'] ) {
-	     echo "$sep$a";
-	     $sep = ', ';
-	   }
-	 }
+         $authAdmin = array_filter($auth['admin'],
+                                   fn($_) => $_ != $auth['su_id']);
+         sort($authAdmin);
+         echo join(', ', $authAdmin);
        ?></td></tr>
  <tr><td class=conflist><?= $lang['priv_bookers'] ?></td>
      <td class=conflist>
        <?php
-	 $sep = '';
-	 if ( $auth['privileged'] )
-	   foreach  ( $auth['privileged'] as $pb ) {
-	     echo "$sep$pb";
-	     $sep = ', ';
-	   }
+	 if ( $auth['privileged'] ) {
+           $authPriv = $auth['privileged'];
+           sort($authPriv);
+           echo join(', ', $authPriv);
+         }
 	 else
 	   echo $lang['none'];
        ?></td></tr>
  <tr><td class=conflist><?= $lang['cross_booking_allowed'] ?></td>
      <td class=conflist>
        <?php
-	 $sep = '';
-	 if ( $auth['ext'] )
-	   foreach  ( $auth['ext'] as $ext_club => $val ) {
-	     echo $sep . mb_strtoupper($ext_club);
-	     $sep = ', ';
-	   }
+	 if ( $auth['ext'] ) {
+           $extClubs = array_keys($auth['ext']);
+           sort($extClubs);
+           echo mb_strtoupper(join(', ', $extClubs));
+         }
 	 else
 	   echo $lang['none'];
        ?></td></tr>

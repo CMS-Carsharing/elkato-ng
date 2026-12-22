@@ -9,7 +9,10 @@
 #   - (as opposed to arrays) are syntactically sugared (name specification
 #     without quotation marks)
 #
-class clHash {
+# inheritance from stdClass extends permission of dynamic properties
+# onto PHP 8.2 and beyond
+#
+class clHash extends stdClass {
   # query nonexistent attributes error and warning-free -> yield NULL
   # (argument "string $name"--as prescribed in the PHP manual--instead of
   # "$name" only yields error "Argument 1 passed to clHash::__get() must be an
@@ -57,7 +60,7 @@ abstract class clDataObject
 
 abstract class clMasterData extends clDataObject
 {
-  public function writeRealtimeBackup(clMasterData $prevValues = NULL) {
+  public function writeRealtimeBackup(?clMasterData $prevValues = NULL) {
     $retVal = '';
     
     foreach ( $this->oaObjData as $fieldName => $fieldValue ) {

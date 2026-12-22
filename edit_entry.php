@@ -97,17 +97,16 @@ else
 # attributes for both kinds of editing
 $edit_type   = 'single';
 
-# for convenience in later assembling entry form
-$sd  = strftime('%d', $b['start_time']);
-$smo = strftime('%m', $b['start_time']);
-$sy  = strftime('%Y', $b['start_time']);
-$sh  = strftime('%H', $b['start_time']);
-$smi = strftime('%M', $b['start_time']);
-$ed  = strftime('%d', $b['trip_end']);
-$emo = strftime('%m', $b['trip_end']);
-$ey  = strftime('%Y', $b['trip_end']);
-$eh  = strftime('%H', $b['trip_end']);
-$emi = strftime('%M', $b['trip_end']);
+$sd  = timeString($b['start_time'], 'd');
+$smo = timeString($b['start_time'], 'M');
+$sy  = timeString($b['start_time'], 'y');
+$sh  = timeString($b['start_time'], 'H');
+$smi = timeString($b['start_time'], 'm');
+$ed  = timeString($b['trip_end'],   'd');
+$emo = timeString($b['trip_end'],   'M');
+$ey  = timeString($b['trip_end'],   'y');
+$eh  = timeString($b['trip_end'],   'H');
+$emi = timeString($b['trip_end'],   'm');
 
 # set calender day to booking day
 #$day      = $sd;
@@ -300,7 +299,6 @@ print_header([# omit disabling caching on proxies and clients
  </TD></TR>
 </TABLE>
 
-<INPUT TYPE=HIDDEN NAME="rep_id"    VALUE="<?= $rep_id ?>">
 <INPUT TYPE=HIDDEN NAME="edit_type" VALUE="<?= $edit_type ?>">
 <INPUT TYPE=HIDDEN NAME="create_by" VALUE="<?= $b['create_by'] ?>">
 <?= $gl->std_input ?>
