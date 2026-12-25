@@ -70,15 +70,24 @@ Die vom Auftraggeber angelegten Mitglieder können folgende Funktionen nutzen:
 - Zugriff über individuelle URL für den Mandanten
 
 ### 3.2 Verfügbarkeit
-- Bereitstellung der Software auf Webservern des Auftragnehmers
+- Bereitstellung der Software auf gehosteter Infrastruktur (hostsharing eG, Deutschland)
 - Wartung und Updates durch den Auftragnehmer
-- Datensicherung durch den Auftragnehmer
-- Optionaler Einsatz von Subunternehmern durch den Auftragnehmer
+- Datensicherung durch den Auftragnehmer (verschlüsselt auf eigenen Systemen)
+- Einsatz von Subunternehmern gemäß AVV (siehe dort für Details)
 
 ### 3.3 Systemanforderungen Client
 - Aktueller Webbrowser (Chrome, Firefox, Safari, Edge)
 - Internetverbindung
 - Keine spezifischen Hardware-Anforderungen
+
+
+### 3.4 Subunternehmer (weitere Auftragsverarbeiter)
+
+Der Auftragnehmer setzt für die technische Bereitstellung der Software folgenden Subunternehmer ein:
+
+- **hostsharing eG** (Deutschland) für Hosting-Dienste (Webserver, Datenbank)
+
+Mit dem Subunternehmer besteht eine Auftragsverarbeitungsvereinbarung gemäß Art. 28 DSGVO. Die Datenverarbeitung erfolgt ausschließlich in Deutschland (EU). Detaillierte Regelungen zu Subunternehmern finden sich in der Auftragsverarbeitungsvereinbarung (AVV).
 
 ## 4. Unterstützung und Wartung
 

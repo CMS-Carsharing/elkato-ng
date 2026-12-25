@@ -99,7 +99,13 @@ Der Auftragnehmer unterrichtet den Auftraggeber unverzüglich über jeden Antrag
 
 **10.1** Der Auftraggeber erteilt dem Auftragnehmer die allgemeine Genehmigung, weitere Auftragsverarbeiter im Sinne des Art. 28 DSGVO zur Vertragserfüllung einzusetzen.
 
-**10.2** Der Auftragnehmer setzt zum Zeitpunkt der Unterzeichnung keine weiteren Auftragsverarbeiter ein.
+**10.2** Der Auftragnehmer setzt zum Zeitpunkt der Unterzeichnung folgende weitere Auftragsverarbeiter ein:
+
+| Subunternehmer | Leistung | Standort | AVV vorhanden |
+|----------------|----------|----------|---------------|
+| hostsharing eG | Hosting (Webserver, Datenbank) | Deutschland | Ja |
+
+Der Subunternehmer hat technischen Zugriff auf die Infrastruktur, auf der personenbezogene Daten verarbeitet werden. Backups werden verschlüsselt auf Systemen des Auftragnehmers gespeichert.
 
 **10.3** Der Auftragnehmer informiert den Auftraggeber, wenn er eine Änderung in Bezug auf die Hinzuziehung oder die Ersetzung weiterer Auftragsverarbeiter beabsichtigt. Der Auftraggeber kann gegen derartige Änderungen Einspruch erheben.
 
