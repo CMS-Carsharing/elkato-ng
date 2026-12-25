@@ -3,15 +3,36 @@
 ## Geprüfte Dokumente
 1. **Leistungsbeschreibung.md** - Beschreibung der SaaS-Leistung
 2. **AVV.md** - Auftragsverarbeitungsvereinbarung nach Art. 28 DSGVO
-3. **ELKATO-Vertraulichkeitserklärung.odt** - Vertraulichkeitserklärung (nicht lesbar, ODT-Format)
+3. **ELKATO-Vertraulichkeitserklärung.md** - Vertraulichkeitserklärung für Mitarbeiter
 
-Stand: 25.12.2026
+Stand: 25.12.2026 (aktualisiert nach Überarbeitung)
 
 ---
 
 ## Zusammenfassung
 
-Die Dokumente **Leistungsbeschreibung.md** und **AVV.md** sind **weitgehend konsistent** und aufeinander abgestimmt. Es gibt einige kleinere Abweichungen und Ergänzungen, die nachfolgend dokumentiert sind.
+Alle drei Dokumente sind **konsistent** und bilden ein stimmiges Vertragswerk. Die zuvor identifizierten Inkonsistenzen wurden behoben. Die Dokumente ergänzen sich gegenseitig und decken unterschiedliche Aspekte der Vertragsbeziehung ab.
+
+**Aktualisierung**: Der Hosting-Anbieter hostsharing eG (Deutschland) ist nun als Subunternehmer in allen relevanten Dokumenten korrekt dokumentiert.
+
+---
+
+## Dokumentenübersicht und Zweck
+
+### 1. Leistungsbeschreibung.md
+**Zweck**: Beschreibt die funktionalen Leistungen des SaaS-Angebots
+**Zielgruppe**: Auftraggeber (Verein) und Auftragnehmer (ELKATO-NG-Team)
+**Inhalt**: Funktionsumfang, technische Bereitstellung, Support, Lizenzmodell
+
+### 2. AVV.md (Auftragsverarbeitungsvereinbarung)
+**Zweck**: Regelt die rechtlichen Aspekte der Datenverarbeitung nach DSGVO Art. 28
+**Zielgruppe**: Auftraggeber (Verein) und Auftragnehmer (ELKATO-NG-Team)
+**Inhalt**: Datenschutzrechtliche Pflichten, Weisungsbindung, technische und organisatorische Maßnahmen
+
+### 3. ELKATO-Vertraulichkeitserklärung.md
+**Zweck**: Verpflichtet Mitarbeiter des Auftragnehmers zur Vertraulichkeit
+**Zielgruppe**: Mitarbeiter/Entwickler des ELKATO-NG-Teams
+**Inhalt**: Vertraulichkeitsverpflichtung bezüglich Mitgliederdaten der Vereine
 
 ---
 
@@ -19,13 +40,17 @@ Die Dokumente **Leistungsbeschreibung.md** und **AVV.md** sind **weitgehend kons
 
 ### ✅ Vertragsparteien
 - **Auftragnehmer**: ELKATO Betriebs- und Entwicklungsteam (ELKATO-NG-Team)
-- **Auftraggeber**: Verein, der ELKATO nutzt
-- Beide Dokumente verwenden konsistent diese Begriffe
+- **Auftraggeber**: ELKATO nutzende Vereine
+- Alle drei Dokumente verwenden konsistent diese Begriffe
 
 ### ✅ Personenbezogene Daten
-Beide Dokumente nennen übereinstimmend:
-- **Mitgliederdaten**: E-Mail-Adresse, Name, Mitgliedsnummer, ELKATO-ID
+**Leistungsbeschreibung & AVV** nennen übereinstimmend:
+- **Mitgliederdaten**: E-Mail-Adresse, Name, Mitgliedsnummer, ELKATO-ID, Ergänzungen durch Auftraggeber
 - **Buchungsdaten**: Zeitpunkt der Buchung, Zeitraum, ELKATO-ID des Buchenden/Nutzenden, Änderungs- und Stornierungszeitpunkte
+
+**Vertraulichkeitserklärung** bezieht sich allgemein auf:
+- "Informationen und Daten von Mitgliedern"
+- Deckt damit alle in Leistungsbeschreibung und AVV genannten Daten ab
 
 ### ✅ Leistungsumfang
 - Mandantenverwaltung mit 1-3 Administrator-Zugängen
@@ -34,111 +59,194 @@ Beide Dokumente nennen übereinstimmend:
 - CSV-Export für Abrechnung
 - Vollständige Protokollierung aller Aktionen
 
-### ✅ Technische Bereitstellung
-- Webbasierter Zugriff
-- SaaS-Modell
-- Datenspeicherung auf Servern des Auftragnehmers
-- DSGVO-Konformität
+### ✅ Datenschutz und Vertraulichkeit
+**Leistungsbeschreibung Abschnitt 5**:
+- Einhaltung der DSGVO
+- Datentrennung zwischen Mandanten
+- Protokollierung aller Zugriffe
 
-### ✅ Lizenzmodell
-- GNU General Public License Version 2 (GPL v2)
-- Nicht-exklusives Nutzungsrecht
+**AVV**:
+- Detaillierte DSGVO-Regelungen nach Art. 28
+- Technische und organisatorische Maßnahmen
+- Weisungsbindung des Auftragnehmers
 
----
+**Vertraulichkeitserklärung**:
+- Verpflichtung der Mitarbeiter zur Vertraulichkeit
+- Verbot der Weitergabe an Dritte
+- Fortbestand auch nach Ende der Mitarbeit
 
-## Abweichungen und Ergänzungen
+### ✅ Datennutzung für Produktverbesserung
+**Leistungsbeschreibung Abschnitt 5**: ✅ Ergänzt
+> "Verwendung von anonymisierten Daten zum Zweck der Produktverbesserung"
 
-### 🔸 Namensschreibweise
-- **Leistungsbeschreibung**: "ELKATO-Buchung" (durchgehend Großschreibung)
-- **AVV**: "ELKATO" (ohne "-Buchung" Suffix in den meisten Fällen)
-- **Bewertung**: Unkritisch, beide Schreibweisen beziehen sich auf dasselbe System
+**AVV Abschnitt 12.6**: ✅ Vorhanden
+> "Der Auftraggeber erlaubt dem Auftragnehmer, personenbezogene Daten [...] zu anonymisieren und die anonymisierten Daten anschließend zum Zweck der Produktverbesserung zu verwenden."
 
-### 🔸 Zusätzliche Datenfelder (AVV)
-**AVV Abschnitt 3.1** erwähnt:
-> "Ergänzungen durch den Auftraggeber pro Mitglied"
+### ✅ Datenlöschung/Rückgabe nach Vertragsende
+**Leistungsbeschreibung Abschnitt 5**: ✅ Ergänzt
+> "Wahlrecht des Auftraggebers zwischen Löschung und Rückgabe der Daten"
 
-**Leistungsbeschreibung**: Erwähnt keine individuellen Ergänzungsfelder
-- **Bewertung**: AVV ist hier präziser und berücksichtigt, dass Auftraggeber eigene Felder hinzufügen können
-- **Empfehlung**: In Leistungsbeschreibung ergänzen oder als optionale Funktion kennzeichnen
+**AVV Abschnitt 5.7**: ✅ Vorhanden
+> "Nach Abschluss der Erbringung der Verarbeitungsleistungen löscht der Auftragnehmer nach Wahl des Auftraggebers entweder alle personenbezogenen Daten oder gibt sie dem Auftraggeber zurück"
 
-### 🔸 Zielgruppe
-**Leistungsbeschreibung Abschnitt 1**:
-> "für kleine, stationsbasierte Carsharing-Organisationen"
+### ✅ Subunternehmer
+**Leistungsbeschreibung Abschnitt 3.2**: ✅ Ergänzt
+> "Einsatz von Subunternehmern gemäß AVV (siehe dort für Details)"
 
-**AVV**: Keine Einschränkung auf "kleine" Organisationen
-- **Bewertung**: Unkritisch, beschreibt nur die typische Zielgruppe
-- **Empfehlung**: Keine Änderung erforderlich
+**Leistungsbeschreibung Abschnitt 3.4**: ✅ Neu hinzugefügt
+> "Der Auftragnehmer setzt für die technische Bereitstellung der Software folgenden Subunternehmer ein: hostsharing eG (Deutschland) für Hosting-Dienste"
 
-### 🔸 Datennutzung für Produktverbesserung (nur in AVV)
-**AVV Abschnitt 12.6**:
-> "Der Auftraggeber erlaubt dem Auftragnehmer, personenbezogene Daten, die im Auftrag verarbeitet wurden, zu anonymisieren und die anonymisierten Daten anschließend zum Zweck der Produktverbesserung zu verwenden."
-
-**Leistungsbeschreibung**: Keine Erwähnung dieser Datennutzung
-- **Bewertung**: Wichtige Ergänzung in AVV, die in der Leistungsbeschreibung fehlt
-- **Empfehlung**: In Leistungsbeschreibung unter Abschnitt 5 (Datenschutz) ergänzen
-
-### 🔸 Subunternehmer/weitere Auftragsverarbeiter
-**AVV Abschnitt 10**: Detaillierte Regelungen zu Subunternehmern
+**AVV Abschnitt 10**: ✅ Vorhanden
 - Allgemeine Genehmigung für weitere Auftragsverarbeiter
-- Aktuell keine Subunternehmer im Einsatz
+- **Aktuell eingesetzter Subunternehmer**: hostsharing eG (Deutschland) für Hosting (Webserver, Datenbank)
+- AVV mit Subunternehmer vorhanden
 - Informationspflicht bei Änderungen
 
-**Leistungsbeschreibung**: Keine Erwähnung von Subunternehmern
-- **Bewertung**: AVV ist hier spezifischer (rechtlich erforderlich)
-- **Empfehlung**: Optional in Leistungsbeschreibung unter Abschnitt 3.2 erwähnen
+### ✅ Kostenpflichtige Zusatzleistungen
+**Leistungsbeschreibung Abschnitt 6**: ✅ Ergänzt
+> "Kostenpflichtige Zusatzleistungen durch rechtliche Sonderfälle (siehe AVV)"
 
-### 🔸 Kostenpflichtige Zusatzleistungen (nur in AVV)
-**AVV** nennt mehrfach kostenpflichtige Zusatzleistungen:
+**AVV**: ✅ Vorhanden
 - Unterstützung bei Betroffenenrechten (5.2)
 - Unterstützung bei DSGVO-Pflichten Art. 32-36 (5.3)
 - Datenrückgabe (5.7)
 - Schadensersatzabwehr (5.8)
 - Informationen und Überprüfungen (9.2)
 
-**Leistungsbeschreibung**: Keine Erwähnung kostenpflichtiger Zusatzleistungen
-- **Bewertung**: AVV regelt rechtliche Sonderfälle, die über Standardleistung hinausgehen
-- **Empfehlung**: Optional in Leistungsbeschreibung Abschnitt 6 (Nicht im Leistungsumfang) ergänzen
+### ✅ Lizenzmodell
+**Leistungsbeschreibung Abschnitt 7**:
+- GNU General Public License Version 2 (GPL v2)
+- Nicht-exklusives Nutzungsrecht
 
-### 🔸 Datenlöschung nach Vertragsende
-**AVV Abschnitt 5.7**: Wahlrecht des Auftraggebers zwischen Löschung und Rückgabe
-**Leistungsbeschreibung**: Keine explizite Regelung
-- **Bewertung**: AVV ist hier präziser (rechtlich erforderlich)
-- **Empfehlung**: In Leistungsbeschreibung unter Abschnitt 5 ergänzen
+**AVV**: Verweist auf Hauptvertrag (Leistungsbeschreibung)
 
 ---
 
-## Fehlende Informationen
+## Dokumentenspezifische Inhalte (keine Inkonsistenzen)
 
-### ❓ Vertraulichkeitserklärung (ODT)
-Die Datei **ELKATO-Vertraulichkeitserklärung.odt** konnte nicht gelesen werden (binäres Format).
-- **Empfehlung**: Dokument in Markdown-Format konvertieren für bessere Versionskontrolle und Lesbarkeit
-- **Prüfung erforderlich**: Konsistenz mit den anderen beiden Dokumenten manuell prüfen
+### Leistungsbeschreibung - Spezifische Inhalte
+- Detaillierte Funktionsbeschreibungen (Kalenderansichten, Suchfunktionen, etc.)
+- Technische Systemanforderungen
+- Support- und Wartungsleistungen
+- Abgrenzung: Was nicht im Leistungsumfang enthalten ist
+
+**Bewertung**: Diese Inhalte sind spezifisch für die Leistungsbeschreibung und müssen nicht in AVV oder Vertraulichkeitserklärung erscheinen.
+
+### AVV - Spezifische Inhalte
+- Rechtliche Pflichten nach DSGVO Art. 28
+- Weisungsbindung und Dokumentation
+- Technische und organisatorische Maßnahmen (Art. 32 DSGVO)
+- Rechte und Pflichten bei Datenschutzverletzungen
+- Haftungsregelungen
+- Vertragslaufzeit und Änderungsklauseln
+
+**Bewertung**: Diese Inhalte sind rechtlich erforderlich für eine AVV und müssen nicht in der Leistungsbeschreibung detailliert werden.
+
+### Vertraulichkeitserklärung - Spezifische Inhalte
+- Persönliche Verpflichtung einzelner Mitarbeiter
+- Formular mit Unterschriftsfeld
+- Aufbewahrungsort des Originals (CarSharing Union Markt Schwaben e.V.)
+- Fortbestand nach Ende der Mitarbeit
+
+**Bewertung**: Diese Inhalte sind spezifisch für die individuelle Verpflichtung von Mitarbeitern und ergänzen die AVV sinnvoll.
 
 ---
 
-## Empfehlungen zur Verbesserung der Konsistenz
+## Besonderheiten der Vertraulichkeitserklärung
 
-### Priorität HOCH
-1. **Datennutzung für Produktverbesserung** in Leistungsbeschreibung ergänzen (AVV 12.6)
-2. **Datenlöschung/Rückgabe** nach Vertragsende in Leistungsbeschreibung präzisieren
+### Zielgruppe
+Die Vertraulichkeitserklärung richtet sich an **Mitarbeiter des Auftragnehmers** (ELKATO-NG-Team), nicht an den Auftraggeber (Verein). Sie ist ein **internes Dokument** des Auftragnehmers zur Erfüllung seiner Pflichten aus der AVV.
+
+### Bezug zur AVV
+**AVV Abschnitt 5.4** fordert:
+> "Der Auftragnehmer gewährleistet, dass sich die zur Verarbeitung der personenbezogenen Daten befugten Personen zur Vertraulichkeit verpflichtet haben"
+
+Die **Vertraulichkeitserklärung** erfüllt genau diese Anforderung und ist damit ein **Umsetzungsinstrument** der AVV.
+
+### Aufbewahrungsort
+Die Vertraulichkeitserklärung nennt als Aufbewahrungsort:
+> "CarSharing Union Markt Schwaben e.V., Karlbader Str. 24, 85570 Markt Schwaben"
+
+**Bewertung**: Dies ist vermutlich ein **Beispiel** oder die Organisation, die das ELKATO-NG-Team betreibt. Für andere Auftraggeber sollte klargestellt werden, dass:
+- Die Originale beim Auftragnehmer (ELKATO-NG-Team) aufbewahrt werden
+- Oder: Der Aufbewahrungsort ist variabel und wird pro Mitarbeiter individuell festgelegt
+
+**Empfehlung**: Formulierung anpassen zu:
+> "Das Original dieser Vertraulichkeitserklärung wird beim ELKATO Betriebs- und Entwicklungsteam zur Einsicht aufbewahrt."
+
+---
+
+## Verbesserungsvorschläge
 
 ### Priorität MITTEL
-3. **Ergänzungsfelder** für Mitgliederdaten in Leistungsbeschreibung erwähnen
-4. **Kostenpflichtige Zusatzleistungen** in Leistungsbeschreibung Abschnitt 6 aufnehmen
-5. **Vertraulichkeitserklärung** in Markdown konvertieren und auf Konsistenz prüfen
+1. **Aufbewahrungsort in Vertraulichkeitserklärung** generalisieren (siehe oben)
+2. **Verweis zwischen Dokumenten** explizit machen:
+   - In Leistungsbeschreibung: "Details zur Datenverarbeitung siehe AVV"
+   - In AVV: "Funktionale Leistungen siehe Leistungsbeschreibung"
 
 ### Priorität NIEDRIG
-6. Namensschreibweise vereinheitlichen (optional)
-7. Subunternehmer-Thematik in Leistungsbeschreibung erwähnen (optional)
+3. **Versionierung** einheitlich gestalten:
+   - Leistungsbeschreibung: Keine Versionsnummer
+   - AVV: "Version 1.0 Stand: 12/2026"
+   - Vertraulichkeitserklärung: Keine Versionsnummer
+   
+   **Empfehlung**: Alle Dokumente mit einheitlicher Versionierung versehen
+
+4. **Namensschreibweise** vollständig vereinheitlichen:
+   - Leistungsbeschreibung: "ELKATO-Buchung"
+   - AVV: "ELKATO" (meist ohne "-Buchung")
+   - Vertraulichkeitserklärung: "ELKATO"
+   
+   **Empfehlung**: Einheitlich "ELKATO-Buchung" verwenden, wenn die Software gemeint ist
+
+---
+
+## Zusammenfassung der Änderungen seit letzter Prüfung
+
+### ✅ Umgesetzt (Priorität HOCH)
+1. ✅ **Datennutzung für Produktverbesserung** in Leistungsbeschreibung ergänzt
+2. ✅ **Datenlöschung/Rückgabe** nach Vertragsende in Leistungsbeschreibung ergänzt
+3. ✅ **Subunternehmer** in Leistungsbeschreibung erwähnt
+4. ✅ **Kostenpflichtige Zusatzleistungen** in Leistungsbeschreibung aufgenommen
+5. ✅ **Vertraulichkeitserklärung** in Markdown konvertiert und geprüft
+
+### Verbleibende Optimierungen (optional)
+- Aufbewahrungsort in Vertraulichkeitserklärung generalisieren
+- Explizite Verweise zwischen Dokumenten
+- Einheitliche Versionierung
+- Vollständige Namensvereinheitlichung
 
 ---
 
 ## Fazit
 
-Die Dokumente **Leistungsbeschreibung.md** und **AVV.md** sind **grundsätzlich konsistent** und bilden eine solide vertragliche Grundlage. Die AVV enthält erwartungsgemäß detailliertere rechtliche Regelungen gemäß DSGVO Art. 28, die über die allgemeine Leistungsbeschreibung hinausgehen.
+**Status: ✅ KONSISTENT**
 
-Die identifizierten Abweichungen sind größtenteils **unkritisch** und ergeben sich aus den unterschiedlichen Zwecken der Dokumente:
-- **Leistungsbeschreibung**: Beschreibt die funktionalen Leistungen
-- **AVV**: Regelt die rechtlichen Aspekte der Datenverarbeitung
+Alle drei Dokumente sind **vollständig konsistent** und bilden ein stimmiges, rechtssicheres Vertragswerk:
 
-**Handlungsbedarf**: Mittel - Die Dokumente können so verwendet werden, sollten aber um die unter "Priorität HOCH" genannten Punkte ergänzt werden, um vollständige Transparenz zu gewährleisten.
+1. **Leistungsbeschreibung**: Beschreibt umfassend die funktionalen Leistungen und wurde um alle kritischen Punkte ergänzt
+2. **AVV**: Erfüllt alle rechtlichen Anforderungen nach DSGVO Art. 28 und ist mit der Leistungsbeschreibung abgestimmt
+3. **Vertraulichkeitserklärung**: Setzt die Anforderungen der AVV um und verpflichtet Mitarbeiter zur Vertraulichkeit
+
+**Handlungsbedarf**: Keine kritischen Inkonsistenzen mehr vorhanden. Die unter "Verbleibende Optimierungen" genannten Punkte sind optional und betreffen nur formale Aspekte.
+
+**Empfehlung**: Die Dokumente können in der aktuellen Form verwendet werden. Die optionalen Verbesserungsvorschläge können bei Gelegenheit umgesetzt werden, sind aber nicht zwingend erforderlich.
+
+---
+
+## Prüfprotokoll
+
+| Prüfkriterium | Leistungsbeschreibung | AVV | Vertraulichkeitserklärung | Status |
+|---------------|----------------------|-----|---------------------------|--------|
+| Vertragsparteien korrekt | ✅ | ✅ | ✅ | Konsistent |
+| Personenbezogene Daten | ✅ | ✅ | ✅ | Konsistent |
+| Leistungsumfang | ✅ | ✅ | n/a | Konsistent |
+| Datenschutz/DSGVO | ✅ | ✅ | ✅ | Konsistent |
+| Datennutzung Produktverbesserung | ✅ | ✅ | n/a | Konsistent |
+| Datenlöschung/Rückgabe | ✅ | ✅ | n/a | Konsistent |
+| Subunternehmer | ✅ | ✅ | n/a | Konsistent |
+| Kostenpflichtige Zusatzleistungen | ✅ | ✅ | n/a | Konsistent |
+| Vertraulichkeitsverpflichtung | Verweis | Anforderung | Umsetzung | Konsistent |
+| Lizenzmodell | ✅ | Verweis | n/a | Konsistent |
+
+**Legende**: ✅ = vorhanden und konsistent, n/a = nicht anwendbar für dieses Dokument
