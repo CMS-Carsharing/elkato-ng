@@ -29,3 +29,6 @@
 
 # IntelliJ
 .idea/
+
+# IBM Bob
+.bob/
