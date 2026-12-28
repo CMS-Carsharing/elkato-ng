@@ -2,7 +2,7 @@
 
 ## 1. Gegenstand der Leistung
 
-Der Auftragnehmer stellt dem Auftraggeber die webbasierte Carsharing-Buchungssoftware **ELKATO-Buchung** als Software-as-a-Service (SaaS) zur Verfügung. Die Software ermöglicht die Verwaltung und Buchung von gemeinsam genutzten Ressourcen (Fahrzeuge, Anhänger, MVG-Karten, etc.) für kleine,stationsbasierte Carsharing-Organisationen.
+Der Auftragnehmer stellt dem Auftraggeber die webbasierte Carsharing-Buchungssoftware **ELKATO-Buchung** als Software-as-a-Service (SaaS) zur Verfügung. Die Software ermöglicht die Verwaltung und Buchung von gemeinsam genutzten Ressourcen (Fahrzeuge, Anhänger, MVG-Karten, etc.) für kleine, stationsbasierte Carsharing-Organisationen.
 
 ## 2. Leistungsumfang
 

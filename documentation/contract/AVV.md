@@ -22,19 +22,21 @@ Siehe hierzu auch Leistungsbeschreibung im Hauptvertrag.
 
 **3.1** Art der verarbeiteten Daten
 Daten der Mitglieder des Auftraggebers:
-* E-Mail-Adresse,
-* Name,
-* Mitgliedsnummer,
-* ELKATO-ID, und
-* Ergänzungen durch den Auftraggeber pro Mitglied im Freitextfeld Beschreibung
+
+- E-Mail-Adresse,
+- Name,
+- Mitgliedsnummer,
+- ELKATO-ID, und
+- Ergänzungen durch den Auftraggeber pro Mitglied im Freitextfeld Beschreibung
 
 Buchungsdaten:
-* Zeitpunkt der Buchung
-* Zeitraum einer Buchung
-* ELKATO-ID des Buchenden
-* ELKATO-ID des Nutzenden
-* Zeitpunkt eine Buchungsänderung
-* Zeitpunkt einer Stornierung
+
+- Zeitpunkt der Buchung
+- Zeitraum einer Buchung
+- ELKATO-ID des Buchenden
+- ELKATO-ID des Nutzenden
+- Zeitpunkt eine Buchungsänderung
+- Zeitpunkt einer Stornierung
 
 Siehe hierzu auch die Leistungsbeschreibung im Hauptvertrag.
 

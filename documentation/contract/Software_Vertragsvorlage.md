@@ -147,13 +147,10 @@ monatliche Vergütung. Die Höhe ergibt sich aus der Preisliste in
 \(2\) Die Einrichtungsgebühr wird mit Abschluss der Einrichtung fällig.
 Die monatliche Vergütung beginnt mit dem Monatsersten nach Abschluss der Einrichtung.
 
-\[Bereitstellungstermin und wird für angefangene Monate anteilig berechnet\].
+\(3\) Der Auftragnehmer rechnet quartalsweise ab. Rechnungen sind innerhalb von 30 Tagen nach Zugang ohne Abzug zahlbar und werden per SEPA Lastschriftverfarhren eingezogen.
 
-\(3\) Der Auftragnehmer rechnet quartalsmäßig ab. Rechnungen sind innerhalb von \[14\]
-Tagen nach Zugang ohne Abzug zahlbar. SEPA
-
-\(4\) Alle Preise verstehen sich zuzüglich der gesetzlichen
-Umsatzsteuer, soweit diese anfällt.
+\(4\) Alle Preise verstehen sich inklusive der gesetzlichen
+Umsatzsteuer.
 
 \(5\) Änderungen der Preisliste kann der Auftragnehmer mit Wirkung zum 1. Januar eines
 Jahres vornehmen, soweit sich seine Kosten für Betrieb, Pflege und
@@ -301,29 +298,4 @@ An die Stelle der unwirksamen Bestimmung tritt die gesetzliche Regelung.
 - Anhang 2: Auftragsverarbeitungsvereinbarung (AVV)
 - Anhang 3: Preisliste
 
-## 
 
-## Anhang 3: Preisliste
-
-Gültig ab 1.1.27. Alle Preise in Euro, zuzüglich der gesetzlichen
-Umsatzsteuer.
-
-### Einmalige Vergütung
-
-  -------------------------- ------------ ------------
-  Leistung                   Abrechnung   Preis (€)
-  Einrichtungsgebühr (§ 2)   einmalig     \[Betrag\]
-  -------------------------- ------------ ------------
-
-### Monatliche Vergütung
-
-  ------------------- ---------------------------- ---------------------
-  Leistung            Abrechnung                   Preis pro Monat (€)
-  Grundgebühr         pauschal                     \[Betrag\]
-  Fahrzeug            je angelegtem Fahrzeug       \[Betrag\]
-  Weitere Ressource   je angelegter Ressource      \[Betrag\]
-  Mitglied            je aktivem Mitgliedszugang   \[Betrag\]
-  ------------------- ---------------------------- ---------------------
-
-Maßgeblich für die Abrechnung ist die höchste Anzahl, die im jeweiligen
-Kalendermonat in der Software angelegt oder aktiv war.

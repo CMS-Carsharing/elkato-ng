@@ -1,8 +1,8 @@
 # Vorschlag zur Übernahme von ELKATO durch CMS
 
-**An:** Vorstand des Vereins VAT  
-**Von:** Vorstand CMS  
-**Datum:** 27. Dezember 2026  
+**An:** Vorstand des Vereins VAT
+**Von:** Vorstand CMS
+**Datum:** 27. Dezember 2026
 **Betreff:** Übernahme des Betriebs und der Weiterentwicklung von ELKATO
 
 ---
@@ -41,8 +41,8 @@ CMS übernimmt:
 **Nahtlose Weiternutzung:**
 - Alle Vereine, die derzeit ELKATO nutzen, werden von CMS angeschrieben
 - Sie erhalten ein Angebot zum Abschluss eines Vertrags mit CMS, der Folgendes umfasst:
-  - Auftragsdatenverarbeitung (ADV)
-  - Datenschutzvereinbarung
+  - Auftragsverarbeitungsvereinbarung (AVV)
+  - Leistungsbeschreibung
   - Nutzungsbedingungen für ELKATO
 
 **Übergangszeit:**
@@ -65,13 +65,13 @@ CMS verpflichtet sich zur aktiven Weiterentwicklung von ELKATO:
 - Berücksichtigung von Anforderungen der Nutzervereine
 - Prüfung technischer Realisierbarkeit neuer Features
 - Transparente Kommunikation über Entwicklungsschritte
-- Stabilität der Datenbankstruktur mit rechtzeitiger Ankündigung notwendiger Änderungen
+- Stabilität der Schnittstellen mit rechtzeitiger Ankündigung notwendiger Änderungen
 
 **Wichtige Hinweise zur Weiterentwicklung:**
 - Neue Features werden auf technische Realisierbarkeit geprüft
 - Konkrete Vorgaben nach definiertem Muster sind erforderlich
 - Zeitpläne können erst nach Machbarkeitsprüfung zugesichert werden
-- Datenbankstruktur wird stabil gehalten, um bestehende Schnittstellen zu schützen
+- Schnittstellen werden stabil gehalten, um bestehende Anbindungen zu anderen Systemen zu schützen
 
 ---
 
@@ -94,12 +94,12 @@ CMS verpflichtet sich zur aktiven Weiterentwicklung von ELKATO:
 
 ## Vorteile dieser Lösung
 
-✅ **Kontinuität:** Bestehende ELKATO-Nutzer können ohne Unterbrechung weiterarbeiten  
-✅ **Rechtssicherheit:** Klare vertragliche und datenschutzrechtliche Regelungen  
-✅ **Weiterentwicklung:** Aktive Pflege und Ausbau der Software  
-✅ **Flexibilität:** Unterstützung bei gewünschtem Anbieterwechsel  
-✅ **Keine Kosten für VAT:** Ressourcenschonende Übergabe  
-✅ **Professioneller Betrieb:** Erfahrenes Entwicklerteam unter klarer Leitung  
+✅ **Kontinuität:** Bestehende ELKATO-Nutzer können ohne Unterbrechung weiterarbeiten\
+✅ **Rechtssicherheit:** Klare vertragliche und datenschutzrechtliche Regelungen\
+✅ **Weiterentwicklung:** Aktive Pflege und Ausbau der Software\
+✅ **Flexibilität:** Unterstützung bei gewünschtem Anbieterwechsel\
+✅ **Keine Kosten für VAT:** Ressourcenschonende Übergabe\
+✅ **Professioneller Betrieb:** Erfahrenes Entwicklerteam unter klarer Leitung
 
 ---
 
@@ -111,6 +111,6 @@ Bei Rückfragen stehen wir gerne zur Verfügung.
 
 ---
 
-**Kontakt:**  
-Mischa (Technische Leitung ELKATO-Team)  
+**Kontakt:**
+Mischa (Technische Leitung ELKATO-Team)
 Vorstand CMS
